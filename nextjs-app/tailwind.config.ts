@@ -1,0 +1,38 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'paradise': '#EF3A5D',
+        'game-dev': '#0DDD61',
+        'content-blue': '#006BFF',
+        'content-orange': '#FD0200',
+        'dark-bg': '#181818',
+      },      fontFamily: {
+        'cairo': ['var(--font-cairo)', 'Cairo', 'sans-serif'],
+        'slope': ['Slope Opera', 'sans-serif'],
+      },
+      backgroundImage: {
+        'gaming-gradient': 'linear-gradient(90deg, #EF3A5D 0%, #006BFF 100%)',
+      },
+      animation: {
+        'float': 'float 3s ease-in-out infinite',
+      },
+      keyframes: {
+        float: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' },
+        }
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;

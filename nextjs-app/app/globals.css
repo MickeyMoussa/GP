@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+:root {
+  /* Base colors */
+  --background: #ffffff;
+  --foreground: #171717;
+  
+  /* Gaming Plus brand colors */
+  --paradise-pink: #EF3A5D;
+  --game-dev-green: #0DDD61;
+  --content-blue: #006BFF;
+  --content-orange: #FD0200;
+  --dark-bg: #181818;
+  --light-bg: #FFFFFF;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-cairo: var(--font-cairo);
+  --font-slope-opera: var(--font-slope-opera);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--dark-bg);
+    --foreground: #ededed;
+  }
+}
+
+/* Custom utility classes for Gaming Plus */
+.gaming-gradient {
+  background: linear-gradient(90deg, rgba(239, 58, 93, 0.9) 0%, rgba(0, 107, 255, 0.9) 100%);
+}
+
+.text-rtl {
+  direction: rtl;
+}
+
+.text-paradise {
+  color: var(--paradise-pink);
+}
+
+.text-game-dev {
+  color: var(--game-dev-green);
+}
+
+.text-content {
+  color: var(--content-blue);
+}
+
+/* Main background gradients */
+.bg-main-gradient {
+  background: linear-gradient(to bottom, 
+    rgba(239, 58, 93, 0.04) 0%, 
+    rgba(24, 24, 24, 0.98) 7%, 
+    rgba(24, 24, 24, 1) 20%);
+}
+
+.bg-subtle-glow {
+  position: relative;
+}
+
+.bg-subtle-glow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10vh;
+  background: radial-gradient(ellipse at top, rgba(239, 58, 93, 0.04), transparent 90%);
+  pointer-events: none;
+}
+
+.bg-subtle-glow::after {
+  content: '';
+  position: fixed;
+  top: 30vh;
+  right: 0;
+  width: 4vw;
+  height: 25vh;
+  background: radial-gradient(ellipse at right, rgba(239, 58, 93, 0.01), transparent 85%);
+  pointer-events: none;
+  opacity: 0.5;
+  animation: pulse-very-slow 15s ease-in-out infinite;
+}
+
+@keyframes pulse-very-slow {
+  0% { opacity: 0.2; }
+  50% { opacity: 0.5; }
+  100% { opacity: 0.2; }
+}
+
+/* Add custom animations */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes pulse-slow {
+  0% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes breathe {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 8s ease-in-out infinite;
+}
+
+.animate-breathe {
+  animation: breathe 12s ease-in-out infinite;
+}
+
+@keyframes line-animation {
+  0% {
+    width: 0;
+    right: 100%;
+    opacity: 0.7;
+  }
+  20% {
+    width: 20%;
+    right: 80%;
+    opacity: 1;
+  }
+  80% {
+    width: 80%;
+    right: 0;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    right: 0;
+    opacity: 0.7;
+  }
+}
+
+.title-underline-container {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px; /* Reduced space for thinner line */
+  direction: rtl;
+  text-align: right;
+}
+
+.title-underline {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 1px; /* Thinner line for pin-like appearance */
+  width: 0;
+  background: white; /* Changed from paradise-pink to white */
+  animation: line-animation 3s ease-in-out infinite;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.8); /* Subtle white glow */
+  border-radius: 0; /* Remove rounded corners for a cleaner line */
+}
+
+/* Stats card animation */
+@keyframes stats-line-animation {
+  0% {
+    width: 0%;
+    opacity: 0.6;
+  }
+  40% {
+    width: 80%;
+    opacity: 1;
+  }
+  60% {
+    width: 80%;
+    opacity: 1;
+  }
+  100% {
+    width: 0%;
+    opacity: 0.6;
+  }
+}
+
+.stats-card-container {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 12px;
+  width: 100%;
+  text-align: center;
+}
+
+.stats-card-underline {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, transparent, var(--paradise-pink), transparent);
+  animation: stats-line-animation 3.5s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(239, 58, 93, 0.8);
+  border-radius: 2px;
+  z-index: 1;
+}
+
+/* Generic card animations for all components - based on Stats card style */
+.card-underline-container {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 12px;
+  width: 100%;
+  text-align: center;
+}
+
+.card-underline {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, transparent, var(--paradise-pink), transparent);
+  animation: stats-line-animation 3.5s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(239, 58, 93, 0.8);
+  border-radius: 2px;
+  z-index: 1;
+}
+
+/* RTL version for right-to-left cards */
+.card-underline-rtl {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, transparent, var(--paradise-pink), transparent);
+  animation: stats-line-animation 3.5s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(239, 58, 93, 0.8);
+  border-radius: 2px;
+  z-index: 1;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
