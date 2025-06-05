@@ -10,6 +10,7 @@ import CTA from '../../components/CTA';
 import Footer from '../../components/Footer';
 import ScrollToTop from '../../components/ScrollToTop';
 import BackgroundParticles from '../../components/BackgroundParticles';
+import { LanguageProvider } from '../../hooks/useLanguage';
 
 export default function LandingPage() {
   const [scrollPosition, setScrollPosition] = useState(0);
@@ -65,39 +66,42 @@ export default function LandingPage() {
     };
     
     document.addEventListener('click', handleAnchorClick);
-    return () => document.removeEventListener('click', handleAnchorClick);
-  }, []);  return (
-    <div className="min-h-screen relative text-white bg-subtle-glow">
-      {/* Gradient background */}
-      <div className="fixed inset-0 bg-main-gradient z-0"></div>
-      <BackgroundParticles />
-      
-      {/* Content */}
-      <div className="relative z-10">
-        <Header />
-        <main>
-          {/* Hero section with full height */}
-          <div id="hero" className="h-screen">
-            <Hero />
-          </div>
-          
-          {/* Animated content sections that appear on scroll */}
-          <div 
-            className={`transition-all duration-1000 ${
-              showContent 
-                ? 'opacity-100 transform translate-y-0' 
-                : 'opacity-0 transform translate-y-20'
-            }`}
-          >
-            <About />
-            <Features />
-            <Stats />
-            <CTA />
-            <Footer />
-          </div>
-        </main>
-        <ScrollToTop />
+    return () => document.removeEventListener('click', handleAnchorClick);  }, []);
+
+  return (
+    <LanguageProvider>
+      <div className="min-h-screen relative text-white bg-subtle-glow">
+        {/* Gradient background */}
+        <div className="fixed inset-0 bg-main-gradient z-0"></div>
+        <BackgroundParticles />
+        
+        {/* Content */}
+        <div className="relative z-10">
+          <Header />
+          <main>
+            {/* Hero section with full height */}
+            <div id="hero" className="h-screen">
+              <Hero />
+            </div>
+            
+            {/* Animated content sections that appear on scroll */}
+            <div 
+              className={`transition-all duration-1000 ${
+                showContent 
+                  ? 'opacity-100 transform translate-y-0' 
+                  : 'opacity-0 transform translate-y-20'
+              }`}
+            >
+              <About />
+              <Features />
+              <Stats />
+              <CTA />
+              <Footer />
+            </div>
+          </main>
+          <ScrollToTop />
+        </div>
       </div>
-    </div>
+    </LanguageProvider>
   );
 }

@@ -2,9 +2,12 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { useTranslation } from '../hooks/useLanguage';
 
 export default function Hero() {
-  return (
+  const { t } = useTranslation();
+  
+  return(
     <section id="hero" className="h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden">      {/* Background abstract shapes - more subtle */}
       <div className="absolute top-0 left-0 w-full h-full opacity-5 z-0">
         <div className="absolute top-[15%] left-[10%] w-64 h-64 rounded-full bg-paradise blur-[120px]" />
@@ -19,16 +22,16 @@ export default function Hero() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.3 }}
             transition={{ duration: 0.6 }}
-          ><h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-white">              <div className="title-underline-container">
-                <span className="block text-paradise font-cairo mb-3">قيمنق وأكثر</span>
+          >            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-white">              <div className="title-underline-container">
+                <span className="block text-paradise font-cairo mb-3">{t('hero.title')}</span>
                 <div className="title-underline"></div>
               </div>
-              <span className="block text-3xl md:text-4xl mt-2 font-slope">+ Gaming</span>
+              <span className="block text-3xl md:text-4xl mt-2 font-slope">{t('hero.subtitle')}</span>
             </h1>
             
             <p className="text-xl md:text-2xl mb-8 text-gray-300 font-cairo">
-              الحدث الاحترافي الأول من نوعه في المملكة
-            </p>            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+              {t('hero.description')}
+            </p><div className="flex flex-wrap gap-4 justify-center md:justify-start">
               <motion.a 
                 href="#about" 
                 className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-paradise/30 bg-dark-bg/80 px-8 py-3 text-lg font-cairo text-white backdrop-blur-sm transition-all duration-300"
@@ -43,7 +46,7 @@ export default function Hero() {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transform transition-transform duration-300 group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                   </svg>
-                  <span className="relative">اكتشف المزيد</span>
+                  <span className="relative">{t('hero.discoverMore')}</span>
                 </span>
                 
                 {/* Subtle glow effect */}

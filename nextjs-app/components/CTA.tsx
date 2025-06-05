@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
+import { useTranslation } from '../hooks/useLanguage';
 
 export default function CTA() {
-  return (
+  const { t } = useTranslation();
+  
+  return(
     <section id="register" className="py-24 relative overflow-hidden">
       {/* Background elements */}
       <div className="absolute inset-0 z-0">
@@ -17,7 +20,7 @@ export default function CTA() {
           viewport={{ once: false, amount: 0.3 }}
         >          <div className="stats-card-container">
             <h2 className="text-4xl md:text-5xl font-bold mb-3 text-white font-cairo">
-              كن جزءاً من الحدث الأضخم في مجال الألعاب
+              {t('cta.title')}
             </h2>
             <div className="stats-card-underline"></div>
           </div>

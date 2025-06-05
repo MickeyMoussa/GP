@@ -1,20 +1,22 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useTranslation } from './useLanguage';
 
 export const useNavigation = () => {
+  const { t } = useTranslation();
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("hero");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
   // Main navigation links used for the header
   const navLinks = [
-    { title: "الرئيسية", href: "/", id: "hero" },
-    { title: "من نحن", href: "#about", id: "about" },
-    { title: "لماذا قيمنق+ ؟", href: "#why-gaming", id: "why-gaming" },
-    { title: "أهداف الحدث", href: "#event-goals", id: "event-goals" },
-    { title: "المسارات", href: "#game-dev", id: "game-dev" },
-    { title: "تواصل", href: "#contact", id: "contact" },
+    { title: t('nav.home'), href: "/", id: "hero" },
+    { title: t('nav.about'), href: "#about", id: "about" },
+    { title: t('nav.whyGaming'), href: "#why-gaming", id: "why-gaming" },
+    { title: t('nav.eventGoals'), href: "#event-goals", id: "event-goals" },
+    { title: t('nav.tracks'), href: "#game-dev", id: "game-dev" },
+    { title: t('nav.contact'), href: "#contact", id: "contact" },
   ];
   
   // Enhanced scroll event handler to update progress and active section

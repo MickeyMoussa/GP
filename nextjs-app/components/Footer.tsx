@@ -1,9 +1,13 @@
 import Link from 'next/link';
 import { FaInstagram, FaLinkedin } from 'react-icons/fa';
 import { motion } from 'framer-motion';
+import { useTranslation, useLanguage } from '../hooks/useLanguage';
 
 export default function Footer() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const currentYear = new Date().getFullYear();
+  const isRTL = language === 'ar';
   
   const socialLinks = [
     {
@@ -47,10 +51,9 @@ export default function Footer() {
       
       <div className="container mx-auto px-4 relative z-10">
         {/* Main content */}
-        <div className="grid md:grid-cols-3 gap-12">
-          {/* Brand */}
+        <div className="grid md:grid-cols-3 gap-12">          {/* Brand */}
           <motion.div 
-            className="text-center md:text-right"
+            className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
@@ -64,38 +67,45 @@ export default function Footer() {
                 whileHover={{ scale: 1.05 }}
                 transition={{ type: "spring", stiffness: 300 }}
               />
-            </Link>
-            <motion.div 
-              className="bg-gray-800/40 backdrop-blur-sm p-4 rounded-lg border border-white/5"
+            </Link>            <motion.div 
+              className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300"
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: false }}
               transition={{ delay: 0.2, duration: 0.6 }}
-            >
-              <p className="text-gray-300 font-cairo leading-relaxed">
-                الحدث الاحترافي الأول من نوعه في المملكة لتطوير مهارات صناعة وتطوير الألعاب
+              whileHover={{ boxShadow: "0 4px 20px rgba(239, 58, 93, 0.15)" }}
+            >              <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
+                <h3 className="text-2xl font-cairo font-bold mb-1 text-paradise">{t('footer.gamingPlusTitle')}</h3>
+                <div className="stats-card-underline"></div>
+              </div>
+              <p className="text-gray-300 font-cairo leading-relaxed mt-4">
+                {t('footer.gamingPlusDescription')}
               </p>
             </motion.div>
-          </motion.div>
-            {/* Quick Links */}
-          <motion.div 
-            className="text-center md:text-right"
+          </motion.div>          {/* Quick Links */}          <motion.div 
+            className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <div className="relative mb-8">
+          >            <div className="relative mb-8">
               <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
-                روابط سريعة
+                {t('footer.quickLinks')}
               </h3>
-              <motion.span 
-                className="absolute -bottom-2 right-0 h-1 bg-paradise rounded-full"
+              <motion.div 
+                className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}
                 initial={{ width: 0 }}
-                whileInView={{ width: 40 }}
+                whileInView={{ width: "auto" }}
                 viewport={{ once: false }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              ></motion.span>
+              >
+                <motion.span 
+                  className="h-1 bg-paradise rounded-full shadow-sm shadow-paradise/40"
+                  initial={{ width: 0 }}
+                  whileInView={{ width: 40 }}
+                  viewport={{ once: false }}
+                  transition={{ duration: 0.6, delay: 0.3 }}
+                ></motion.span>
+              </motion.div>
             </div>
             
             <ul className="space-y-4">
@@ -104,13 +114,15 @@ export default function Footer() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: false }}
                 transition={{ duration: 0.3, delay: 0.3 }}
-              >
-                <Link 
+              >                <Link 
                   href="/" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
-                  <span className="inline-block w-0 h-0.5 bg-paradise group-hover:w-4 transition-all duration-300"></span>
-                  الرئيسية
+                  <span className="inline-flex w-0 h-0.5 bg-paradise group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
+                  <span className="relative">
+                    {t('nav.home')}
+                    <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
+                  </span>
                 </Link>
               </motion.li>
               <motion.li 
@@ -118,13 +130,15 @@ export default function Footer() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: false }}
                 transition={{ duration: 0.3, delay: 0.4 }}
-              >
-                <Link 
+              >                <Link 
                   href="#game-dev" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
-                  <span className="inline-block w-0 h-0.5 bg-paradise group-hover:w-4 transition-all duration-300"></span>
-                  تطوير الألعاب
+                  <span className="inline-flex w-0 h-0.5 bg-paradise group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
+                  <span className="relative">
+                    {t('nav.tracks')}
+                    <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
+                  </span>
                 </Link>
               </motion.li>
               <motion.li 
@@ -132,13 +146,15 @@ export default function Footer() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: false }}
                 transition={{ duration: 0.3, delay: 0.5 }}
-              >
-                <Link 
+              >                <Link 
                   href="#content" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
-                  <span className="inline-block w-0 h-0.5 bg-paradise group-hover:w-4 transition-all duration-300"></span>
-                  صناعة المحتوى
+                  <span className="inline-flex w-0 h-0.5 bg-paradise group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
+                  <span className="relative">
+                    {t('features.contentCreation.title')}
+                    <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
+                  </span>
                 </Link>
               </motion.li>
               <motion.li 
@@ -146,13 +162,12 @@ export default function Footer() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: false }}
                 transition={{ duration: 0.3, delay: 0.6 }}
-              >
-                <Link 
+              >                <Link 
                   href="#about" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
                   <span className="inline-block w-0 h-0.5 bg-paradise group-hover:w-4 transition-all duration-300"></span>
-                  من نحن
+                  {t('nav.about')}
                 </Link>
               </motion.li>
             </ul>
@@ -164,18 +179,24 @@ export default function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <div className="relative mb-8">
+          >            <div className="relative mb-8">
               <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
-                تواصل معنا
+                {t('footer.contactUs')}
               </h3>
-              <motion.span 
-                className="absolute -bottom-2 right-0 h-1 bg-paradise rounded-full"
+              <motion.div 
+                className="absolute -bottom-2 right-0 flex"
                 initial={{ width: 0 }}
-                whileInView={{ width: 40 }}
+                whileInView={{ width: "auto" }}
                 viewport={{ once: false }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              ></motion.span>
+              >
+                <motion.span 
+                  className="h-1 bg-paradise rounded-full shadow-sm shadow-paradise/40"
+                  initial={{ width: 0 }}
+                  whileInView={{ width: 40 }}
+                  viewport={{ once: false }}
+                  transition={{ duration: 0.6, delay: 0.3 }}
+                ></motion.span>
+              </motion.div>
             </div>
             
             {/* Social Media */}
@@ -185,38 +206,56 @@ export default function Footer() {
               whileInView={{ opacity: 1 }}
               viewport={{ once: false }}
               transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              {socialLinks.map((social, index) => (
+            >              {socialLinks.map((social, index) => (
                 <motion.a
                   key={index}
                   href={social.href}
-                  className="group flex items-center justify-center w-10 h-10 rounded-full bg-gray-800/80 hover:bg-paradise/20 transition-all duration-300"
+                  className="group flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 border border-white/10 backdrop-blur-md shadow-lg hover:border-paradise/40 transition-all duration-300 relative overflow-hidden"
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1 }}
+                  whileHover={{ 
+                    scale: 1.1, 
+                    y: -3,
+                    boxShadow: "0 8px 20px rgba(239, 58, 93, 0.2)"
+                  }}
+                  whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 >
-                  <div className="text-gray-400 group-hover:text-paradise group-hover:scale-110 transition-all duration-300">
+                  {/* Enhanced background glow effect on hover */}
+                  <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/5 to-paradise/10 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
+                  
+                  {/* Subtle radial gradient for depth */}
+                  <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(239,58,93,0.1)_0%,_transparent_70%)] opacity-0 group-hover:opacity-60 transition-all duration-300"></span>
+                  
+                  <div className="text-gray-400 group-hover:text-paradise group-hover:scale-110 transition-all duration-300 relative z-10">
                     {social.icon}
                   </div>
                 </motion.a>
               ))}
             </motion.div>
-            
-            {/* Email */}
-            <motion.div 
-              className="mt-8 py-3 px-4 rounded-lg bg-gray-800/50 backdrop-blur-sm border border-white/5 shadow-inner flex items-center justify-center md:justify-end gap-3"
+              {/* Email */}            <motion.div 
+              className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: false }}
               transition={{ duration: 0.5, delay: 0.6 }}
-              whileHover={{ boxShadow: "0 0 8px rgba(239,58,93,0.2)" }}
+              whileHover={{ 
+                boxShadow: "0 8px 25px rgba(239, 58, 93, 0.2)", 
+                y: -3,
+                borderColor: "rgba(239, 58, 93, 0.4)"
+              }}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="text-paradise">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <a href="mailto:kfupmgamingplus@gmail.com" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo">
+              {/* Subtle background glow effect on hover */}
+              <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/2 to-paradise/5 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
+              
+              {/* Icon container with enhanced styling */}
+              <div className="bg-paradise/15 p-2.5 rounded-full shadow-inner transform group-hover:scale-110 transition-all duration-300 border border-paradise/20 group-hover:border-paradise/30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="text-paradise">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <a href="mailto:kfupmgamingplus@gmail.com" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo relative z-10">
                 kfupmgamingplus@gmail.com
               </a>
             </motion.div>
@@ -243,12 +282,8 @@ export default function Footer() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: false }}
           transition={{ duration: 0.5, delay: 0.7 }}
-        >
-          <p className="text-gray-500 font-cairo py-2">
-            <span className="text-paradise mr-1">©</span> {currentYear} قيمنق وأكثر{" "}
-            <span className="mx-1">|</span>{" "}
-            <span className="text-gray-400">Gaming Plus</span>{" "}
-            <span className="text-gray-600">جميع الحقوق محفوظة</span>
+        >          <p className="text-gray-500 font-cairo py-2">
+            {t('footer.copyright', { year: currentYear })}
           </p>
         </motion.div>
       </div>

@@ -15,6 +15,7 @@ type Particle = {
 export default function BackgroundParticles() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particles = useRef<Particle[]>([]);
+  const animationIdRef = useRef<number | null>(null);
   
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -27,36 +28,45 @@ export default function BackgroundParticles() {
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      createParticles(); // Recreate particles when window resizes
     };
     
     // Create particles
     const createParticles = () => {
       particles.current = [];
-      // Only create a few particles for subtle effect
-      const particleCount = Math.min(Math.floor(window.innerWidth / 20), 25); 
+      // Increase particle count for better visibility
+      const particleCount = Math.min(Math.floor(window.innerWidth / 15), 40); 
       
-      for (let i = 0; i < particleCount; i++) {      // Use extremely subtle pink shades, almost white
-        const pinkShade = Math.floor(Math.random() * 15) + 240; // 240-255 for very light pink
-        const pinkColor = `rgba(${pinkShade}, ${Math.floor(pinkShade * 0.3)}, ${Math.floor(pinkShade * 0.4)}, ${Math.random() * 0.03 + 0.005})`; // Even lower opacity
-        
-        particles.current.push({
+      for (let i = 0; i < particleCount; i++) {
+        // Use more visible paradise pink color
+        const baseOpacity = Math.random() * 0.15 + 0.05; // 0.05 to 0.2
+          particles.current.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 2 + 0.5, // Small particles
-          speedX: Math.random() * 0.2 - 0.1, // Very slow movement
-          speedY: Math.random() * 0.2 - 0.1,
-          opacity: Math.random() * 0.05 + 0.01, // Very low opacity
-          color: pinkColor
+          size: Math.random() * 6 + 3, // 3-9px particles (much bigger)
+          speedX: (Math.random() - 0.5) * 0.3, // -0.15 to 0.15
+          speedY: (Math.random() - 0.5) * 0.3,
+          opacity: baseOpacity,
+          color: `rgba(239, 58, 93, ${baseOpacity})` // Paradise pink with varying opacity
         });
       }
     };
     
     const draw = () => {
+      // Clear canvas
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       
       // Draw and update particles
-      particles.current.forEach((particle) => {
-        ctx.fillStyle = particle.color;
+      particles.current.forEach((particle, index) => {
+        // Create gradient for each particle for glow effect
+        const gradient = ctx.createRadialGradient(
+          particle.x, particle.y, 0,
+          particle.x, particle.y, particle.size * 2
+        );
+        gradient.addColorStop(0, particle.color);
+        gradient.addColorStop(1, 'rgba(239, 58, 93, 0)');
+        
+        ctx.fillStyle = gradient;
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
         ctx.fill();
@@ -66,22 +76,30 @@ export default function BackgroundParticles() {
         particle.y += particle.speedY;
         
         // Wrap around screen
-        if (particle.x < 0) particle.x = canvas.width;
-        if (particle.x > canvas.width) particle.x = 0;
-        if (particle.y < 0) particle.y = canvas.height;
-        if (particle.y > canvas.height) particle.y = 0;
+        if (particle.x < -particle.size) particle.x = canvas.width + particle.size;
+        if (particle.x > canvas.width + particle.size) particle.x = -particle.size;
+        if (particle.y < -particle.size) particle.y = canvas.height + particle.size;
+        if (particle.y > canvas.height + particle.size) particle.y = -particle.size;
+        
+        // Add subtle pulsing effect
+        particle.opacity += (Math.sin(Date.now() * 0.001 + index) * 0.01);
+        particle.opacity = Math.max(0.02, Math.min(0.2, particle.opacity));
+        particle.color = `rgba(239, 58, 93, ${particle.opacity})`;
       });
       
-      requestAnimationFrame(draw);
+      animationIdRef.current = requestAnimationFrame(draw);
     };
     
+    // Initialize
     window.addEventListener('resize', resize);
     resize();
-    createParticles();
     draw();
     
     return () => {
       window.removeEventListener('resize', resize);
+      if (animationIdRef.current) {
+        cancelAnimationFrame(animationIdRef.current);
+      }
     };
   }, []);
   
@@ -89,7 +107,10 @@ export default function BackgroundParticles() {
     <canvas 
       ref={canvasRef} 
       className="fixed inset-0 z-0 pointer-events-none" 
-      style={{ opacity: 0.4 }}
+      style={{ 
+        opacity: 0.6,
+        mixBlendMode: 'screen' // This helps the particles blend better with the background
+      }}
     />
   );
 }

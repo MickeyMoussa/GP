@@ -1,7 +1,11 @@
 import { motion } from 'framer-motion';
 import { FaQuoteLeft, FaQuoteRight } from 'react-icons/fa';
+import { useTranslation } from '../hooks/useLanguage';
 
-export default function About() {  return (    
+export default function About() {
+  const { t } = useTranslation();
+  
+  return (
     <section className="py-24 relative overflow-hidden bg-gradient-to-b from-dark-bg via-paradise/5 to-dark-bg/95">
       <div className="pt-16 mt-[-4rem] invisible"></div> {/* Reduced spacing for smaller navbar */}
       {/* Background elements */}<div className="absolute inset-0 z-0 bg-gradient-to-b from-dark-bg via-paradise/10 to-dark-bg">
@@ -26,9 +30,9 @@ export default function About() {  return (
           transition={{ duration: 0.5 }}
           viewport={{ once: false, amount: 0.3 }}
         >          <h2 className="text-4xl md:text-5xl font-bold text-paradise mb-4 font-cairo">
-            من نحن
+            {t('about.title')}
           </h2><p className="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto font-cairo">
-            نبذة عن قيمنق + في جامعة الملك فهد للبترول والمعادن
+            {t('about.subtitle')}
           </p>
         </motion.div>
         
@@ -41,11 +45,11 @@ export default function About() {  return (
           >            <div className="flex justify-end mb-4">
               <FaQuoteRight className="text-paradise text-3xl" />
             </div>            <div className="stats-card-container text-right">
-              <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">قيمنق +</h3>
+              <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">{t('about.gamingPlusTitle')}</h3>
               <div className="stats-card-underline"></div>
             </div>
             <p className="text-gray-300 mt-4 mb-4 text-right font-cairo leading-relaxed text-base md:text-lg">
-              هو الحدث الاحترافي الأبرز من نوعه في المملكة، ويُقام بمبادرة من طلاب جامعة الملك فهد للبترول والمعادن، بهدف تمكين المواهب الشابة والارتقاء بصناعة الألعاب في المملكة. يجمع الحدث تحت مظلته مسارات متنوعة تشمل تطوير الألعاب، الرياضات الإلكترونية، صناعة المحتوى، البحث والابتكار، التراث الثقافي، وريادة الأعمال في مجال الألعاب. ويستقطب الحدث المبتدئين، والهواة، والمحترفين، إلى جانب الشركات المحلية والعالمية، والمستثمرين، وصناع القرار. تُعد هذه المنصة فرصة استثنائية لبناء جسور التعاون، وتعزيز المجتمع الإبداعي، وخلق تجارب ملهمة لا تُنسى.
+              {t('about.gamingPlusDescription')}
             </p>
             <div className="flex justify-start">
               <FaQuoteLeft className="text-paradise text-3xl" />
@@ -59,11 +63,11 @@ export default function About() {  return (
           >            <div className="flex justify-end mb-4">
               <FaQuoteRight className="text-content-blue text-3xl" />
             </div>            <div className="stats-card-container text-right">
-              <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">الرؤية والرسالة</h3>
+              <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">{t('about.visionTitle')}</h3>
               <div className="stats-card-underline"></div>
             </div>
             <p className="text-gray-300 mt-4 mb-4 text-right font-cairo leading-relaxed text-base md:text-lg">
-              أن يكون +KFUPM Gaming الحدث الجامعي الأبرز والأكثر تأثيرًا في مجال الألعاب من خلال منصة متكاملة تجمع بين الإبداع، التنافس، الابتكار، والثقافة. يهدف الحدث إلى تمكين المشاركين من تطوير مهاراتهم التقنية، الإبداعية، والثقافية عبر مسارات متخصصة. وتعكس هذه المبادرة التزام جامعة الملك فهد للبترول والمعادن بدعم المواهب الشابة، وتعزيز التبادل الثقافي، ونشر الوعي بقيمة الألعاب كوسيلة تعليمية ترفيهية، بما يتماشى مع رؤية المملكة 2030 في جعل المملكة مركزًا عالميًا لصناعة الألعاب والتقنيات الإبداعية.
+              {t('about.visionDescription')}
             </p>
             <div className="flex justify-start">
               <FaQuoteLeft className="text-content-blue text-3xl" />
@@ -79,37 +83,32 @@ export default function About() {  return (
         >          <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-paradise text-3xl" />
           </div>          <div className="stats-card-container text-right">
-            <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">لماذا قيمنق+ ؟</h3>
+            <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">{t('about.whyGamingTitle')}</h3>
             <div className="stats-card-underline"></div>
-          </div>
-          <h4 className="text-3xl font-cairo font-bold mt-4 mb-3 text-white text-right">قطاع الألعاب في المملكة العربية السعودية</h4>
+          </div>          <h4 className="text-3xl font-cairo font-bold mt-4 mb-3 text-white text-right">{t('about.gamingSectorTitle')}</h4>
           
           <div className="space-y-6 text-right">
             <div>
-              <h5 className="text-xl font-cairo font-bold text-white mb-2">رؤية 2030:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تستثمر السعودية 142.5 مليار ريال سعودي لتنوّع اقتصادها ولتصبح مركزاً عالمياً للألعاب بحلول عام 2030
-                (CGCSaudi).
+              <h5 className="text-xl font-cairo font-bold text-white mb-2">{t('about.vision2030Title')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.vision2030Description')}
               </p>
             </div>
             
             <div>
-              <h5 className="text-xl font-cairo font-bold text-white mb-2">السوق المتنامي:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                من المتوقع أن ينمو سوق الألعاب السعودي من 3.75 مليار ريال سعودي في 2021 إلى 25.5 مليار ريال سعودي بحلول عام 2030
-                (Mastercard).
+              <h5 className="text-xl font-cairo font-bold text-white mb-2">{t('about.growingMarketTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.growingMarketDescription')}
               </p>
             </div>
             
             <div>
-              <h5 className="text-xl font-cairo font-bold text-white mb-2">مشاركة الشباب:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                مع كون 67٪ من السكان من اللاعبين، يقود الشباب السعودي النمو السريع في قطاع الألعاب
-                (Arab News).
+              <h5 className="text-xl font-cairo font-bold text-white mb-2">{t('about.youthParticipationTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.youthParticipationDescription')}
               </p>
             </div>
             
             <div>
-              <h5 className="text-xl font-cairo font-bold text-white mb-2">كأس العالم للرياضات الإلكترونية:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                استضافت السعودية كأس العالم للرياضات الإلكترونية، بجوائز تتجاوز 225 مليون ريال سعودي، وجذبت 1,500 إعلامي من أنحاء العالم
-                (Alarabiya).
+              <h5 className="text-xl font-cairo font-bold text-white mb-2">{t('about.esportsWorldCupTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.esportsWorldCupDescription')}
               </p>
             </div>
           </div>
@@ -129,35 +128,31 @@ export default function About() {  return (
         >
           <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-paradise text-3xl" />
-          </div>
-          <div className="stats-card-container text-right">
-            <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">لماذا جامعة الملك فهد للبترول والمعادن؟</h3>
+          </div>          <div className="stats-card-container text-right">
+            <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">{t('about.whyKFUPMTitle')}</h3>
             <div className="stats-card-underline mb-2"></div>
           </div>
-          <div className="space-y-6 text-right">
-            <div>
-              <h5 className=" text-xl font-cairo font-bold text-content-blue mb-2">الابتكار:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تعمل جامعة الملك فهد للبترول والمعادن حالياً على تطوير منهج يُعنى بثقافة الألعاب. كما تهدف إلى إنشاء 4 ألعاب مستقبلاً لجوانب عام 2028
-                (KFUPMGamingandEsports).
+          <div className="space-y-6 text-right">            <div>
+              <h5 className=" text-xl font-cairo font-bold text-content-blue mb-2">{t('about.innovationTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.innovationDescription')}
               </p>
             </div>
             
             <div>
-              <h5 className="text-xl font-cairo font-bold text-content-blue mb-2">التمكين:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تسعى الجامعة لدعم نمو مطوري الألعاب في المملكة العربية السعودية من خلال معمل تطوير واختبار الألعاب الخاص بها الذي يتم إنشاؤه حالياً وفقاً لمواصفات AAA.
+              <h5 className="text-xl font-cairo font-bold text-content-blue mb-2">{t('about.empowermentTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.empowermentDescription')}
               </p>
             </div>
             
             <div>
-              <h5 className="text-xl font-cairo font-bold text-content-blue mb-2">برامج جديدة:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                استحداث مسارات دراسية جديدة متخصصة بالألعاب ضمن برامج البكالوريوس والماجستير.
+              <h5 className="text-xl font-cairo font-bold text-content-blue mb-2">{t('about.newProgramsTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.newProgramsDescription')}
               </p>
             </div>
             
             <div>
-              <h5 className="text-xl font-cairo font-bold text-content-blue mb-2">الريادة الإقليمية:</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تُعدّ جامعة الملك فهد للبترول والمعادن الأولى في المملكة ومنطقة الخليج والشرق الأوسط وشمال أفريقيا في عدد الأوراق العلمية المنشورة في الذكاء الاصطناعي
-                (Aawsat).
+              <h5 className="text-xl font-cairo font-bold text-content-blue mb-2">{t('about.regionalLeadershipTitle')}</h5>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.regionalLeadershipDescription')}
               </p>
             </div>
           </div>
@@ -177,67 +172,65 @@ export default function About() {  return (
         >
           <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-paradise text-3xl" />
-          </div>
-          <div className="stats-card-container text-right">
-            <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">أهداف الحدث</h3>
+          </div>          <div className="stats-card-container text-right">
+            <h3 className="text-3xl font-cairo font-bold mb-2 text-paradise text-right">{t('about.eventGoalsTitle')}</h3>
             <div className="stats-card-underline mb-2"></div>
           </div>
-            <div className="space-y-8 text-right">
+            <div className="space-y-8 text-right">            <div>
+              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
+                {t('about.goal1Title')}
+              </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
+                {t('about.goal1Description')}
+              </p>
+            </div>
+            
             <div>
               <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                رفع الوعي المجتمعي بقطاع الألعاب والثقافة المرتبطة به
+                {t('about.goal2Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                الترويج للألعاب الرقمية وألعاب الطاولة، وصناعة المحتوى، والرياضات التنافسية، كمسارات مهنية مجدية، وتسليط الضوء على تأثيرها في الابتكار، التعليم، والحفاظ على الهوية الثقافية.
-              </p>
-            </div>
-            
-            <div>
-              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                تعزيز الرياضات الإلكترونية والذهنية كمجال احترافي
-              </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تنظيم بطولات احترافية في ألعاب الفيديو وألعاب الطاولة، مع ورش تدريبية وجلسات تطوير مهارات بإشراف محترفين، لتأهيل لاعبين قادرين على المنافسة محليًا ودوليًا.
+                {t('about.goal2Description')}
               </p>
             </div>
             
             <div>              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                تشجيع تطوير الألعاب المحلية والابتكار التقني
+                {t('about.goal3Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                إطلاق تحديات Game Jam وهاكاثونات، واستضافة ورش متخصصة في تصميم الألعاب، وتقنيات الذكاء الاصطناعي والواقع الممتد المرتبطة بالألعاب، لتحفيز الإبداع المحلي وإيجاد حلول جديدة في صناعة الألعاب.
+                {t('about.goal3Description')}
               </p>
             </div>
             
             <div>              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                دعم صناع المحتوى وتنمية مهاراتهم الرقمية
+                {t('about.goal4Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                توفير ورش عمل ولقاءات مع مؤثرين في مجالات البث، التعديل، والبودكاست، بالإضافة إلى مسابقات لأفضل محتوى مرئي ومسموع وتعاونات مع مؤثرين محليين وعالميين.
+                {t('about.goal4Description')}
               </p>
             </div>
 
             <div>              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                تمكين ريادة الأعمال في مجال الألعاب
+                {t('about.goal5Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                إتاحة منصات لعرض أفكار ومشاريع الألعاب أمام مستثمرين وحاضنات أعمال، مع تنظيم جلسات إرشادية وفعاليات لدعم المشاريع الناشئة.
+                {t('about.goal5Description')}
               </p>
             </div>
 
             <div>              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                بناء شبكة مهنية شاملة ومستدامة
+                {t('about.goal6Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تسهيل التواصل بين الطلبة، المطورين، المستثمرين، والمؤسسات الأكاديمية والصناعية من خلال فعاليات تفاعلية وورش عمل وشبكات دعم مهني لإتاحة الفرص التدريبية والوظيفية للطلاب وحديثي التخرج وذوي الخبرة.
+                {t('about.goal6Description')}
               </p>
             </div>
 
             <div>              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                الاحتفاء بالتراث الثقافي كمصدر إلهام للألعاب
+                {t('about.goal7Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                عرض الألعاب التقليدية والقصص الشعبية من مختلف الثقافات، وتحفيز المشاركين على إعادة تصورها كألعاب رقمية أو ورقية، مما يعزز التبادل الثقافي والإبداع.
+                {t('about.goal7Description')}
               </p>
             </div>
 
             <div>              <h4 className="text-xl font-cairo font-bold mb-3 text-content-blue text-right">
-                تعزيز البحث العلمي والابتكار في مجالات الألعاب
+                {t('about.goal8Title')}
               </h4>              <p className="text-gray-300 font-cairo leading-relaxed text-base md:text-lg">
-                تنظيم معارض وجلسات نقاش علمية لعرض أبحاث ومشاريع طلابية وأكاديمية، ومشاركة خبراء في تقنيات الواقع الافتراضي والمعزز، والذكاء الاصطناعي وتأثيرها في صناعة الألعاب.
+                {t('about.goal8Description')}
               </p>
             </div>
           </div>

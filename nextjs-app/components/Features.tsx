@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FaGamepad, FaVideo, FaTrophy, FaUsers, FaLightbulb, FaLandmark, FaChartLine } from 'react-icons/fa';
+import { useTranslation } from '../hooks/useLanguage';
 
 // Feature Card Component
 const FeatureCard = ({ 
@@ -35,43 +36,45 @@ const FeatureCard = ({
 );
 
 export default function Features() {
+  const { t } = useTranslation();
+  
   const features = [
     {
-      title: "تطوير الألعاب",
-      description: "يهدف هذا المسار إلى زيادة الوعي وتسليط الضوء على أهمية تطوير الألعاب في المملكة، من خلال دعم المطورين المحليين في مجالي ألعاب الفيديو وألعاب الطاولة، وتحسين مهاراتهم لتمكينهم من المنافسة على المستوى العالمي.",
+      title: t('features.gameDev.title'),
+      description: t('features.gameDev.description'),
       icon: <FaGamepad size={28} className="text-game-dev" />,
       color: "bg-game-dev/20",
       id: "game-dev"
     },
-    {      title: "الرياضة الإلكترونية",
-      description: "يركز هذا المسار على تعزيز روح التحدي والتنافس من خلال تنظيم بطولات احترافية تشمل ألعاب الفيديو وألعاب الطاولة، بهدف تطوير قدرات اللاعبين المحليين وتهيئتهم للمشاركة في المحافل الإقليمية والعالمية.",
+    {      
+      title: t('features.esports.title'),
+      description: t('features.esports.description'),
       icon: <FaTrophy size={28} className="text-content-blue" />,
       color: "bg-content-blue/20",
       id: "esports"
-    },
-    {
-      title: "صناعة المحتوى",
-      description: "يسعى هذا المسار إلى تمكين المبدعين من تطوير مهاراتهم في مجالات البث المباشر، الفيديو، البودكاست، والتوثيق، مع توفير فرص للقاء الجماهيري والمشاركة في مسابقات لأفضل محتوى مرئي وإعلامي ومسموع مرتبط بالألعاب.",
+    },    {
+      title: t('features.contentCreation.title'),
+      description: t('features.contentCreation.description'),
       icon: <FaVideo size={28} className="text-paradise" />,
       color: "bg-paradise/20",
       id: "content"
     },{
-      title: "البحث والابتكار",
-      description: "يُعنى هذا المسار بتسليط الضوء على أحدث الأبحاث والتقنيات المؤثرة في صناعة الألعاب، من خلال معارض علمية، جلسات حوارية، وهاكاثون ابتكاري يشجع على تطوير حلول جديدة.",
+      title: t('features.research.title'),
+      description: t('features.research.description'),
       icon: <FaLightbulb size={28} className="text-game-dev" />,
       color: "bg-game-dev/20",
       id: "research"
     },
     {
-      title: "التراث الثقافي",
-      description: "يركز هذا المسار على استكشاف عناصر ثقافية متنوعة كالحكايات الشعبية، الموسيقى، الألعاب التقليدية، والأزياء، بهدف إلهام المشاركين لتحويلها إلى أفكار مبتكرة لألعاب.",
+      title: t('features.heritage.title'),
+      description: t('features.heritage.description'),
       icon: <FaLandmark size={28} className="text-content-blue" />,
       color: "bg-content-blue/20",
       id: "heritage"
     },
     {
-      title: "ريادة الأعمال",
-      description: "يدعم هذا المسار رواد الأعمال في مجالات الألعاب من خلال مسابقات تطوير المشاريع، فرص عرض أمام المستثمرين، وجلسات تدريبية تساعد على تحويل الأفكار إلى منتجات.",
+      title: t('features.entrepreneurship.title'),
+      description: t('features.entrepreneurship.description'),
       icon: <FaChartLine size={28} className="text-paradise" />,
       color: "bg-paradise/20",
       id: "entrepreneurship"
@@ -86,12 +89,11 @@ export default function Features() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: false, amount: 0.3 }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-paradise mb-4 font-cairo">
-            المسارات الاحترافية
+        >          <h2 className="text-4xl md:text-5xl font-bold text-paradise mb-4 font-cairo">
+            {t('features.title')}
           </h2>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
-            انضم إلى المسارات التعليمية المتخصصة وطور مهاراتك مع نخبة من الخبراء في صناعة الألعاب
+            {t('features.subtitle')}
           </p>
         </motion.div>        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {features.map((feature, index) => (

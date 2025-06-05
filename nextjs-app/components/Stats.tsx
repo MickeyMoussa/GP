@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from '../hooks/useLanguage';
 
 // Animated counter component
 const Counter = ({ 
@@ -113,6 +114,8 @@ const StatCard = ({
 );
 
 export default function Stats() {
+  const { t } = useTranslation();
+  
   return (
     <section className="py-24 bg-gradient-to-b from-dark-bg to-dark-bg/95">
       <div className="container mx-auto px-4">        <motion.div 
@@ -123,10 +126,10 @@ export default function Stats() {
           viewport={{ once: false, amount: 0.3 }}
         >
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-cairo">
-             إحصائيات الحدث في السنة الماضية
+            {t('stats.title')}
           </h2>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
-            تعرف على أرقام مميزة من فعاليات قيمنق +
+            {t('stats.subtitle')}
           </p>
         </motion.div>
         
@@ -134,25 +137,25 @@ export default function Stats() {
           <StatCard 
             number={3000} 
             suffix="+" 
-            label="زائر" 
+            label={t('stats.visitors')} 
             delay={0} 
           />
           <StatCard 
             number={2500} 
             suffix="+" 
-            label="مسجل" 
+            label={t('stats.registrations')} 
             delay={0.1} 
           />
           <StatCard 
             number={5.2} 
             suffix="M+" 
-            label="مشاهدات مواقع التواصل الاجتماعي" 
+            label={t('stats.socialViews')} 
             delay={0.2} 
           />
           <StatCard 
             number={20000} 
             suffix="+" 
-            label="زوار الموقع الإلكتروني" 
+            label={t('stats.websiteVisitors')} 
             delay={0.3} 
           />
         </div>
