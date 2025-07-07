@@ -255,8 +255,8 @@ export default function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <a href="mailto:kfupmgamingplus@gmail.com" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo relative z-10">
-                kfupmgamingplus@gmail.com
+              <a href="mailto:info@gamingplus.gg" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo relative z-10">
+              info@gamingplus.gg
               </a>
             </motion.div>
           </motion.div>
