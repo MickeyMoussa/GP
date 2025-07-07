@@ -50,22 +50,28 @@ const MobileMenu = ({
     }
   };
 
-  return (    <AnimatePresence>      {isOpen && (        <motion.div          className="fixed top-0 left-0 right-0 bottom-0 w-full h-screen z-50 bg-black bg-opacity-95"
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="fixed top-0 left-0 right-0 bottom-0 w-full h-screen z-50 bg-black bg-opacity-95"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}        >
+          transition={{ duration: 0.3 }}
+        >
           {/* Dark overlay to completely block page content */}
           <div className="absolute inset-0 bg-dark-bg opacity-98 z-0"></div>
           
-          {/* Decorative backgrounds */}          <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+          {/* Decorative backgrounds */}
+          <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
             <div className="absolute top-[-10%] right-[-10%] w-96 h-96 rounded-full bg-paradise/5 blur-[120px]" />
             <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-content-blue/5 blur-[150px]" />
           </div>
           
-          {/* Close button */}
+          {/* Close button - fixed position to stay visible during scroll */}
           <motion.button
-            className="absolute top-6 right-6 text-white p-3 rounded-full bg-gray-700/70 border border-white/15 shadow-lg hover:bg-paradise/30 transition-all duration-300 z-50"
+            className="fixed top-6 right-6 text-white p-3 rounded-full bg-gray-700/70 border border-white/15 shadow-lg hover:bg-paradise/30 transition-all duration-300 z-50"
             onClick={onClose}
             whileTap={{ scale: 0.9 }}
             initial={{ opacity: 0, scale: 0.8 }}
@@ -75,9 +81,11 @@ const MobileMenu = ({
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
-          </motion.button>          {/* Logo at the top */}
+          </motion.button>
+          
+          {/* Logo at the top - fixed position */}
           <motion.div
-            className="absolute top-6 left-6" 
+            className="fixed top-6 left-6 z-20" 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -89,12 +97,15 @@ const MobileMenu = ({
             />
           </motion.div>
           
-            {/* Menu content with staggered animation - ensuring all options are shown */}
-          <div className="w-full h-full flex flex-col pt-24 pb-20 px-4 sm:px-8 relative z-10">            {/* Category heading */}            <motion.h3
+          {/* Menu content with scrollable container */}
+          <div className="w-full h-full flex flex-col pt-24 pb-20 px-4 sm:px-8 relative z-10 overflow-y-auto overscroll-contain">
+            {/* Category heading */}
+            <motion.h3
               className="text-base uppercase tracking-wider text-white mb-4 mx-1 font-cairo text-center font-bold"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.1 }}            >
+              transition={{ delay: 0.1 }}
+            >
               {t('nav.mainNavigation')}
             </motion.h3><motion.div 
               className="w-full max-w-md mx-auto flex flex-col gap-4 mt-4"
