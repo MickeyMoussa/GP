@@ -56,8 +56,8 @@ export default function Footer() {
             className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8 }}
           >
             <Link href="/" className="inline-block mb-6 group">
               <motion.img 
@@ -71,8 +71,8 @@ export default function Footer() {
               className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300"
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: false }}
-              transition={{ delay: 0.2, duration: 0.6 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, duration: 0.8 }}
               whileHover={{ boxShadow: "0 4px 20px rgba(239, 58, 93, 0.15)" }}
             >              <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
                 <h3 className="text-2xl font-cairo font-bold mb-1 text-paradise">{t('footer.gamingPlusTitle')}</h3>
@@ -86,8 +86,8 @@ export default function Footer() {
             className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
           >            <div className="relative mb-8">
               <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
                 {t('footer.quickLinks')}
@@ -96,14 +96,14 @@ export default function Footer() {
                 className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}
                 initial={{ width: 0 }}
                 whileInView={{ width: "auto" }}
-                viewport={{ once: false }}
+                viewport={{ once: true }}
               >
                 <motion.span 
                   className="h-1 bg-paradise rounded-full shadow-sm shadow-paradise/40"
                   initial={{ width: 0 }}
                   whileInView={{ width: 40 }}
-                  viewport={{ once: false }}
-                  transition={{ duration: 0.6, delay: 0.3 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.2, delay: 0.6 }}
                 ></motion.span>
               </motion.div>
             </div>
@@ -112,8 +112,8 @@ export default function Footer() {
               <motion.li 
                 initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false }}
-                transition={{ duration: 0.3, delay: 0.3 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.3 }}
               >                <Link 
                   href="/" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -128,8 +128,8 @@ export default function Footer() {
               <motion.li 
                 initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false }}
-                transition={{ duration: 0.3, delay: 0.4 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.4 }}
               >                <Link 
                   href="#game-dev" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -144,8 +144,8 @@ export default function Footer() {
               <motion.li 
                 initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false }}
-                transition={{ duration: 0.3, delay: 0.5 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.5 }}
               >                <Link 
                   href="#content" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -160,8 +160,8 @@ export default function Footer() {
               <motion.li 
                 initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false }}
-                transition={{ duration: 0.3, delay: 0.6 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.6 }}
               >                <Link 
                   href="#about" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -177,8 +177,8 @@ export default function Footer() {
             className="text-center md:text-right"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
           >            <div className="relative mb-8">
               <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
                 {t('footer.contactUs')}
@@ -187,13 +187,13 @@ export default function Footer() {
                 className="absolute -bottom-2 right-0 flex"
                 initial={{ width: 0 }}
                 whileInView={{ width: "auto" }}
-                viewport={{ once: false }}
+                viewport={{ once: true }}
               >
                 <motion.span 
                   className="h-1 bg-paradise rounded-full shadow-sm shadow-paradise/40"
                   initial={{ width: 0 }}
                   whileInView={{ width: 40 }}
-                  viewport={{ once: false }}
+                  viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: 0.3 }}
                 ></motion.span>
               </motion.div>
@@ -204,8 +204,8 @@ export default function Footer() {
               className="flex gap-4 justify-center md:justify-end mt-6"
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: false }}
-              transition={{ duration: 0.5, delay: 0.4 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.4 }}
             >              {socialLinks.map((social, index) => (
                 <motion.a
                   key={index}
@@ -238,8 +238,8 @@ export default function Footer() {
               className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false }}
-              transition={{ duration: 0.5, delay: 0.6 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.6 }}
               whileHover={{ 
                 boxShadow: "0 8px 25px rgba(239, 58, 93, 0.2)", 
                 y: -3,

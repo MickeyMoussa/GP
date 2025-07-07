@@ -243,59 +243,72 @@ import { useNavigation } from '../hooks/useNavigation';
 // Main Header component
 export default function Header() {
   const { navLinks, activeSection, isMenuOpen, toggleMenu } = useNavigation();
-  return (    <header className="fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-paradise/10">
-      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
-        <Logo />        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-3 lg:gap-5">
-          {navLinks.map((link, index) => {
-            const isActive = activeSection === link.id;
-            return (
-              <Link 
-                key={index}
-                href={link.href}
-                className={`font-cairo text-sm relative px-2 py-1 rounded-md transition-all duration-300 ${
-                  isActive 
-                    ? 'text-white bg-paradise/20 font-semibold' 
-                    : 'text-white hover:text-paradise hover:bg-gray-800/50'
-                }`}
-              >
-                <span className="relative z-10">{link.title}</span>
-                
-                {/* Active indicator */}
-                {isActive && (
-                  <motion.span 
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-[-3px] left-0 w-full h-[2px] bg-paradise rounded-full"
-                    style={{
-                      boxShadow: '0 0 8px rgba(239, 58, 93, 0.7)'
-                    }}
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                
-                {/* Background glow for active item */}                {isActive && (
-                  <motion.span
-                    className="absolute inset-0 rounded-md bg-paradise/10"
-                    initial={{ opacity: 0 }}
-                    animate={{ 
-                      opacity: 0.5
-                    }}
-                    transition={{
-                      repeat: Infinity,
-                      repeatType: "mirror",
-                      duration: 1,
-                      ease: "easeInOut"
-                    }}
-                  />
-                )}
-              </Link>
-            );
-          })}
+  
+  return (
+    <>
+      {/* Desktop Header with full navbar */}
+      <header className="hidden lg:block fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-paradise/10">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+          <Logo />
           
-          {/* Desktop Language Switcher */}
-          <LanguageSwitcher />
-        </nav>{/* Mobile Menu Button */}        <motion.button 
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-gray-800/60 text-white border border-white/10 backdrop-blur-sm shadow-lg hover:bg-paradise/20 hover:border-paradise/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
+          {/* Desktop Navigation */}
+          <nav className="flex items-center gap-3 xl:gap-5">
+            {navLinks.map((link, index) => {
+              const isActive = activeSection === link.id;
+              return (
+                <Link 
+                  key={index}
+                  href={link.href}
+                  className={`font-cairo text-sm relative px-2 py-1 rounded-md transition-all duration-300 ${
+                    isActive 
+                      ? 'text-white bg-paradise/20 font-semibold' 
+                      : 'text-white hover:text-paradise hover:bg-gray-800/50'
+                  }`}
+                >
+                  <span className="relative z-10">{link.title}</span>
+                  
+                  {/* Active indicator */}
+                  {isActive && (
+                    <motion.span 
+                      layoutId="activeNavIndicator"
+                      className="absolute bottom-[-3px] left-0 w-full h-[2px] bg-paradise rounded-full"
+                      style={{
+                        boxShadow: '0 0 8px rgba(239, 58, 93, 0.7)'
+                      }}
+                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    />
+                  )}
+                  
+                  {/* Background glow for active item */}
+                  {isActive && (
+                    <motion.span
+                      className="absolute inset-0 rounded-md bg-paradise/10"
+                      initial={{ opacity: 0 }}
+                      animate={{ 
+                        opacity: 0.5
+                      }}
+                      transition={{
+                        repeat: Infinity,
+                        repeatType: "mirror",
+                        duration: 1,
+                        ease: "easeInOut"
+                      }}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+            
+            {/* Desktop Language Switcher */}
+            <LanguageSwitcher />
+          </nav>
+        </div>
+      </header>
+
+      {/* Mobile Header - Only Hamburger Button */}
+      <div className="lg:hidden fixed top-4 right-4 z-50">
+        <motion.button 
+          className="flex items-center justify-center w-12 h-12 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-paradise/20 hover:border-paradise/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
           onClick={() => toggleMenu()}
           aria-label="Toggle Menu"
           whileTap={{ scale: 0.9 }}
@@ -310,15 +323,18 @@ export default function Header() {
             whileHover={{ rotate: 180 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
           >
-            <FaBars size={16} />
+            <FaBars size={18} />
           </motion.div>
-        </motion.button></div>      {/* No progress tracker - removed as requested */}        {/* Mobile Navigation - pass the actual activeSection and close handler */}
+        </motion.button>
+      </div>
+
+      {/* Mobile Navigation */}
       <MobileMenu 
         isOpen={isMenuOpen} 
         links={navLinks} 
         activeSection={activeSection} 
         onClose={() => toggleMenu(false)} 
       />
-    </header>
+    </>
   );
 }

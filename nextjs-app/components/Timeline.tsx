@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
 // Timeline Event Component
 const TimelineEvent = ({ 
@@ -28,23 +28,21 @@ const TimelineEvent = ({
     track === 'content' ? 'text-content-blue' : 
     'text-paradise';
   
-  return (    <motion.div 
-      className={`border-r-4 ${trackColor} pr-8 py-6 relative text-right`}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      viewport={{ once: false, amount: 0.2 }}
+  return (
+    <div 
+      className={`border-r-4 ${trackColor} pr-8 py-6 relative text-right opacity-0 animate-fade-in-up`}
+      style={{ animationDelay: `${delay}s`, animationFillMode: 'forwards' }}
     >
       {/* Circle marker on timeline */}
       <div className={`absolute right-[-11px] top-7 w-[18px] h-[18px] rounded-full ${track === 'game-dev' ? 'bg-game-dev' : track === 'content' ? 'bg-content-blue' : 'bg-paradise'}`}>
-        <div className={`absolute inset-0 ${track === 'game-dev' ? 'bg-game-dev' : track === 'content' ? 'bg-content-blue' : 'bg-paradise'} rounded-full animate-ping opacity-75`} style={{ animationDuration: '3s' }}></div>
+        <div className={`absolute inset-0 ${track === 'game-dev' ? 'bg-game-dev' : track === 'content' ? 'bg-content-blue' : 'bg-paradise'} rounded-full animate-ping opacity-20`} style={{ animationDuration: '12s' }}></div>
       </div>
       
       <span className={`font-mono font-bold ${trackTextColor}`}>{time}</span>
       <h3 className="text-xl font-bold text-white mt-2 mb-1 font-cairo">{title}</h3>
       {speaker && <p className={`${trackTextColor} mb-2 font-cairo`}>{speaker}</p>}
       <p className="text-gray-400 font-cairo">{description}</p>
-    </motion.div>
+    </div>
   );
 };
 
@@ -62,6 +60,7 @@ const DayTab = ({ day, active, onClick }: { day: string; active: boolean; onClic
 
 export default function Timeline() {
   const [activeDay, setActiveDay] = useState(0);
+  const sectionRef = useSectionAnimation();
   
   // Event schedule data
   const days = [
@@ -138,19 +137,16 @@ export default function Timeline() {
   ];
   
   return (
-    <section className="py-24 bg-dark-bg relative overflow-hidden">
+    <section ref={sectionRef} className="py-24 bg-dark-bg relative overflow-hidden section-hidden">
       {/* Background elements */}
       <div className="absolute inset-0 z-0 opacity-30">
         <div className="absolute top-0 left-0 w-full h-full bg-[url('/grid.svg')] bg-repeat opacity-10" />
       </div>
       
       <div className="container mx-auto px-4 relative z-10">
-        <motion.div 
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+        <div 
+          className="text-center mb-12 opacity-0 animate-fade-in-up"
+          style={{ animationDelay: '0.1s', animationFillMode: 'forwards' }}
         >
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-cairo">
             جدول الفعاليات
@@ -158,7 +154,7 @@ export default function Timeline() {
           <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
             تعرف على برنامج الفعاليات والمواعيد
           </p>
-        </motion.div>
+        </div>
         
         {/* Day selector */}
         <div className="flex justify-center gap-4 mb-12">
@@ -182,7 +178,7 @@ export default function Timeline() {
               description={event.description}
               speaker={event.speaker}
               track={event.track}
-              delay={index * 0.1}
+              delay={0.3 + index * 0.1}
             />
           ))}
         </div>
