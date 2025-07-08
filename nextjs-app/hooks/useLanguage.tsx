@@ -55,7 +55,7 @@ interface Translations {
 // Comprehensive translation dictionary
 export const translations: Translations = {  // Navigation
   'nav.mainNavigation': {
-    ar: 'التنقل الرئيسي',
+    ar: 'محتوانا الرئيسي',
     en: 'Main Navigation'
   },
   'nav.home': {
@@ -397,7 +397,7 @@ export const translations: Translations = {  // Navigation
     en: 'Organizing exhibitions and scientific discussion sessions to showcase student and academic research and projects, featuring experts in virtual and augmented reality technologies, AI, and their impact on the gaming industry.'
   },
   'footer.copyright': {
-    ar: '© 2026 قيمنق+ KFUPM. جميع الحقوق محفوظة',
+    ar: '© 2026 Gaming+ KFUPM. جميع الحقوق محفوظة',
     en: '© 2026 Gaming+ KFUPM. All rights reserved'
   }
 };
