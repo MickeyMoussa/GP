@@ -10,7 +10,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
   const isRTL = language === 'ar';
   
-  // Individual animation refs for each footer section
+  // Animation refs
   const sectionRef = useSectionAnimation();
   const brandRef = useSubsectionAnimation('slide-in-left');
   const quickLinksRef = useSubsectionAnimation('fade-in-scale');
@@ -49,7 +49,11 @@ export default function Footer() {
   ];
   
   return (
-    <footer ref={sectionRef} id="contact" className="bg-dark-bg py-16 relative overflow-hidden section-hidden">
+    <footer 
+      ref={sectionRef}
+      id="contact" 
+      className="bg-dark-bg py-16 relative overflow-hidden section-hidden"
+    >
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-paradise/30 to-transparent"></div>
       <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-paradise/5 blur-[100px]"></div>
@@ -75,7 +79,9 @@ export default function Footer() {
             
             <div className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:shadow-paradise/15">
               <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
-                <h3 className="text-2xl font-cairo font-bold mb-1 text-paradise">{t('footer.gamingPlusTitle')}</h3>
+                <h3 className="text-2xl font-cairo font-bold mb-1 text-paradise">
+                  {t('footer.gamingPlusTitle')}
+                </h3>
                 <div className="stats-card-underline"></div>
               </div>
               <p className="text-gray-300 font-cairo leading-relaxed mt-4">
@@ -94,15 +100,12 @@ export default function Footer() {
                 {t('footer.quickLinks')}
               </h3>
               <div className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}>
-                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40 animate-fade-in-right" style={{ animationDelay: '0.6s', animationFillMode: 'forwards' }}></span>
+                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40"></span>
               </div>
             </div>
             
             <ul className="space-y-4">
-              <li 
-                className="opacity-0 animate-fade-in-up"
-                style={{ animationDelay: '0.7s', animationFillMode: 'forwards' }}
-              >
+              <li className="animate-fade-in-up" style={{ animationDelay: '0.2s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="/" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -114,10 +117,7 @@ export default function Footer() {
                   </span>
                 </Link>
               </li>
-              <li 
-                className="opacity-0 animate-fade-in-up"
-                style={{ animationDelay: '0.8s', animationFillMode: 'forwards' }}
-              >
+              <li className="animate-fade-in-up" style={{ animationDelay: '0.3s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="#game-dev" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -129,10 +129,7 @@ export default function Footer() {
                   </span>
                 </Link>
               </li>
-              <li 
-                className="opacity-0 animate-fade-in-up"
-                style={{ animationDelay: '0.9s', animationFillMode: 'forwards' }}
-              >
+              <li className="animate-fade-in-up" style={{ animationDelay: '0.4s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="#content" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -144,10 +141,7 @@ export default function Footer() {
                   </span>
                 </Link>
               </li>
-              <li 
-                className="opacity-0 animate-fade-in-up"
-                style={{ animationDelay: '1s', animationFillMode: 'forwards' }}
-              >
+              <li className="animate-fade-in-up" style={{ animationDelay: '0.5s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="#about" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
@@ -169,18 +163,18 @@ export default function Footer() {
                 {t('footer.contactUs')}
               </h3>
               <div className="absolute -bottom-2 right-0 flex">
-                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40 animate-fade-in-left" style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}></span>
+                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40"></span>
               </div>
             </div>
             
-            {/* Social Media with individual animations */}
+            {/* Social Media */}
             <div className="flex gap-4 justify-center md:justify-end mt-6">
               {socialLinks.map((social, index) => (
                 <a
                   key={index}
                   href={social.href}
-                  className={`group flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 border border-white/10 backdrop-blur-md shadow-lg hover:border-paradise/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-paradise/20 opacity-0 animate-bounce-in`}
-                  style={{ animationDelay: `${0.4 + index * 0.1}s`, animationFillMode: 'forwards' }}
+                  className="group flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 border border-white/10 backdrop-blur-md shadow-lg hover:border-paradise/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-paradise/20 animate-bounce-in"
+                  style={{ animationDelay: `${0.3 + index * 0.1}s`, animationFillMode: 'forwards', opacity: 0 }}
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -199,7 +193,7 @@ export default function Footer() {
             </div>
 
             {/* Email */}
-            <div className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-paradise/20 hover:-translate-y-1 hover:border-paradise/40 opacity-0 animate-rotate-in" style={{ animationDelay: '0.8s', animationFillMode: 'forwards' }}>
+            <div className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-paradise/20 hover:-translate-y-1 hover:border-paradise/40 animate-rotate-in" style={{ animationDelay: '0.7s', animationFillMode: 'forwards', opacity: 0 }}>
               {/* Subtle background glow effect on hover */}
               <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/2 to-paradise/5 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
               
@@ -210,7 +204,7 @@ export default function Footer() {
                 </svg>
               </div>
               <a href="mailto:info@gamingplus.gg" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo relative z-10">
-              info@gamingplus.gg
+                info@gamingplus.gg
               </a>
             </div>
           </div>

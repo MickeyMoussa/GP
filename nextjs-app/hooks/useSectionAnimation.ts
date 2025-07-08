@@ -1,9 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from './useLanguage';
 
 export const useSectionAnimation = () => {
-  const sectionRef = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const { language } = useLanguage();
+  const [hasBeenVisible, setHasBeenVisible] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -12,6 +15,7 @@ export const useSectionAnimation = () => {
           if (entry.isIntersecting) {
             entry.target.classList.remove('section-hidden');
             entry.target.classList.add('section-visible');
+            setHasBeenVisible(true);
           }
         });
       },
@@ -21,16 +25,26 @@ export const useSectionAnimation = () => {
       }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    if (ref.current) {
+      observer.observe(ref.current);
     }
 
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
+      if (ref.current) {
+        observer.unobserve(ref.current);
       }
     };
   }, []);
 
-  return sectionRef;
+  // Handle language changes for sections that have already been visible
+  useEffect(() => {
+    if (ref.current && hasBeenVisible) {
+      // For sections that have already been seen, just ensure they remain visible
+      ref.current.style.opacity = '1';
+      ref.current.classList.remove('section-hidden');
+      ref.current.classList.add('section-visible');
+    }
+  }, [language, hasBeenVisible]);
+
+  return ref;
 };
