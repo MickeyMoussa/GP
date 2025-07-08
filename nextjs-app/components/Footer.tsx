@@ -1,13 +1,21 @@
 import Link from 'next/link';
 import { FaInstagram, FaLinkedin } from 'react-icons/fa';
-import { motion } from 'framer-motion';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
+import { useSectionAnimation } from '../hooks/useSectionAnimation';
+import { useSubsectionAnimation } from '../hooks/useSubsectionAnimation';
 
 export default function Footer() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const currentYear = new Date().getFullYear();
   const isRTL = language === 'ar';
+  
+  // Individual animation refs for each footer section
+  const sectionRef = useSectionAnimation();
+  const brandRef = useSubsectionAnimation('slide-in-left');
+  const quickLinksRef = useSubsectionAnimation('fade-in-scale');
+  const contactRef = useSubsectionAnimation('slide-in-right');
+  const copyrightRef = useSubsectionAnimation('fade-in-up');
   
   const socialLinks = [
     {
@@ -41,7 +49,7 @@ export default function Footer() {
   ];
   
   return (
-    <footer id="contact" className="bg-dark-bg py-16 relative overflow-hidden">
+    <footer ref={sectionRef} id="contact" className="bg-dark-bg py-16 relative overflow-hidden section-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-paradise/30 to-transparent"></div>
       <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-paradise/5 blur-[100px]"></div>
@@ -51,70 +59,51 @@ export default function Footer() {
       
       <div className="container mx-auto px-4 relative z-10">
         {/* Main content */}
-        <div className="grid md:grid-cols-3 gap-12">          {/* Brand */}
-          <motion.div 
-            className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
+        <div className="grid md:grid-cols-3 gap-12">
+          {/* Brand */}
+          <div 
+            ref={brandRef}
+            className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'} opacity-0`}
           >
             <Link href="/" className="inline-block mb-6 group">
-              <motion.img 
+              <img 
                 src="/gaming-plus-kfupm-logo.png" 
                 alt="Gaming Plus KFUPM Logo" 
-                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(239,58,93,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(239,58,93,0.5)] transition-all duration-300"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: "spring", stiffness: 300 }}
+                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(239,58,93,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(239,58,93,0.5)] transition-all duration-300 hover:scale-105"
               />
-            </Link>            <motion.div 
-              className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.8 }}
-              whileHover={{ boxShadow: "0 4px 20px rgba(239, 58, 93, 0.15)" }}
-            >              <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
+            </Link>
+            
+            <div className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:shadow-paradise/15">
+              <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
                 <h3 className="text-2xl font-cairo font-bold mb-1 text-paradise">{t('footer.gamingPlusTitle')}</h3>
                 <div className="stats-card-underline"></div>
               </div>
               <p className="text-gray-300 font-cairo leading-relaxed mt-4">
                 {t('footer.gamingPlusDescription')}
               </p>
-            </motion.div>
-          </motion.div>          {/* Quick Links */}          <motion.div 
-            className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-          >            <div className="relative mb-8">
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div 
+            ref={quickLinksRef}
+            className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'} opacity-0`}
+          >
+            <div className="relative mb-8">
               <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
                 {t('footer.quickLinks')}
               </h3>
-              <motion.div 
-                className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}
-                initial={{ width: 0 }}
-                whileInView={{ width: "auto" }}
-                viewport={{ once: true }}
-              >
-                <motion.span 
-                  className="h-1 bg-paradise rounded-full shadow-sm shadow-paradise/40"
-                  initial={{ width: 0 }}
-                  whileInView={{ width: 40 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1.2, delay: 0.6 }}
-                ></motion.span>
-              </motion.div>
+              <div className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}>
+                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40 animate-fade-in-right" style={{ animationDelay: '0.6s', animationFillMode: 'forwards' }}></span>
+              </div>
             </div>
             
             <ul className="space-y-4">
-              <motion.li 
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              >                <Link 
+              <li 
+                className="opacity-0 animate-fade-in-up"
+                style={{ animationDelay: '0.7s', animationFillMode: 'forwards' }}
+              >
+                <Link 
                   href="/" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
@@ -124,13 +113,12 @@ export default function Footer() {
                     <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
                   </span>
                 </Link>
-              </motion.li>
-              <motion.li 
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-              >                <Link 
+              </li>
+              <li 
+                className="opacity-0 animate-fade-in-up"
+                style={{ animationDelay: '0.8s', animationFillMode: 'forwards' }}
+              >
+                <Link 
                   href="#game-dev" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
@@ -140,13 +128,12 @@ export default function Footer() {
                     <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
                   </span>
                 </Link>
-              </motion.li>
-              <motion.li 
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-              >                <Link 
+              </li>
+              <li 
+                className="opacity-0 animate-fade-in-up"
+                style={{ animationDelay: '0.9s', animationFillMode: 'forwards' }}
+              >
+                <Link 
                   href="#content" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
@@ -156,71 +143,47 @@ export default function Footer() {
                     <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
                   </span>
                 </Link>
-              </motion.li>
-              <motion.li 
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.6 }}
-              >                <Link 
+              </li>
+              <li 
+                className="opacity-0 animate-fade-in-up"
+                style={{ animationDelay: '1s', animationFillMode: 'forwards' }}
+              >
+                <Link 
                   href="#about" 
                   className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
                 >
                   <span className="inline-block w-0 h-0.5 bg-paradise group-hover:w-4 transition-all duration-300"></span>
                   {t('nav.about')}
                 </Link>
-              </motion.li>
+              </li>
             </ul>
-          </motion.div>
-            {/* Social Media & Contact */}
-          <motion.div 
-            className="text-center md:text-right"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >            <div className="relative mb-8">
+          </div>
+
+          {/* Social Media & Contact */}
+          <div 
+            ref={contactRef}
+            className="text-center md:text-right opacity-0"
+          >
+            <div className="relative mb-8">
               <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
                 {t('footer.contactUs')}
               </h3>
-              <motion.div 
-                className="absolute -bottom-2 right-0 flex"
-                initial={{ width: 0 }}
-                whileInView={{ width: "auto" }}
-                viewport={{ once: true }}
-              >
-                <motion.span 
-                  className="h-1 bg-paradise rounded-full shadow-sm shadow-paradise/40"
-                  initial={{ width: 0 }}
-                  whileInView={{ width: 40 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.3 }}
-                ></motion.span>
-              </motion.div>
+              <div className="absolute -bottom-2 right-0 flex">
+                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40 animate-fade-in-left" style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}></span>
+              </div>
             </div>
             
-            {/* Social Media */}
-            <motion.div 
-              className="flex gap-4 justify-center md:justify-end mt-6"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >              {socialLinks.map((social, index) => (
-                <motion.a
+            {/* Social Media with individual animations */}
+            <div className="flex gap-4 justify-center md:justify-end mt-6">
+              {socialLinks.map((social, index) => (
+                <a
                   key={index}
                   href={social.href}
-                  className="group flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 border border-white/10 backdrop-blur-md shadow-lg hover:border-paradise/40 transition-all duration-300 relative overflow-hidden"
+                  className={`group flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 border border-white/10 backdrop-blur-md shadow-lg hover:border-paradise/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-paradise/20 opacity-0 animate-bounce-in`}
+                  style={{ animationDelay: `${0.4 + index * 0.1}s`, animationFillMode: 'forwards' }}
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ 
-                    scale: 1.1, 
-                    y: -3,
-                    boxShadow: "0 8px 20px rgba(239, 58, 93, 0.2)"
-                  }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 >
                   {/* Enhanced background glow effect on hover */}
                   <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/5 to-paradise/10 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
@@ -231,21 +194,12 @@ export default function Footer() {
                   <div className="text-gray-400 group-hover:text-paradise group-hover:scale-110 transition-all duration-300 relative z-10">
                     {social.icon}
                   </div>
-                </motion.a>
+                </a>
               ))}
-            </motion.div>
-              {/* Email */}            <motion.div 
-              className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              whileHover={{ 
-                boxShadow: "0 8px 25px rgba(239, 58, 93, 0.2)", 
-                y: -3,
-                borderColor: "rgba(239, 58, 93, 0.4)"
-              }}
-            >
+            </div>
+
+            {/* Email */}
+            <div className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-paradise/20 hover:-translate-y-1 hover:border-paradise/40 opacity-0 animate-rotate-in" style={{ animationDelay: '0.8s', animationFillMode: 'forwards' }}>
               {/* Subtle background glow effect on hover */}
               <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/2 to-paradise/5 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
               
@@ -258,10 +212,11 @@ export default function Footer() {
               <a href="mailto:info@gamingplus.gg" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo relative z-10">
               info@gamingplus.gg
               </a>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
-          {/* Decorative divider */}
+
+        {/* Decorative divider */}
         <div className="relative mt-16 mb-8">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full h-px bg-gradient-to-r from-transparent via-paradise/20 to-transparent"></div>
@@ -276,16 +231,14 @@ export default function Footer() {
         </div>
         
         {/* Copyright */}
-        <motion.div 
-          className="mt-8 text-center"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: false }}
-          transition={{ duration: 0.5, delay: 0.7 }}
-        >          <p className="text-gray-500 font-cairo py-2">
+        <div 
+          ref={copyrightRef}
+          className="mt-8 text-center opacity-0"
+        >
+          <p className="text-gray-500 font-cairo py-2">
             {t('footer.copyright', { year: currentYear })}
           </p>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

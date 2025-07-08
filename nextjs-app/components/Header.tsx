@@ -7,13 +7,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from '../hooks/useLanguage';
 
-// Logo component
+// Logo component - smaller size
 const Logo = () => (
   <Link href="/" className="flex items-center group">
     <motion.img 
       src="/gaming-plus-kfupm-logo.png" 
       alt="Gaming Plus KFUPM Logo" 
-      className="h-20 w-auto drop-shadow-[0_0_3px_rgba(239,58,93,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(239,58,93,0.5)] transition-all duration-300" 
+      className="h-12 w-auto drop-shadow-[0_0_3px_rgba(239,58,93,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(239,58,93,0.5)] transition-all duration-300" 
       whileHover={{ scale: 1.05 }}
       transition={{ type: "spring", stiffness: 300, damping: 10 }}
     />
@@ -246,20 +246,20 @@ export default function Header() {
   
   return (
     <>
-      {/* Desktop Header with full navbar */}
+      {/* Desktop Header with smaller navbar */}
       <header className="hidden lg:block fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-paradise/10">
-        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-2 flex justify-between items-center">
           <Logo />
           
-          {/* Desktop Navigation */}
-          <nav className="flex items-center gap-3 xl:gap-5">
+          {/* Desktop Navigation with smaller text */}
+          <nav className="flex items-center gap-2 xl:gap-3">
             {navLinks.map((link, index) => {
               const isActive = activeSection === link.id;
               return (
                 <Link 
                   key={index}
                   href={link.href}
-                  className={`font-cairo text-sm relative px-2 py-1 rounded-md transition-all duration-300 ${
+                  className={`font-cairo text-xs relative px-2 py-1 rounded-md transition-all duration-300 ${
                     isActive 
                       ? 'text-white bg-paradise/20 font-semibold' 
                       : 'text-white hover:text-paradise hover:bg-gray-800/50'
@@ -305,10 +305,10 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile Header - Only Hamburger Button */}
-      <div className="lg:hidden fixed top-4 right-4 z-50">
+      {/* Mobile Header - Smaller hamburger button */}
+      <div className="lg:hidden fixed top-3 right-3 z-50">
         <motion.button 
-          className="flex items-center justify-center w-12 h-12 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-paradise/20 hover:border-paradise/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-paradise/20 hover:border-paradise/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
           onClick={() => toggleMenu()}
           aria-label="Toggle Menu"
           whileTap={{ scale: 0.9 }}
