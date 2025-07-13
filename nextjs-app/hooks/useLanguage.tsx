@@ -89,8 +89,8 @@ export const translations: Translations = {  // Navigation
     en: 'Gaming Plus'
   },
   'hero.subtitle': {
-    ar: '+ KFUPM Gaming',
-    en: 'KFUPM Gaming +'
+    ar: '+KFUPM Gaming',
+    en: 'KFUPM Gaming+'
   },
   'hero.description': {
     ar: 'الحدث الاحترافي الأبرز من نوعه في المملكة لتطوير مهارات صناعة وتطوير الألعاب',
@@ -110,7 +110,7 @@ export const translations: Translations = {  // Navigation
     en: 'About Gaming+ at King Fahd University of Petroleum and Minerals'
   },
   'about.gamingPlusTitle': {
-    ar: 'قيمنق +',
+    ar: 'قيمنق+',
     en: 'Gaming+'
   },
   'about.gamingPlusDescription': {
