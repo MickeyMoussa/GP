@@ -397,8 +397,8 @@ export const translations: Translations = {  // Navigation
     en: 'Organizing exhibitions and scientific discussion sessions to showcase student and academic research and projects, featuring experts in virtual and augmented reality technologies, AI, and their impact on the gaming industry.'
   },
   'footer.copyright': {
-    ar: '© 2026 Gaming+ KFUPM. جميع الحقوق محفوظة',
-    en: '© 2026 Gaming+ KFUPM. All rights reserved'
+    ar: '© 2026 Gaming+ . جميع الحقوق محفوظة',
+    en: '© 2026 Gaming+ . All rights reserved'
   }
 };
 
