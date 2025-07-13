@@ -56,6 +56,19 @@ export default function Hero() {
                 <span className="absolute -bottom-2 -left-4 -z-10 h-16 w-16 rounded-full bg-content-blue/10 blur-xl transition-all duration-500 group-hover:w-28 group-hover:bg-content-blue/20"></span>
               </a>
             </div>
+
+            {/* Scroll prompt - moved under the button */}
+            <div 
+              className="flex justify-center mt-8 opacity-0 animate-fade-in-up"
+              style={{ animationDelay: '1s', animationFillMode: 'forwards' }}
+            >
+              <div className="flex flex-col items-center cursor-pointer" onClick={() => window.scrollTo({top: window.innerHeight, behavior: 'smooth'})}>
+                <span className="text-sm text-gray-400 mb-2"></span>
+                <svg className="w-6 h-6 text-paradise animate-bounce" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor" style={{ animationDuration: '3s' }}>
+                  <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+              </div>
+            </div>
           </div>
           
           {/* Image/Visual */}
@@ -77,19 +90,6 @@ export default function Hero() {
                 />
               </div>
             </div>
-          </div>
-        </div>
-        
-        {/* Scroll prompt */}
-        <div 
-          className="absolute bottom-8 left-0 right-0 flex justify-center opacity-0 animate-fade-in-up"
-          style={{ animationDelay: '1s', animationFillMode: 'forwards' }}
-        >
-          <div className="flex flex-col items-center cursor-pointer" onClick={() => window.scrollTo({top: window.innerHeight, behavior: 'smooth'})}>
-            <span className="text-sm text-gray-400 mb-2"></span>
-            <svg className="w-6 h-6 text-paradise animate-bounce" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor" style={{ animationDuration: '3s' }}>
-              <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-            </svg>
           </div>
         </div>
       </div>

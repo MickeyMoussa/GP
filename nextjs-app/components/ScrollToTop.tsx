@@ -39,7 +39,7 @@ export default function ScrollToTop() {
           exit={{ opacity: 0, scale: 0.5 }}
           transition={{ duration: 0.3 }}
           onClick={scrollToTop}
-          className="fixed bottom-8 left-8 z-50 bg-paradise hover:bg-paradise/90 text-white p-3 rounded-full shadow-lg transition-colors"
+          className="fixed bottom-6 right-6 z-50 bg-paradise hover:bg-paradise/90 text-white p-3 rounded-full shadow-lg transition-colors md:bottom-8 md:right-8"
           aria-label="Scroll to top"
         >
           <FaArrowUp size={20} />
