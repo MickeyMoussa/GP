@@ -31,9 +31,9 @@ const FeatureCard = ({
       </div>
       <div className="w-full">
         <div className="stats-card-container text-center md:text-right">
-          <h3 className={`text-2xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight ${
+            <h3 className={`text-2xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] via-[#cb01b6] to-[#ec0144] px-4 py-2 leading-tight ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-          }`}>{title}</h3>
+            }`}>{title}</h3>
           <div className="stats-card-underline"></div>
         </div>
         <p className={`text-gray-300 text-center md:text-right mt-3 group-hover:text-primary-pink transition-colors duration-300 ${

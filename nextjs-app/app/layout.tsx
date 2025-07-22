@@ -35,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" className="overflow-x-hidden">
+    <html lang="ar" dir="rtl">
       <head>
         <link
           href="https://fonts.googleapis.com/css2?family=Sinter:wght@300;400;500;600;700;800&display=swap"
@@ -43,7 +43,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased overflow-x-hidden`}
+        className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased`}
         style={{ 
           fontFamily: '"Sinter", var(--font-cairo), "Cairo", system-ui, sans-serif'
         }}

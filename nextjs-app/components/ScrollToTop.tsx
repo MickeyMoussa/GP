@@ -3,11 +3,9 @@
 import { useState, useEffect } from 'react';
 import { FaArrowUp } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigation } from '../hooks/useNavigation';
 
 export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
-  const { isMenuOpen } = useNavigation();
   
   // Toggle visibility based on scroll position
   useEffect(() => {
@@ -34,7 +32,7 @@ export default function ScrollToTop() {
   
   return (
     <AnimatePresence>
-      {isVisible && !isMenuOpen && (
+      {isVisible && (
         <motion.button
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}

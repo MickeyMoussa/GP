@@ -9,43 +9,43 @@ export default function Hero() {
   const sectionRef = useSectionAnimation();
   
   return(
-    <section ref={sectionRef} id="hero" className="h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden section-hidden">
-      {/* Background abstract shapes with NEW colors */}
+    <section ref={sectionRef} id="hero" className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden section-hidden py-8 sm:py-0">
+      {/* Background abstract shapes with NEW colors - adjusted for mobile */}
       <div className="absolute top-0 left-0 w-full h-full opacity-5 z-0">
-        <div className="absolute top-[15%] left-[10%] w-64 h-64 rounded-full bg-primary-pink blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-full bg-accent-cyan blur-[140px]" />
-        <div className="absolute top-[60%] left-[70%] w-80 h-80 rounded-full bg-secondary-purple blur-[130px]" />
+        <div className="absolute top-[15%] left-[10%] w-32 h-32 sm:w-48 md:w-64 sm:h-48 md:h-64 rounded-full bg-primary-pink blur-[60px] sm:blur-[120px]" />
+        <div className="absolute bottom-[20%] right-[15%] w-48 h-48 sm:w-72 md:w-96 sm:h-72 md:h-96 rounded-full bg-accent-cyan blur-[80px] sm:blur-[140px]" />
+        <div className="absolute top-[60%] left-[70%] w-40 h-40 sm:w-60 md:w-80 sm:h-60 md:h-80 rounded-full bg-secondary-purple blur-[70px] sm:blur-[130px]" />
       </div>
       
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           {/* Text Content with NEW fonts */}
           <div 
             className="text-center md:text-right order-2 md:order-1 opacity-0 animate-fade-in-up"
             style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}
           >
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-white">
+            <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold mb-4 sm:mb-6 text-white">
               <div className="title-underline-container">
-                <span className={`  bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] mb-3 ${
+                <span className={`bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] mb-2 sm:mb-3 ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`} >{t('hero.title')}</span>
                 <div className="title-underline"></div>
               </div>
-              <span className={`block text-3xl md:text-4xl mt-2 ${
+              <span className={`block text-xl sm:text-2xl md:text-4xl mt-2 ${
                 'font-sinter'
               }`}>{t('hero.subtitle')}</span>
             </h1>
             
-            <p className={`text-xl md:text-2xl mb-8 text-gray-300 ${
+            <p className={`text-base sm:text-lg md:text-xl lg:text-2xl mb-6 sm:mb-8 text-gray-300 leading-relaxed px-2 sm:px-0 ${
               language === 'ar' ? 'font-mokhtar' : 'font-sinter'
             }`}>
               {t('hero.description')}
             </p>
 
-            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+            <div className="flex flex-wrap gap-4 justify-center md:justify-start px-2 sm:px-0">
               <a 
                 href="#about" 
-                className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary-pink/30 bg-dark-bg/80 px-8 py-3 text-lg text-white backdrop-blur-sm transition-all duration-300 hover:scale-105 active:scale-95 ${
+                className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary-pink/30 bg-dark-bg/80 px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg text-white backdrop-blur-sm transition-all duration-300 hover:scale-105 active:scale-95 min-w-[200px] justify-center ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}
               >
@@ -54,7 +54,7 @@ export default function Hero() {
                 
                 {/* Button text */}
                 <span className="z-10 flex items-center justify-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transform transition-transform duration-300 group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 transform transition-transform duration-300 group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                   </svg>
                   <span className="relative">{t('hero.discoverMore')}</span>
@@ -68,12 +68,18 @@ export default function Hero() {
 
             {/* Scroll prompt */}
             <div 
-              className="flex justify-center mt-8 opacity-0 animate-fade-in-up"
+              className="flex justify-center mt-6 sm:mt-8 opacity-0 animate-fade-in-up"
               style={{ animationDelay: '1s', animationFillMode: 'forwards' }}
             >
               <div className="flex flex-col items-center cursor-pointer" onClick={() => window.scrollTo({top: window.innerHeight, behavior: 'smooth'})}>
                 <span className="text-lg text-gray-400 mb-2"></span>
-                <svg className="w-6 h-6 text-primary-pink animate-bounce" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor" style={{ animationDuration: '3s' }}>
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 animate-bounce" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="url(#scrollArrowGradient)" style={{ animationDuration: '3s' }}>
+                  <defs>
+                  <linearGradient id="scrollArrowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#cb01b6" />
+                    <stop offset="100%" stopColor="#ec0144" />
+                  </linearGradient>
+                  </defs>
                   <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                 </svg>
               </div>
@@ -85,16 +91,16 @@ export default function Hero() {
             className="order-1 md:order-2 flex justify-center opacity-0 animate-fade-in-right"
             style={{ animationDelay: '0.5s', animationFillMode: 'forwards' }}
           >
-            <div className="relative w-full max-w-lg aspect-square animate-float">
+            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-lg aspect-square animate-float">
               {/* Background with NEW gradient colors */}
               <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
-              <div className="relative backdrop-blur-sm border border-primary-pink/15 rounded-2xl p-8 w-full h-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-300" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}>
+              <div className="relative backdrop-blur-sm border border-primary-pink/15 rounded-2xl p-4 sm:p-6 md:p-8 w-full h-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-300" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}>
                 <Image 
                   src="/Secondary logo.png" 
                   alt="Gaming Plus KFUPM" 
                   width={400}
                   height={400}
-                  className="object-contain"
+                  className="object-contain w-full h-full"
                   priority
                 />
               </div>
