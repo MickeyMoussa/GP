@@ -4,7 +4,7 @@ import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 import { useSubsectionAnimation } from '../hooks/useSubsectionAnimation';
 
-// Updated Feature Card Component with individual animations
+// Updated Feature Card Component with NEW colors and fonts
 const FeatureCard = ({ 
   title, 
   description, 
@@ -18,29 +18,34 @@ const FeatureCard = ({
   color: string; 
   animationType?: string;
 }) => {
+  const { language } = useTranslation();
   const cardRef = useSubsectionAnimation(animationType);
   
   return (
     <div 
       ref={cardRef}
-      className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-white/15 rounded-2xl p-6 flex flex-col items-center md:items-start shadow-lg hover:shadow-xl transition-all duration-300 opacity-0"
+      className=" backdrop-blur-md border border-primary-pink/15 rounded-2xl p-6 flex flex-col items-center md:items-start shadow-lg hover:shadow-xl hover:border-primary-pink/30 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
     >
-      <div className={`w-16 h-16 ${color} rounded-full flex items-center justify-center shadow-md shadow-black/20`}>
+      <div className={`w-16 h-16 ${color} rounded-full flex items-center justify-center shadow-md shadow-black/20 group-hover:scale-110 transition-transform duration-300`}>
         {icon}
       </div>
       <div className="w-full">
         <div className="stats-card-container text-center md:text-right">
-          <h3 className="text-2xl font-cairo font-bold mb-2 text-paradise">{title}</h3>
+          <h3 className={`text-2xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>{title}</h3>
           <div className="stats-card-underline"></div>
         </div>
-        <p className="text-gray-300 text-center md:text-right font-cairo mt-3">{description}</p>
+        <p className={`text-gray-300 text-center md:text-right mt-3 group-hover:text-primary-pink transition-colors duration-300 ${
+          language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+        }`}>{description}</p>
       </div>
     </div>
   );
 };
 
 export default function Features() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sectionRef = useSectionAnimation();
   const titleRef = useSubsectionAnimation('fade-in-scale');
   
@@ -48,66 +53,80 @@ export default function Features() {
     {
       title: t('features.gameDev.title'),
       description: t('features.gameDev.description'),
-      icon: <FaGamepad size={28} className="text-game-dev" />,
-      color: "bg-game-dev/20",
+      icon: <FaGamepad size={28} className="text-gamedev-blue" />,
+      color: "bg-gamedev-blue/20 border-gamedev-blue/30",
       id: "game-dev",
       animationType: "slide-in-left"
     },
     {      
       title: t('features.esports.title'),
       description: t('features.esports.description'),
-      icon: <FaTrophy size={28} className="text-content-blue" />,
-      color: "bg-content-blue/20",
+      icon: <FaTrophy size={28} className="text-esports-purple" />,
+      color: "bg-esports-purple/20 border-esports-purple/30",
       id: "esports",
       animationType: "bounce-in"
     },
     {
       title: t('features.contentCreation.title'),
       description: t('features.contentCreation.description'),
-      icon: <FaVideo size={28} className="text-paradise" />,
-      color: "bg-paradise/20",
+      icon: <FaVideo size={28} className="text-content-creator-red" />,
+      color: "bg-content-creator-red/20 border-content-creator-red/30",
       id: "content",
       animationType: "slide-in-right"
     },
     {
       title: t('features.research.title'),
       description: t('features.research.description'),
-      icon: <FaLightbulb size={28} className="text-game-dev" />,
-      color: "bg-game-dev/20",
+      icon: <FaLightbulb size={28} className="text-research-purple" />,
+      color: "bg-research-purple/20 border-research-purple/30",
       id: "research",
       animationType: "rotate-in"
     },
     {
       title: t('features.heritage.title'),
       description: t('features.heritage.description'),
-      icon: <FaLandmark size={28} className="text-content-blue" />,
-      color: "bg-content-blue/20",
+      icon: <FaLandmark size={28} className="text-heritage-tan" />,
+      color: "bg-heritage-tan/20 border-heritage-tan/30",
       id: "heritage",
       animationType: "fade-in-scale"
     },
     {
       title: t('features.entrepreneurship.title'),
       description: t('features.entrepreneurship.description'),
-      icon: <FaChartLine size={28} className="text-paradise" />,
-      color: "bg-paradise/20",
+      icon: <FaChartLine size={28} className="text-secondary-purple" />,
+      color: "bg-secondary-purple/20 border-secondary-purple/30",
       id: "entrepreneurship",
       animationType: "slide-in-left"
     }
   ];
 
   return (
-    <section ref={sectionRef} id="game-dev" className="py-24 bg-gradient-to-b from-dark-bg to-dark-bg/90 relative mb-20 section-hidden">
-      <div className="pt-16 mt-[-4rem] invisible"></div>
-      <div id="content" className="pt-16 mt-[-4rem] invisible"></div>
-      <div className="container mx-auto px-4">
+    <section ref={sectionRef} id="game-dev" className="py-24 bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg/90 relative mb-20 section-hidden">
+      {/* Background elements with NEW colors */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[20%] left-[10%] w-80 h-80 rounded-full bg-primary-pink/8 blur-[120px] animate-breathe" />
+        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-full bg-accent-green/6 blur-[140px] animate-breathe" style={{ animationDelay: '8s' }} />
+        <div className="absolute top-[60%] left-[70%] w-80 h-80 rounded-full bg-secondary-purple/6 blur-[130px] animate-breathe" style={{ animationDelay: '16s' }} />
+      </div>
+      
+      {/* ...existing divider elements... */}
+      
+      <div className="container mx-auto px-4 relative z-10">
         <div 
           ref={titleRef}
           className="text-center mb-16 opacity-0"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-paradise mb-4 font-cairo">
-            {t('features.title')}
-          </h2>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
+          <div className="title-underline-container">
+            <h2 className={` inline-block align-text-bottom text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-[2] mb-4 ${
+              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+            }`}>
+              {t('features.title')}
+            </h2>
+            <div className="stats-card-underline"></div>
+          </div>
+          <p className={`text-xl text-gray-300 max-w-2xl mx-auto mt-6 ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>
             {t('features.subtitle')}
           </p>
         </div>

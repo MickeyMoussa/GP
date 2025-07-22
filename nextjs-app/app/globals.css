@@ -1,62 +1,823 @@
 @import "tailwindcss";
 
-:root {
-  /* Base colors */
-  --background: #ffffff;
-  --foreground: #171717;
-  
-  /* Gaming Plus brand colors */
-  --paradise-pink: #EF3A5D;
-  --game-dev-green: #0DDD61;
-  --content-blue: #006BFF;
-  --content-orange: #FD0200;
-  --dark-bg: #181818;
-  --light-bg: #FFFFFF;
+/* Load Mokhtar font for Arabic */
+@font-face {
+  font-family: 'Mokhtar';
+  src: url('/fonts/Mokhtar2-Font.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-cairo: var(--font-cairo);
-  --font-slope-opera: var(--font-slope-opera);
+@font-face {
+  font-family: 'KOSans';
+  src: url('/fonts/KOSans Font/KOSans-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Load Sinter font family - Updated paths */
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Black.otf') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Thin.otf') format('opentype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Ultra.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_X-Light.otf') format('opentype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Italic variants */
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Regular_Italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Bold_Italic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Black_Italic.otf') format('opentype');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Medium_Italic.otf') format('opentype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Light_Italic.otf') format('opentype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Thin_Italic.otf') format('opentype');
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Ultra_Italic.otf') format('opentype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sinter';
+  src: url('/fonts/fonnts.com-Sinter_Demi_Italic.otf') format('opentype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Base colors */
+  --background: #fcfcfc;
+  --foreground: #161616;
+  
+  /* Gaming Plus NEW brand colors */
+  --primary-pink: #ec0144;
+  --secondary-purple: #cb01b6;
+  --accent-cyan: #03e0de;
+  --accent-green: #21d083;
+  --dark-bg: #161616;
+  --light-bg: #fcfcfc;
+  
+  /* Content Creator Color Palette */
+  --content-creator-red: #df141a;
+  --content-creator-light: #f0ebe5;
+  --content-creator-dark: #111111;
+  --content-creator-beige: #f9dbbb;
+  --content-creator-maroon: #7a1315;
+  --content-creator-orange: #e6521f;
+  
+  /* Esports Color Palette */
+  --esports-purple: #56319a;
+  --esports-lime: #d3fc72;
+  --esports-white: #ffffff;
+  --esports-navy: #090040;
+  --esports-teal: #219b9d;
+  --esports-dark: #1e1b26;
+  
+  /* Game Development Color Palette */
+  --gamedev-blue: #374cff;
+  --gamedev-lime: #cefe1c;
+  --gamedev-light: #f5f6fb;
+  --gamedev-dark: #15141a;
+  --gamedev-cream: #fefbc7;
+  --gamedev-red: #ed3500;
+  
+  /* Research Track Color Palette */
+  --research-purple: #103681;
+  --research-blue: #0073ff;
+  --research-cream: #fef5e6;
+  --research-navy: #00143a;
+  --research-green: #01d46b;
+  --research-light-blue: #7482ff;
+  
+  /* Heritage/Legacy Track Color Palette */
+  --heritage-tan: #bc9d88;
+  --heritage-cream: #f3efdc;
+  --heritage-gold: #fbae43;
+  --heritage-brown: #422215;
+  --heritage-blue: #4885b3;
+  --heritage-dark: #231a14;
+  
+  /* Legacy color mappings for compatibility */
+  --paradise-pink: #ec0144;
+  --paradise: #ec0144;
+  --game-dev-green: #21d083;
+  --game-dev: #21d083;
+  --content-blue: #03e0de;
+  --content: #03e0de;
+  --content-orange: #cb01b6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: var(--dark-bg);
-    --foreground: #ededed;
+    --foreground: #fcfcfc;
   }
 }
 
-/* Custom utility classes for Gaming Plus */
+/* Enhanced Gaming Plus utility classes with NEW colors */
 .gaming-gradient {
-  background: linear-gradient(90deg, rgba(239, 58, 93, 0.9) 0%, rgba(0, 107, 255, 0.9) 100%);
+  background: linear-gradient(90deg, #ec0144 0%, #cb01b6 100%);
+}
+
+.gaming-gradient-alt {
+  background: linear-gradient(135deg, #ec0144 0%, #cb01b6 100%);
+}
+
+.gaming-gradient-full {
+  background: linear-gradient(135deg, #ec0144 0%, #cb01b6 100%);
+}
+
+/* Content Creator Gradient */
+.content-creator-gradient {
+  background: linear-gradient(135deg, rgba(223, 20, 26, 0.9) 0%, rgba(230, 82, 31, 0.8) 50%, rgba(122, 19, 21, 0.9) 100%);
+}
+
+.content-creator-gradient-soft {
+  background: linear-gradient(135deg, rgba(240, 235, 229, 0.9) 0%, rgba(249, 219, 187, 0.8) 100%);
+}
+
+.content-creator-gradient-full {
+  background: linear-gradient(135deg, rgba(223, 20, 26, 0.9) 0%, rgba(230, 82, 31, 0.7) 25%, rgba(122, 19, 21, 0.8) 50%, rgba(240, 235, 229, 0.6) 75%, rgba(249, 219, 187, 0.9) 100%);
 }
 
 .text-rtl {
   direction: rtl;
 }
 
+/* NEW Brand Color Text Utilities */
+.text-primary-pink {
+  color: var(--primary-pink);
+}
+
+.text-secondary-purple {
+  color: var(--secondary-purple);
+}
+
+.text-accent-cyan {
+  color: var(--accent-cyan);
+}
+
+.text-accent-green {
+  color: var(--accent-green);
+}
+
+/* Legacy compatibility */
 .text-paradise {
-  color: var(--paradise-pink);
+  color: var(--primary-pink);
+}
+
+.text-paradise-pink {
+  color: var(--primary-pink);
 }
 
 .text-game-dev {
-  color: var(--game-dev-green);
+  color: var(--accent-green);
+}
+
+.text-game-dev-green {
+  color: var(--accent-green);
 }
 
 .text-content {
-  color: var(--content-blue);
+  color: var(--accent-cyan);
 }
 
-/* Main background gradients */
+.text-content-blue {
+  color: var(--accent-cyan);
+}
+
+.text-content-orange {
+  color: var(--secondary-purple);
+}
+
+/* Content Creator Color Utilities */
+.text-content-creator-red {
+  color: var(--content-creator-red);
+}
+
+.text-content-creator-light {
+  color: var(--content-creator-light);
+}
+
+.text-content-creator-dark {
+  color: var(--content-creator-dark);
+}
+
+.text-content-creator-beige {
+  color: var(--content-creator-beige);
+}
+
+.text-content-creator-maroon {
+  color: var(--content-creator-maroon);
+}
+
+.text-content-creator-orange {
+  color: var(--content-creator-orange);
+}
+
+/* Esports Color Utilities */
+.text-esports-purple {
+  color: var(--esports-purple);
+}
+
+.text-esports-lime {
+  color: var(--esports-lime);
+}
+
+.text-esports-white {
+  color: var(--esports-white);
+}
+
+.text-esports-navy {
+  color: var(--esports-navy);
+}
+
+.text-esports-teal {
+  color: var(--esports-teal);
+}
+
+.text-esports-dark {
+  color: var(--esports-dark);
+}
+
+/* Game Development Color Utilities */
+.text-gamedev-blue {
+  color: var(--gamedev-blue);
+}
+
+.text-gamedev-lime {
+  color: var(--gamedev-lime);
+}
+
+.text-gamedev-light {
+  color: var(--gamedev-light);
+}
+
+.text-gamedev-dark {
+  color: var(--gamedev-dark);
+}
+
+.text-gamedev-cream {
+  color: var(--gamedev-cream);
+}
+
+.text-gamedev-red {
+  color: var(--gamedev-red);
+}
+
+/* Research Track Color Utilities */
+.text-research-purple {
+  color: var(--research-purple);
+}
+
+.text-research-blue {
+  color: var(--research-blue);
+}
+
+.text-research-cream {
+  color: var(--research-cream);
+}
+
+.text-research-navy {
+  color: var(--research-navy);
+}
+
+.text-research-green {
+  color: var(--research-green);
+}
+
+.text-research-light-blue {
+  color: var(--research-light-blue);
+}
+
+/* Heritage/Legacy Track Color Utilities */
+.text-heritage-tan {
+  color: var(--heritage-tan);
+}
+
+.text-heritage-cream {
+  color: var(--heritage-cream);
+}
+
+.text-heritage-gold {
+  color: var(--heritage-gold);
+}
+
+.text-heritage-brown {
+  color: var(--heritage-brown);
+}
+
+.text-heritage-blue {
+  color: var(--heritage-blue);
+}
+
+.text-heritage-dark {
+  color: var(--heritage-dark);
+}
+
+/* Background color utilities */
+.bg-primary-pink {
+  background-color: var(--primary-pink);
+}
+
+.bg-secondary-purple {
+  background-color: var(--secondary-purple);
+}
+
+.bg-accent-cyan {
+  background-color: var(--accent-cyan);
+}
+
+.bg-accent-green {
+  background-color: var(--accent-green);
+}
+
+.bg-paradise {
+  background-color: var(--primary-pink);
+}
+
+.bg-game-dev {
+  background-color: var(--accent-green);
+}
+
+.bg-content-blue {
+  background-color: var(--accent-cyan);
+}
+
+.bg-dark-bg {
+  background-color: var(--dark-bg);
+}
+
+.bg-content-creator-red {
+  background-color: var(--content-creator-red);
+}
+
+.bg-content-creator-light {
+  background-color: var(--content-creator-light);
+}
+
+.bg-content-creator-dark {
+  background-color: var(--content-creator-dark);
+}
+
+.bg-content-creator-beige {
+  background-color: var(--content-creator-beige);
+}
+
+.bg-content-creator-maroon {
+  background-color: var(--content-creator-maroon);
+}
+
+.bg-content-creator-orange {
+  background-color: var(--content-creator-orange);
+}
+
+.bg-esports-purple {
+  background-color: var(--esports-purple);
+}
+
+.bg-esports-lime {
+  background-color: var(--esports-lime);
+}
+
+.bg-esports-white {
+  background-color: var(--esports-white);
+}
+
+.bg-esports-navy {
+  background-color: var(--esports-navy);
+}
+
+.bg-esports-teal {
+  background-color: var(--esports-teal);
+}
+
+.bg-esports-dark {
+  background-color: var(--esports-dark);
+}
+
+.bg-gamedev-blue {
+  background-color: var(--gamedev-blue);
+}
+
+.bg-gamedev-lime {
+  background-color: var(--gamedev-lime);
+}
+
+.bg-gamedev-light {
+  background-color: var(--gamedev-light);
+}
+
+.bg-gamedev-dark {
+  background-color: var(--gamedev-dark);
+}
+
+.bg-gamedev-cream {
+  background-color: var(--gamedev-cream);
+}
+
+.bg-gamedev-red {
+  background-color: var(--gamedev-red);
+}
+
+.bg-research-purple {
+  background-color: var(--research-purple);
+}
+
+.bg-research-blue {
+  background-color: var(--research-blue);
+}
+
+.bg-research-cream {
+  background-color: var(--research-cream);
+}
+
+.bg-research-navy {
+  background-color: var(--research-navy);
+}
+
+.bg-research-green {
+  background-color: var(--research-green);
+}
+
+.bg-research-light-blue {
+  background-color: var(--research-light-blue);
+}
+
+.bg-heritage-tan {
+  background-color: var(--heritage-tan);
+}
+
+.bg-heritage-cream {
+  background-color: var(--heritage-cream);
+}
+
+.bg-heritage-gold {
+  background-color: var(--heritage-gold);
+}
+
+.bg-heritage-brown {
+  background-color: var(--heritage-brown);
+}
+
+.bg-heritage-blue {
+  background-color: var(--heritage-blue);
+}
+
+.bg-heritage-dark {
+  background-color: var(--heritage-dark);
+}
+
+/* Border color utilities */
+.border-primary-pink {
+  border-color: var(--primary-pink);
+}
+
+.border-secondary-purple {
+  border-color: var(--secondary-purple);
+}
+
+.border-accent-cyan {
+  border-color: var(--accent-cyan);
+}
+
+.border-accent-green {
+  border-color: var(--accent-green);
+}
+
+.border-paradise {
+  border-color: var(--primary-pink);
+}
+
+.border-game-dev {
+  border-color: var(--accent-green);
+}
+
+.border-content-blue {
+  border-color: var(--accent-cyan);
+}
+
+.border-content-creator-red {
+  border-color: var(--content-creator-red);
+}
+
+.border-content-creator-light {
+  border-color: var(--content-creator-light);
+}
+
+.border-content-creator-dark {
+  border-color: var(--content-creator-dark);
+}
+
+.border-content-creator-beige {
+  border-color: var(--content-creator-beige);
+}
+
+.border-content-creator-maroon {
+  border-color: var(--content-creator-maroon);
+}
+
+.border-content-creator-orange {
+  border-color: var(--content-creator-orange);
+}
+
+.border-esports-purple {
+  border-color: var(--esports-purple);
+}
+
+.border-esports-lime {
+  border-color: var(--esports-lime);
+}
+
+.border-esports-white {
+  border-color: var(--esports-white);
+}
+
+.border-esports-navy {
+  border-color: var(--esports-navy);
+}
+
+.border-esports-teal {
+  border-color: var(--esports-teal);
+}
+
+.border-esports-dark {
+  border-color: var(--esports-dark);
+}
+
+.border-gamedev-blue {
+  border-color: var(--gamedev-blue);
+}
+
+.border-gamedev-lime {
+  border-color: var(--gamedev-lime);
+}
+
+.border-gamedev-light {
+  border-color: var(--gamedev-light);
+}
+
+.border-gamedev-dark {
+  border-color: var(--gamedev-dark);
+}
+
+.border-gamedev-cream {
+  border-color: var(--gamedev-cream);
+}
+
+.border-gamedev-red {
+  border-color: var(--gamedev-red);
+}
+
+.border-research-purple {
+  border-color: var(--research-purple);
+}
+
+.border-research-blue {
+  border-color: var(--research-blue);
+}
+
+.border-research-cream {
+  border-color: var(--research-cream);
+}
+
+.border-research-navy {
+  border-color: var(--research-navy);
+}
+
+.border-research-green {
+  border-color: var(--research-green);
+}
+
+.border-research-light-blue {
+  border-color: var(--research-light-blue);
+}
+
+.border-heritage-tan {
+  border-color: var(--heritage-tan);
+}
+
+.border-heritage-cream {
+  border-color: var(--heritage-cream);
+}
+
+.border-heritage-gold {
+  border-color: var(--heritage-gold);
+}
+
+.border-heritage-brown {
+  border-color: var(--heritage-brown);
+}
+
+.border-heritage-blue {
+  border-color: var(--heritage-blue);
+}
+
+.border-heritage-dark {
+  border-color: var(--heritage-dark);
+}
+
+/* Esports Gradients */
+.esports-gradient {
+  background: linear-gradient(135deg, rgba(86, 49, 154, 0.9) 0%, rgba(33, 155, 157, 0.8) 50%, rgba(211, 252, 114, 0.9) 100%);
+}
+
+.esports-gradient-dark {
+  background: linear-gradient(135deg, rgba(9, 0, 64, 0.9) 0%, rgba(30, 27, 38, 0.8) 50%, rgba(86, 49, 154, 0.9) 100%);
+}
+
+.esports-gradient-neon {
+  background: linear-gradient(135deg, rgba(211, 252, 114, 0.9) 0%, rgba(33, 155, 157, 0.7) 25%, rgba(86, 49, 154, 0.8) 75%, rgba(9, 0, 64, 0.9) 100%);
+}
+
+/* Game Development Gradients */
+.gamedev-gradient {
+  background: linear-gradient(135deg, rgba(55, 76, 255, 0.9) 0%, rgba(206, 254, 28, 0.8) 50%, rgba(237, 53, 0, 0.9) 100%);
+}
+
+.gamedev-gradient-soft {
+  background: linear-gradient(135deg, rgba(245, 246, 251, 0.9) 0%, rgba(254, 251, 199, 0.8) 100%);
+}
+
+.gamedev-gradient-neon {
+  background: linear-gradient(135deg, rgba(206, 254, 28, 0.9) 0%, rgba(55, 76, 255, 0.7) 25%, rgba(237, 53, 0, 0.8) 75%, rgba(21, 20, 26, 0.9) 100%);
+}
+
+/* Research Track Gradients */
+.research-gradient {
+  background: linear-gradient(135deg, rgba(16, 54, 129, 0.9) 0%, rgba(0, 115, 255, 0.8) 50%, rgba(116, 130, 255, 0.9) 100%);
+}
+
+.research-gradient-vibrant {
+  background: linear-gradient(135deg, rgba(1, 212, 107, 0.9) 0%, rgba(0, 115, 255, 0.7) 25%, rgba(116, 130, 255, 0.8) 75%, rgba(0, 20, 58, 0.9) 100%);
+}
+
+.research-gradient-soft {
+  background: linear-gradient(135deg, rgba(254, 245, 230, 0.9) 0%, rgba(116, 130, 255, 0.3) 100%);
+}
+
+/* Heritage/Legacy Track Gradients */
+.heritage-gradient {
+  background: linear-gradient(135deg, rgba(188, 157, 136, 0.9) 0%, rgba(251, 174, 67, 0.8) 50%, rgba(72, 133, 179, 0.9) 100%);
+}
+
+.heritage-gradient-warm {
+  background: linear-gradient(135deg, rgba(243, 239, 220, 0.9) 0%, rgba(251, 174, 67, 0.8) 100%);
+}
+
+.heritage-gradient-earth {
+  background: linear-gradient(135deg, rgba(66, 34, 21, 0.9) 0%, rgba(188, 157, 136, 0.7) 25%, rgba(251, 174, 67, 0.8) 75%, rgba(35, 26, 20, 0.9) 100%);
+}
+
+/* Enhanced focus states for NEW Gaming Plus colors */
+.focus\:ring-primary-pink:focus {
+  --tw-ring-color: var(--primary-pink);
+}
+
+.focus\:ring-secondary-purple:focus {
+  --tw-ring-color: var(--secondary-purple);
+}
+
+.focus\:ring-accent-cyan:focus {
+  --tw-ring-color: var(--accent-cyan);
+}
+
+.focus\:ring-accent-green:focus {
+  --tw-ring-color: var(--accent-green);
+}
+
+/* Font utilities for Sinter (English) and Mokhtar (Arabic) fonts */
+.font-sinter {
+  font-family: "Sinter", sans-serif;
+}
+
+.font-mokhtar {
+  font-family: "KOSans","Mokhtar", "Sinter",serif;
+}
+
+/* For Arabic content - use Mokhtar font */
+.font-arabic {
+  font-family: "KOSans","Mokhtar", serif;
+}
+
+/* Legacy font class names for compatibility */
+.font-cairo {
+  font-family: "KOSans","Mokhtar", serif;
+}
+
+.font-objektiv-arabic {
+  font-family: "KOSans","Mokhtar", serif;
+}
+
+/* Updated main background gradients with NEW colors */
 .bg-main-gradient {
   background: linear-gradient(to bottom, 
-    rgba(239, 58, 93, 0.04) 0%, 
-    rgba(24, 24, 24, 0.98) 7%, 
-    rgba(24, 24, 24, 1) 20%);
+    rgba(236, 1, 68, 0.04) 0%, 
+    rgba(22, 22, 22, 0.98) 7%, 
+    rgba(22, 22, 22, 1) 20%);
 }
 
 .bg-subtle-glow {
@@ -70,7 +831,7 @@
   left: 0;
   right: 0;
   height: 10vh;
-  background: radial-gradient(ellipse at top, rgba(239, 58, 93, 0.04), transparent 90%);
+  background: radial-gradient(ellipse at top, rgba(236, 1, 68, 0.04), transparent 90%);
   pointer-events: none;
 }
 
@@ -81,7 +842,7 @@
   right: 0;
   width: 4vw;
   height: 25vh;
-  background: radial-gradient(ellipse at right, rgba(239, 58, 93, 0.01), transparent 85%);
+  background: radial-gradient(ellipse at right, rgba(236, 1, 68, 0.01), transparent 85%);
   pointer-events: none;
   opacity: 0.5;
   animation: pulse-very-slow 15s ease-in-out infinite;
@@ -202,9 +963,9 @@
   transform: translateX(-50%);
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, transparent, var(--paradise-pink), transparent);
+  background: linear-gradient(90deg, transparent, var(--primary-pink), transparent);
   animation: stats-line-animation 2s ease-in infinite;
-  box-shadow: 0 0 12px rgba(239, 58, 93, 0.8);
+  box-shadow: 0 0 12px rgba(236, 1, 68, 0.8);
   border-radius: 2px;
   z-index: 1;
 }
@@ -225,9 +986,9 @@
   transform: translateX(-50%);
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, transparent, var(--paradise-pink), transparent);
+  background: linear-gradient(90deg, transparent, var(--primary-pink), transparent);
   animation: stats-line-animation 2s ease-in infinite;
-  box-shadow: 0 0 12px rgba(239, 58, 93, 0.8);
+  box-shadow: 0 0 12px rgba(236, 1, 68, 0.8);
   border-radius: 2px;
   z-index: 1;
 }
@@ -239,9 +1000,9 @@
   right: 0;
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, transparent, var(--paradise-pink), transparent);
+  background: linear-gradient(90deg, transparent, var(--primary-pink), transparent);
   animation: stats-line-animation 2s ease-in infinite;
-  box-shadow: 0 0 12px rgba(239, 58, 93, 0.8);
+  box-shadow: 0 0 12px rgba(236, 1, 68, 0.8);
   border-radius: 2px;
   z-index: 1;
 }
@@ -464,5 +1225,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Sinter", "Mokhtar", sans-serif;
 }

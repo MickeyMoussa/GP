@@ -69,7 +69,7 @@ const StatNumber = ({
   }, []);
   
   return (
-    <div className="text-4xl md:text-5xl font-bold text-paradise mb-3">
+    <div className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight mb-4">
       {isClient ? (
         <Counter end={number} prefix={prefix} suffix={suffix} />
       ) : (
@@ -83,7 +83,7 @@ const StatNumber = ({
   );
 };
 
-// Updated Stat Card component with individual animations
+// Updated Stat Card component with NEW colors and fonts
 const StatCard = ({
   number,
   label,
@@ -99,39 +99,56 @@ const StatCard = ({
   prefix?: string;
   suffix?: string;
 }) => {
+  const { language } = useTranslation();
   const cardRef = useSubsectionAnimation(animationType);
   
   return (
     <div
       ref={cardRef}
-      className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-white/15 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl transition-all duration-300 opacity-0"
+      className=" backdrop-blur-md border border-primary-pink/20 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
     >
       {icon && <div className="mb-4 flex justify-center">{icon}</div>}
       <div className="relative stats-card-container">
         <StatNumber number={number} prefix={prefix} suffix={suffix} />
         <div className="stats-card-underline"></div>
       </div>
-      <p className="text-gray-300 font-cairo mt-2">{label}</p>
+      <p className={`text-gray-300 mt-2 group-hover:text-white transition-colors duration-300 ${
+        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+      }`}>{label}</p>
     </div>
   );
 };
 
 export default function Stats() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sectionRef = useSectionAnimation();
   const titleRef = useSubsectionAnimation('fade-in-scale');
   
   return (
-    <section ref={sectionRef} className="py-24 bg-gradient-to-b from-dark-bg to-dark-bg/95 section-hidden">
-      <div className="container mx-auto px-4">
+    <section ref={sectionRef} className="py-24 bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg/95 relative section-hidden">
+      {/* Background elements with NEW colors */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[30%] right-[10%] w-80 h-80 rounded-full bg-primary-pink/8 blur-[120px] animate-breathe" />
+        <div className="absolute bottom-[20%] left-[15%] w-96 h-96 rounded-full bg-accent-cyan/6 blur-[140px] animate-breathe" style={{ animationDelay: '8s' }} />
+        <div className="absolute top-[60%] left-[60%] w-64 h-64 rounded-full bg-secondary-purple/6 blur-[100px] animate-breathe" style={{ animationDelay: '16s' }} />
+      </div>
+      
+      <div className="container mx-auto px-4 relative z-10">
         <div 
           ref={titleRef}
           className="text-center mb-16 opacity-0"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-cairo">
-            {t('stats.title')}
-          </h2>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
+          <div className="title-underline-container">
+            <h2 className={`text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight w-fit mb-4 ${
+              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+            }`}>
+              {t('stats.title')}
+            </h2>
+            <div className="stats-card-underline"></div>
+          </div>
+          <p className={`text-xl text-gray-300 max-w-2xl mx-auto mt-6 ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>
             {t('stats.subtitle')}
           </p>
         </div>

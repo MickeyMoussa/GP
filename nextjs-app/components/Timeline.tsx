@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
 // Timeline Event Component
@@ -17,6 +18,8 @@ const TimelineEvent = ({
   track: 'game-dev' | 'content' | 'general';
   delay?: number;
 }) => {
+  const { language } = useTranslation();
+  
   // Determine track color
   const trackColor = 
     track === 'game-dev' ? 'border-game-dev bg-game-dev/10' : 
@@ -39,26 +42,37 @@ const TimelineEvent = ({
       </div>
       
       <span className={`font-mono font-bold ${trackTextColor}`}>{time}</span>
-      <h3 className="text-xl font-bold text-white mt-2 mb-1 font-cairo">{title}</h3>
-      {speaker && <p className={`${trackTextColor} mb-2 font-cairo`}>{speaker}</p>}
-      <p className="text-gray-400 font-cairo">{description}</p>
+      <h3 className={`text-xl font-bold text-white mt-2 mb-1 ${
+        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+      }`}>{title}</h3>
+      {speaker && <p className={`${trackTextColor} mb-2 ${
+        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+      }`}>{speaker}</p>}
+      <p className={`text-gray-400 ${
+        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+      }`}>{description}</p>
     </div>
   );
 };
 
 // Day Tab component
-const DayTab = ({ day, active, onClick }: { day: string; active: boolean; onClick: () => void }) => (
-  <button
-    className={`py-2 px-6 rounded-full font-cairo text-lg transition-all ${
-      active ? 'bg-paradise text-white' : 'bg-dark-bg/50 text-gray-400 hover:text-white'
-    }`}
-    onClick={onClick}
-  >
-    {day}
-  </button>
-);
+const DayTab = ({ day, active, onClick }: { day: string; active: boolean; onClick: () => void }) => {
+  const { language } = useTranslation();
+  
+  return (
+    <button
+      className={`py-2 px-6 rounded-full text-lg transition-all ${
+        active ? 'bg-paradise text-white' : 'bg-dark-bg/50 text-gray-400 hover:text-white'
+      } ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}
+      onClick={onClick}
+    >
+      {day}
+    </button>
+  );
+};
 
 export default function Timeline() {
+  const { language } = useTranslation();
   const [activeDay, setActiveDay] = useState(0);
   const sectionRef = useSectionAnimation();
   
@@ -148,10 +162,14 @@ export default function Timeline() {
           className="text-center mb-12 opacity-0 animate-fade-in-up"
           style={{ animationDelay: '0.1s', animationFillMode: 'forwards' }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-cairo">
+          <h2 className={`text-4xl md:text-5xl font-bold text-white mb-4 ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>
             جدول الفعاليات
           </h2>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
+          <p className={`text-xl text-gray-400 max-w-2xl mx-auto ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>
             تعرف على برنامج الفعاليات والمواعيد
           </p>
         </div>

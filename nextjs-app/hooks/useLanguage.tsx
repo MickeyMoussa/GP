@@ -203,6 +203,70 @@ export const translations: Translations = {  // Navigation
     ar: 'أهداف الحدث',
     en: 'Event Goals'
   },
+  'about.goal1Title': {
+    ar: 'رفع الوعي المجتمعي بقطاع الألعاب والثقافة المرتبطة به',
+    en: 'Raising community awareness of the gaming sector and its associated culture'
+  },
+  'about.goal1Description': {
+    ar: 'الترويج للألعاب الرقمية وألعاب الطاولة، وصناعة المحتوى، والرياضات التنافسية، كمسارات مهنية مجدية، وتسليط الضوء على تأثيرها في الابتكار، التعليم، والحفاظ على الهوية الثقافية.',
+    en: 'Promoting digital games, board games, content creation, and competitive sports as viable career paths, highlighting their impact on innovation, education, and cultural identity preservation.'
+  },
+  'about.goal2Title': {
+    ar: 'تعزيز الرياضات الإلكترونية والذهنية كمجال احترافي',
+    en: 'Promoting esports and mind sports as professional fields'
+  },
+  'about.goal2Description': {
+    ar: 'تنظيم بطولات احترافية في ألعاب الفيديو وألعاب الطاولة، مع ورش تدريبية وجلسات تطوير مهارات بإشراف محترفين، لتأهيل لاعبين قادرين على المنافسة محليًا ودوليًا.',
+    en: 'Organizing professional tournaments in video games and board games, with training workshops and skill development sessions supervised by professionals, to qualify players capable of competing locally and internationally.'
+  },
+  'about.goal3Title': {
+    ar: 'تشجيع تطوير الألعاب المحلية والابتكار التقني',
+    en: 'Encouraging local game development and technical innovation'
+  },
+  'about.goal3Description': {
+    ar: 'إطلاق تحديات Game Jam وهاكاثونات، واستضافة ورش متخصصة في تصميم الألعاب، وتقنيات الذكاء الاصطناعي والواقع الممتد المرتبطة بالألعاب، لتحفيز الإبداع المحلي وإيجاد حلول جديدة في صناعة الألعاب.',
+    en: 'Launching Game Jam challenges and hackathons, hosting specialized workshops in game design, AI technologies, and extended reality related to games, to stimulate local creativity and find new solutions in the gaming industry.'
+  },
+  'about.goal4Title': {
+    ar: 'دعم صناع المحتوى وتنمية مهاراتهم الرقمية',
+    en: 'Supporting content creators and developing their digital skills'
+  },
+  'about.goal4Description': {
+    ar: 'توفير ورش عمل ولقاءات مع مؤثرين في مجالات البث، التعديل، والبودكاست، بالإضافة إلى مسابقات لأفضل محتوى مرئي ومسموع وتعاونات مع مؤثرين محليين وعالميين.',
+    en: 'Providing workshops and meetings with influencers in streaming, editing, and podcasting, plus competitions for best visual and audio content and collaborations with local and international influencers.'
+  },
+  'about.goal5Title': {
+    ar: 'تمكين ريادة الأعمال في مجال الألعاب',
+    en: 'Enabling entrepreneurship in gaming'
+  },
+  'about.goal5Description': {
+    ar: 'إتاحة منصات لعرض أفكار ومشاريع الألعاب أمام مستثمرين وحاضنات أعمال، مع تنظيم جلسات إرشادية وفعاليات لدعم المشاريع الناشئة.',
+    en: 'Providing platforms to showcase gaming ideas and projects to investors and business incubators, organizing mentoring sessions and events to support startups.'
+  },
+  'about.goal6Title': {
+    ar: 'بناء شبكة مهنية شاملة ومستدامة',
+    en: 'Building a comprehensive and sustainable professional network'
+  },
+  'about.goal6Description': {
+    ar: 'تسهيل التواصل بين الطلبة، المطورين، المستثمرين، والمؤسسات الأكاديمية والصناعية من خلال فعاليات تفاعلية وورش عمل وشبكات دعم مهني لإتاحة الفرص التدريبية والوظيفية للطلاب وحديثي التخرج وذوي الخبرة.',
+    en: 'Facilitating communication between students, developers, investors, and academic and industrial institutions through interactive events, workshops, and professional support networks to provide training and job opportunities for students, recent graduates, and experienced professionals.'
+  },
+  'about.goal7Title': {
+    ar: 'الاحتفاء بالتراث الثقافي كمصدر إلهام للألعاب',
+    en: 'Celebrating cultural heritage as inspiration for games'
+  },
+  'about.goal7Description': {
+    ar: 'عرض الألعاب التقليدية والقصص الشعبية من مختلف الثقافات، وتحفيز المشاركين على إعادة تصورها كألعاب رقمية أو ورقية، مما يعزز التبادل الثقافي والإبداع.',
+    en: 'Showcasing traditional games and folk stories from various cultures, encouraging participants to reimagine them as digital or paper games, promoting cultural exchange and creativity.'
+  },
+  'about.goal8Title': {
+    ar: 'تعزيز البحث العلمي والابتكار في مجالات الألعاب',
+    en: 'Promoting scientific research and innovation in gaming fields'
+  },  'about.goal8Description': {
+    ar: 'تنظيم معارض وجلسات نقاش علمية لعرض أبحاث ومشاريع طلابية وأكاديمية، ومشاركة خبراء في تقنيات الواقع الافتراضي والمعزز، والذكاء الاصطناعي وتأثيرها في صناعة الألعاب.',
+    en: 'Organizing exhibitions and scientific discussion sessions to showcase student and academic research and projects, featuring experts in virtual and augmented reality technologies, AI, and their impact on the gaming industry.'
+  },
+  
 
   // Features Section
   'features.title': {
@@ -214,7 +278,7 @@ export const translations: Translations = {  // Navigation
     en: 'Join specialized educational tracks and develop your skills with elite experts in the gaming industry'
   },
   'features.gameDev.title': {
-    ar: 'تطوير الألعاب',
+    ar: 'تطوير الالعاب',
     en: 'Game Development'
   },
   'features.gameDev.description': {
@@ -254,7 +318,7 @@ export const translations: Translations = {  // Navigation
     en: 'This track focuses on exploring diverse cultural elements such as folk tales, music, traditional games, and costumes, aiming to inspire participants to transform them into innovative game ideas.'
   },
   'features.entrepreneurship.title': {
-    ar: 'ريادة الأعمال',
+    ar: 'ريادة الاعمال',
     en: 'Entrepreneurship'
   },
   'features.entrepreneurship.description': {
@@ -264,7 +328,7 @@ export const translations: Translations = {  // Navigation
 
   // Stats Section
   'stats.title': {
-    ar: 'إحصائيات الحدث في السنة الماضية',
+    ar: 'إحصائيات الحدث خلال السنة الماضية',
     en: 'Last Year\'s Event Statistics'
   },
   'stats.subtitle': {
@@ -333,73 +397,54 @@ export const translations: Translations = {  // Navigation
     ar: 'تابعنا',
     en: 'Follow Us'
   },
-  'about.goal1Title': {
-    ar: 'رفع الوعي المجتمعي بقطاع الألعاب والثقافة المرتبطة به',
-    en: 'Raising community awareness of the gaming sector and its associated culture'
-  },
-  'about.goal1Description': {
-    ar: 'الترويج للألعاب الرقمية وألعاب الطاولة، وصناعة المحتوى، والرياضات التنافسية، كمسارات مهنية مجدية، وتسليط الضوء على تأثيرها في الابتكار، التعليم، والحفاظ على الهوية الثقافية.',
-    en: 'Promoting digital games, board games, content creation, and competitive sports as viable career paths, highlighting their impact on innovation, education, and cultural identity preservation.'
-  },
-  'about.goal2Title': {
-    ar: 'تعزيز الرياضات الإلكترونية والذهنية كمجال احترافي',
-    en: 'Promoting esports and mind sports as professional fields'
-  },
-  'about.goal2Description': {
-    ar: 'تنظيم بطولات احترافية في ألعاب الفيديو وألعاب الطاولة، مع ورش تدريبية وجلسات تطوير مهارات بإشراف محترفين، لتأهيل لاعبين قادرين على المنافسة محليًا ودوليًا.',
-    en: 'Organizing professional tournaments in video games and board games, with training workshops and skill development sessions supervised by professionals, to qualify players capable of competing locally and internationally.'
-  },
-  'about.goal3Title': {
-    ar: 'تشجيع تطوير الألعاب المحلية والابتكار التقني',
-    en: 'Encouraging local game development and technical innovation'
-  },
-  'about.goal3Description': {
-    ar: 'إطلاق تحديات Game Jam وهاكاثونات، واستضافة ورش متخصصة في تصميم الألعاب، وتقنيات الذكاء الاصطناعي والواقع الممتد المرتبطة بالألعاب، لتحفيز الإبداع المحلي وإيجاد حلول جديدة في صناعة الألعاب.',
-    en: 'Launching Game Jam challenges and hackathons, hosting specialized workshops in game design, AI technologies, and extended reality related to games, to stimulate local creativity and find new solutions in the gaming industry.'
-  },
-  'about.goal4Title': {
-    ar: 'دعم صناع المحتوى وتنمية مهاراتهم الرقمية',
-    en: 'Supporting content creators and developing their digital skills'
-  },
-  'about.goal4Description': {
-    ar: 'توفير ورش عمل ولقاءات مع مؤثرين في مجالات البث، التعديل، والبودكاست، بالإضافة إلى مسابقات لأفضل محتوى مرئي ومسموع وتعاونات مع مؤثرين محليين وعالميين.',
-    en: 'Providing workshops and meetings with influencers in streaming, editing, and podcasting, plus competitions for best visual and audio content and collaborations with local and international influencers.'
-  },
-  'about.goal5Title': {
-    ar: 'تمكين ريادة الأعمال في مجال الألعاب',
-    en: 'Enabling entrepreneurship in gaming'
-  },
-  'about.goal5Description': {
-    ar: 'إتاحة منصات لعرض أفكار ومشاريع الألعاب أمام مستثمرين وحاضنات أعمال، مع تنظيم جلسات إرشادية وفعاليات لدعم المشاريع الناشئة.',
-    en: 'Providing platforms to showcase gaming ideas and projects to investors and business incubators, organizing mentoring sessions and events to support startups.'
-  },
-  'about.goal6Title': {
-    ar: 'بناء شبكة مهنية شاملة ومستدامة',
-    en: 'Building a comprehensive and sustainable professional network'
-  },
-  'about.goal6Description': {
-    ar: 'تسهيل التواصل بين الطلبة، المطورين، المستثمرين، والمؤسسات الأكاديمية والصناعية من خلال فعاليات تفاعلية وورش عمل وشبكات دعم مهني لإتاحة الفرص التدريبية والوظيفية للطلاب وحديثي التخرج وذوي الخبرة.',
-    en: 'Facilitating communication between students, developers, investors, and academic and industrial institutions through interactive events, workshops, and professional support networks to provide training and job opportunities for students, recent graduates, and experienced professionals.'
-  },
-  'about.goal7Title': {
-    ar: 'الاحتفاء بالتراث الثقافي كمصدر إلهام للألعاب',
-    en: 'Celebrating cultural heritage as inspiration for games'
-  },
-  'about.goal7Description': {
-    ar: 'عرض الألعاب التقليدية والقصص الشعبية من مختلف الثقافات، وتحفيز المشاركين على إعادة تصورها كألعاب رقمية أو ورقية، مما يعزز التبادل الثقافي والإبداع.',
-    en: 'Showcasing traditional games and folk stories from various cultures, encouraging participants to reimagine them as digital or paper games, promoting cultural exchange and creativity.'
-  },
-  'about.goal8Title': {
-    ar: 'تعزيز البحث العلمي والابتكار في مجالات الألعاب',
-    en: 'Promoting scientific research and innovation in gaming fields'
-  },  'about.goal8Description': {
-    ar: 'تنظيم معارض وجلسات نقاش علمية لعرض أبحاث ومشاريع طلابية وأكاديمية، ومشاركة خبراء في تقنيات الواقع الافتراضي والمعزز، والذكاء الاصطناعي وتأثيرها في صناعة الألعاب.',
-    en: 'Organizing exhibitions and scientific discussion sessions to showcase student and academic research and projects, featuring experts in virtual and augmented reality technologies, AI, and their impact on the gaming industry.'
-  },
   'footer.copyright': {
     ar: '© 2026 Gaming+ . جميع الحقوق محفوظة',
     en: '© 2026 Gaming+ . All rights reserved'
-  }
+  },
+  
+  // Template Page
+  'template.title': {
+    ar: 'شارك الجميع انضمامك لافضل حدث العاب في المملكة',
+    en: 'Share Your Participation in the Kingdom\'s Best Gaming Event'
+  },
+  'template.subtitle': {
+    ar: 'أنشئ صورة مخصصة باسمك مع هوية Gaming Plus',
+    en: 'Create a custom image with your name featuring Gaming Plus branding'
+  },
+  'template.nameLabel': {
+    ar: 'اكتب اسمك',
+    en: 'Enter Your Name'
+  },
+  'template.namePlaceholder': {
+    ar: 'أدخل اسمك هنا...',
+    en: 'Enter your name here...'
+  },
+  'template.generateButton': {
+    ar: 'إنشاء الصورة',
+    en: 'Generate Image'
+  },
+  'template.generating': {
+    ar: 'جاري الإنشاء...',
+    en: 'Generating...'
+  },
+  'template.imageReady': {
+    ar: 'صورتك جاهزة!',
+    en: 'Your Image is Ready!'
+  },
+  'template.downloadButton': {
+    ar: 'تحميل الصورة',
+    en: 'Download Image'
+  },
+  'template.welcomeMessage': {
+    ar: 'مرحباً بك في Gaming Plus',
+    en: 'Welcome to Gaming Plus'
+  },
+  'template.eventDescription': {
+    ar: 'الحدث الاحترافي الأول من نوعه في المملكة',
+    en: 'The first professional event of its kind in the Kingdom'
+  },
+
+  // ...existing code...
 };
 
 // Translation hook

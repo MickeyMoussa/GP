@@ -14,9 +14,14 @@ const config: Config = {
         'content-blue': '#006BFF',
         'content-orange': '#FD0200',
         'dark-bg': '#181818',
-      },      fontFamily: {
-        'cairo': ['var(--font-cairo)', 'Cairo', 'sans-serif'],
-        'slope': ['Slope Opera', 'sans-serif'],
+      },
+      fontFamily: {
+        'mokhtar': ['KOSans','Mokhtar', 'serif'],
+        'sinter': ['Sinter', 'sans-serif'],
+        'arabic': ['KOSans','Mokhtar', 'serif'],
+        // Legacy compatibility
+        'cairo': ['KOSans','Mokhtar', 'serif'],
+        
       },
       backgroundImage: {
         'gaming-gradient': 'linear-gradient(90deg, #EF3A5D 0%, #006BFF 100%)',

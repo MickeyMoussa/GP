@@ -21,14 +21,11 @@ const cairo = Cairo({
   weight: ["300", "400", "500", "600", "700", "800"],
 });
 
-// Cairo font is imported from @fontsource-variable/cairo
-// It will be available as a web font
-
 export const metadata: Metadata = {
-  title: "Gaming Plus",
+  title: "Gaming+",
   description: "الحدث الاحترافي الأول من نوعه في المملكة",
   icons: {
-    icon: '/GamingICON.jpg', // or '/favicon.png'
+    icon: '/gaming-plus-kfupm-logo.png',
   },
 };
 
@@ -38,9 +35,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" className="overflow-x-hidden">
+      <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Sinter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased font-cairo`}
+        className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased overflow-x-hidden`}
+        style={{ 
+          fontFamily: '"Sinter", var(--font-cairo), "Cairo", system-ui, sans-serif'
+        }}
       >
         {children}
         <Analytics></Analytics>

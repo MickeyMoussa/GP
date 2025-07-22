@@ -4,6 +4,7 @@ import { useSectionAnimation } from '../hooks/useSectionAnimation';
 export default function CTA() {
   const { t } = useTranslation();
   const sectionRef = useSectionAnimation();
+  const {  language } = useTranslation();
   
   return(
     <section ref={sectionRef} id="register" className="py-24 relative overflow-hidden section-hidden">
@@ -19,7 +20,10 @@ export default function CTA() {
           style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}
         >
           <div className="stats-card-container">
-            <h2 className="text-4xl md:text-5xl font-bold mb-3 text-white font-cairo">
+            <h2 className={`text-4xl md:text-5xl font-bold mb-3 text-white leading-[1.4] ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`} >
+
               {t('cta.title')}
             </h2>
             <div className="stats-card-underline"></div>

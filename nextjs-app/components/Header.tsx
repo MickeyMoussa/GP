@@ -5,22 +5,24 @@ import { FaBars } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher';
-import { useTranslation } from '../hooks/useLanguage';
+import { useTranslation, useLanguage } from '../hooks/useLanguage';
 
 // Logo component - smaller size
 const Logo = () => (
-  <Link href="/" className="flex items-center group">
-    <motion.img 
-      src="/gaming-plus-kfupm-logo.png" 
-      alt="Gaming Plus KFUPM Logo" 
-      className="h-12 w-auto drop-shadow-[0_0_3px_rgba(239,58,93,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(239,58,93,0.5)] transition-all duration-300" 
-      whileHover={{ scale: 1.05 }}
-      transition={{ type: "spring", stiffness: 300, damping: 10 }}
-    />
+  <Link href="/" className="flex items-center group h-fit w-fit ">
+    <div className="w-fit h-fit overflow-hidden">
+  <motion.img 
+    src="/gaming-plus-kfupm-logo.png" 
+    alt="Gaming Plus KFUPM Logo" 
+    className="h-16 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-all duration-300" 
+    whileHover={{ scale: 1.05 }}
+    transition={{ type: 'spring', stiffness: 300, damping: 10 }}
+  />
+</div>
   </Link>
 );
 
-// Modern mobile navigation menu
+// Modern mobile navigation menu with NEW colors and Arabic font support
 const MobileMenu = ({ 
   isOpen, 
   links, 
@@ -33,14 +35,12 @@ const MobileMenu = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation();
-  // Use a ref for handling click events on links to close menu
+  const { language } = useLanguage();
+  
   const closeOnLinkClick = (href: string) => {
-    // Close the mobile menu
     onClose();
     
-    // Handle smooth scrolling for anchor links
     if (href.startsWith('#') && typeof window !== 'undefined') {
-      // Add a small timeout to allow the menu to close first
       setTimeout(() => {
         const element = document.getElementById(href.substring(1));
         if (element) {
@@ -60,18 +60,18 @@ const MobileMenu = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
         >
-          {/* Dark overlay to completely block page content */}
           <div className="absolute inset-0 bg-dark-bg opacity-98 z-0"></div>
           
-          {/* Decorative backgrounds */}
+          {/* Decorative backgrounds with NEW colors */}
           <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-            <div className="absolute top-[-10%] right-[-10%] w-96 h-96 rounded-full bg-paradise/5 blur-[120px]" />
-            <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-content-blue/5 blur-[150px]" />
+            <div className="absolute top-[-10%] right-[-10%] w-96 h-96 rounded-full bg-primary-pink/5 blur-[120px]" />
+            <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-accent-cyan/5 blur-[150px]" />
+            <div className="absolute top-[40%] left-[60%] w-80 h-80 rounded-full bg-secondary-purple/5 blur-[130px]" />
           </div>
           
-          {/* Close button - fixed position to stay visible during scroll */}
+          {/* Close button */}
           <motion.button
-            className="fixed top-6 right-6 text-white p-3 rounded-full bg-gray-700/70 border border-white/15 shadow-lg hover:bg-paradise/30 transition-all duration-300 z-50"
+            className="fixed top-6 right-6 text-white p-3 rounded-full bg-gray-700/70 border border-white/15 shadow-lg hover:bg-primary-pink/30 transition-all duration-300 z-50"
             onClick={onClose}
             whileTap={{ scale: 0.9 }}
             initial={{ opacity: 0, scale: 0.8 }}
@@ -83,7 +83,7 @@ const MobileMenu = ({
             </svg>
           </motion.button>
           
-          {/* Logo at the top - fixed position */}
+          {/* Logo at the top */}
           <motion.div
             className="fixed top-6 left-6 z-20" 
             initial={{ opacity: 0, y: -20 }}
@@ -91,23 +91,26 @@ const MobileMenu = ({
             transition={{ delay: 0.1 }}
           >
             <img 
-              src="/gaming-plus-kfupm-logo.png" 
+              src="/gaming-plus-kfupm-logo.png"
               alt="Gaming Plus KFUPM Logo" 
-              className="h-10 w-auto"
+              className="h-10 "
             />
           </motion.div>
           
-          {/* Menu content with scrollable container */}
+          {/* Menu content with Arabic font support */}
           <div className="w-full h-full flex flex-col pt-24 pb-20 px-4 sm:px-8 relative z-10 overflow-y-auto overscroll-contain">
-            {/* Category heading */}
             <motion.h3
-              className="text-base uppercase tracking-wider text-white mb-4 mx-1 font-cairo text-center font-bold"
+              className={`text-base uppercase tracking-wider text-white mb-4 mx-1 text-center font-bold ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.1 }}
             >
               {t('nav.mainNavigation')}
-            </motion.h3><motion.div 
+            </motion.h3>
+
+            <motion.div 
               className="w-full max-w-md mx-auto flex flex-col gap-4 mt-4"
               initial="closed"
               animate="open"
@@ -127,11 +130,15 @@ const MobileMenu = ({
                     }}
                     transition={{ type: "spring", stiffness: 400, damping: 40 }}
                     className="relative"
-                  >                    <motion.a 
+                  >
+                    <motion.a 
                       href={link.href}
-                      onClick={() => closeOnLinkClick(link.href)}                      className={`block px-5 py-3 rounded-xl text-lg font-cairo transition-all duration-300 border ${
+                      onClick={() => closeOnLinkClick(link.href)}
+                      className={`block px-5 py-3 rounded-xl text-lg transition-all duration-300 border ${
+                        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                      } ${
                         isActive 
-                          ? 'bg-paradise/20 border-paradise/40 text-white shadow-lg shadow-paradise/15' 
+                          ? 'bg-primary-pink/20 border-primary-pink/40 text-white shadow-lg shadow-primary-pink/15' 
                           : 'bg-gray-800/30 border-white/15 text-white hover:bg-gray-700/40 hover:border-white/25'
                       }`}
                       whileHover={{ x: 5, transition: { type: "spring", stiffness: 400 } }}
@@ -140,7 +147,6 @@ const MobileMenu = ({
                       <div className="flex items-center justify-between">
                         <span>{link.title}</span>
                         
-                        {/* Chevron icon */}
                         <motion.svg
                           xmlns="http://www.w3.org/2000/svg" 
                           className={`h-5 w-5 transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-50'}`} 
@@ -154,22 +160,23 @@ const MobileMenu = ({
                         </motion.svg>
                       </div>
                       
-                      {/* Active indicator - glowing bar */}
                       {isActive && (
-                        <motion.div                          layoutId="mobileActiveIndicator" 
-                          className="absolute right-0 top-0 h-full w-2 bg-paradise rounded-l-full"
+                        <motion.div
+                          layoutId="mobileActiveIndicator" 
+                          className="absolute right-0 top-0 h-full w-2 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] rounded-l-full"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           transition={{ duration: 0.3 }}
-                          style={{ boxShadow: "0 0 15px rgba(239, 58, 93, 0.8)" }}
+                          style={{ boxShadow: "0 0 15px rgba(236, 1, 68, 0.8)" }}
                         />
                       )}
                     </motion.a>
                   </motion.div>
                 );
-              })}            </motion.div>
-              {/* Quick Links Section */}
-              {/* Mobile Language Switcher */}
+              })}
+            </motion.div>
+
+            {/* Mobile Language Switcher */}
             <motion.div
               className="w-full max-w-md mx-auto mt-6"
               initial={{ opacity: 0, y: 20 }}
@@ -179,18 +186,19 @@ const MobileMenu = ({
               <LanguageSwitcher mobile={true} />
             </motion.div>
             
-            
-            
-            {/* Social links at bottom */}{/* Contact info */}
+            {/* Contact info with Arabic font support */}
             <motion.h3
-              className="text-sm uppercase tracking-wider text-gray-300 mt-4 mb-2 mx-1 font-cairo text-center font-bold"
+              className={`text-sm uppercase tracking-wider text-gray-300 mt-4 mb-2 mx-1 text-center font-bold ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
             >
               {t('footer.contactUs')}
             </motion.h3>
-              <motion.div
+              
+            <motion.div
               className="flex justify-center gap-3 mt-8 pt-4 flex-wrap"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -222,9 +230,11 @@ const MobileMenu = ({
                 </svg>
             </a>
             </motion.div>
-              {/* Copyright */}
+              {/* Copyright with Arabic font support */}
             <motion.div 
-              className="text-center text-xs text-gray-500 mt-4"
+              className={`text-center text-xs text-gray-500 mt-4 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
@@ -240,18 +250,19 @@ const MobileMenu = ({
 
 import { useNavigation } from '../hooks/useNavigation';
 
-// Main Header component
+// Main Header component with NEW colors and Arabic font support
 export default function Header() {
   const { navLinks, activeSection, isMenuOpen, toggleMenu } = useNavigation();
+  const { language } = useLanguage();
   
   return (
     <>
-      {/* Desktop Header with smaller navbar */}
-      <header className="hidden lg:block fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-paradise/10">
+      {/* Desktop Header */}
+      <header className="hidden lg:block fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-primary-pink/10">
         <div className="container mx-auto px-4 py-2 flex justify-between items-center">
           <Logo />
           
-          {/* Desktop Navigation with smaller text */}
+          {/* Desktop Navigation with Arabic font support */}
           <nav className="flex items-center gap-2 xl:gap-3">
             {navLinks.map((link, index) => {
               const isActive = activeSection === link.id;
@@ -259,30 +270,30 @@ export default function Header() {
                 <Link 
                   key={index}
                   href={link.href}
-                  className={`font-cairo text-xs relative px-2 py-1 rounded-md transition-all duration-300 ${
+                  className={`text-xs relative px-2 py-1 rounded-md transition-all duration-300 ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  } ${
                     isActive 
-                      ? 'text-white bg-paradise/20 font-semibold' 
-                      : 'text-white hover:text-paradise hover:bg-gray-800/50'
+                      ? 'text-white bg-primary-pink/20' 
+                      : 'text-white hover:text-primary-pink hover:bg-gray-800/50'
                   }`}
                 >
                   <span className="relative z-10">{link.title}</span>
                   
-                  {/* Active indicator */}
                   {isActive && (
                     <motion.span 
                       layoutId="activeNavIndicator"
-                      className="absolute bottom-[-3px] left-0 w-full h-[2px] bg-paradise rounded-full"
+                      className="absolute bottom-[-3px] left-0 w-full h-[2px] bg-gradient-to-r from-[#cb01b6] to-[#ec0144] rounded-full"
                       style={{
-                        boxShadow: '0 0 8px rgba(239, 58, 93, 0.7)'
+                        boxShadow: '0 0 8px rgba(236, 1, 68, 0.7)'
                       }}
                       transition={{ type: "spring", stiffness: 300, damping: 30 }}
                     />
                   )}
                   
-                  {/* Background glow for active item */}
                   {isActive && (
                     <motion.span
-                      className="absolute inset-0 rounded-md bg-paradise/10"
+                      className="absolute inset-0 rounded-md bg-primary-pink/10"
                       initial={{ opacity: 0 }}
                       animate={{ 
                         opacity: 0.5
@@ -299,25 +310,22 @@ export default function Header() {
               );
             })}
             
-            {/* Desktop Language Switcher */}
             <LanguageSwitcher />
           </nav>
         </div>
       </header>
 
-      {/* Mobile Header - Smaller hamburger button */}
+      {/* Mobile Header */}
       <div className="lg:hidden fixed top-3 right-3 z-50">
         <motion.button 
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-paradise/20 hover:border-paradise/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-primary-pink/20 hover:border-primary-pink/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
           onClick={() => toggleMenu()}
           aria-label="Toggle Menu"
           whileTap={{ scale: 0.9 }}
           transition={{ type: "spring", stiffness: 400, damping: 17 }}
         >
-          {/* Background glow effect */}
-          <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/0 to-paradise/0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
+          <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/0 to-primary-pink/0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
           
-          {/* Menu icon */}
           <motion.div
             initial={{ rotate: 0 }}
             whileHover={{ rotate: 180 }}
@@ -328,7 +336,6 @@ export default function Header() {
         </motion.button>
       </div>
 
-      {/* Mobile Navigation */}
       <MobileMenu 
         isOpen={isMenuOpen} 
         links={navLinks} 

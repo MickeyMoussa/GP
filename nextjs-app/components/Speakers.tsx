@@ -4,16 +4,18 @@ import { FaTwitter, FaLinkedin, FaGlobe } from 'react-icons/fa';
 
 // Speaker Card Component
 const SpeakerCard = ({ 
-  name,
-  title,
-  image,
+  name, 
+  title, 
+  bio, 
+  image, 
   track,
   social,
-  delay = 0
+  delay = 0 
 }: { 
-  name: string;
-  title: string;
-  image: string;
+  name: string; 
+  title: string; 
+  bio: string; 
+  image?: string; 
   track: 'game-dev' | 'content' | 'general';
   social: { twitter?: string; linkedin?: string; website?: string; };
   delay?: number;
@@ -25,13 +27,24 @@ const SpeakerCard = ({
     'bg-paradise';
     
   return (    <motion.div 
-      className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-sm border border-white/15 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300"
-      initial={{ opacity: 0, y: 30 }}
+      className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-white/15 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl transition-all duration-300 hw-accelerate"
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      viewport={{ once: false, amount: 0.2 }}
+      transition={{ 
+        duration: 0.6, 
+        delay, 
+        ease: "easeOut",
+        type: "spring",
+        damping: 25,
+        stiffness: 120
+      }}
+      viewport={{ once: true, amount: 0.2 }}
+      style={{ 
+        transformOrigin: "center center",
+        backfaceVisibility: "hidden"
+      }}
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden w-full rounded-lg">
         {/* Placeholder gradient if no image is provided */}
         {!image && (
           <div className="absolute inset-0 gaming-gradient opacity-50" />
@@ -54,7 +67,7 @@ const SpeakerCard = ({
            'متحدث رئيسي'}
         </div>
       </div>
-        <div className="p-6">
+        <div className="mt-4">
         <div className="stats-card-container">
           <h3 className="text-xl font-cairo font-bold text-white text-right mb-1">{name}</h3>
           <div className="stats-card-underline"></div>
@@ -62,7 +75,7 @@ const SpeakerCard = ({
         <p className="text-gray-400 text-right font-cairo mt-3 mb-4">{title}</p>
         
         {/* Social icons */}
-        <div className="flex gap-3 justify-end">
+        <div className="flex gap-3 justify-center">
           {social.twitter && (
             <a 
               href={social.twitter} 
@@ -188,20 +201,7 @@ export default function Speakers() {
           </p>
         </motion.div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {speakers.map((speaker, index) => (
-            <SpeakerCard 
-              key={index}
-              name={speaker.name}
-              title={speaker.title}
-              image={speaker.image}
-              track={speaker.track}
-              social={speaker.social}
-              delay={index * 0.1}
-            />
-          ))}
-        </div>
-        
+       
         <motion.div 
           className="text-center mt-12"
           initial={{ opacity: 0 }}

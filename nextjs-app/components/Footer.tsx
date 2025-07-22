@@ -54,17 +54,17 @@ export default function Footer() {
       id="contact" 
       className="bg-dark-bg py-16 relative overflow-hidden section-hidden"
     >
-      {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-paradise/30 to-transparent"></div>
-      <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-paradise/5 blur-[100px]"></div>
-      <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-paradise/5 blur-[100px]"></div>
+      {/* Decorative elements with NEW colors */}
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-primary-pink/30 to-transparent"></div>
+      <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-primary-pink/5 blur-[100px]"></div>
+      <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-secondary-purple/5 blur-[100px]"></div>
       
-      <div className="pt-16 mt-[-4rem] invisible"></div> {/* Spacing for navbar */}
+      <div className="pt-16 mt-[-4rem] invisible"></div>
       
       <div className="container mx-auto px-4 relative z-10">
         {/* Main content */}
         <div className="grid md:grid-cols-3 gap-12">
-          {/* Brand */}
+          {/* Brand with NEW colors and fonts */}
           <div 
             ref={brandRef}
             className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'} opacity-0`}
@@ -73,34 +73,40 @@ export default function Footer() {
               <img 
                 src="/gaming-plus-kfupm-logo.png" 
                 alt="Gaming Plus KFUPM Logo" 
-                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(239,58,93,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(239,58,93,0.5)] transition-all duration-300 hover:scale-105"
+                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(236,1,68,0.5)] transition-all duration-300 hover:scale-105"
               />
             </Link>
             
-            <div className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:shadow-paradise/15">
+            <div className=" backdrop-blur-md border border-primary-pink/20 rounded-2xl p-6 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 hover:shadow-primary-pink/15 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}>
               <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
-                <h3 className="text-2xl font-cairo font-bold mb-1 text-paradise">
+                <h3 className={`text-2xl font-bold mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}>
                   {t('footer.gamingPlusTitle')}
                 </h3>
                 <div className="stats-card-underline"></div>
               </div>
-              <p className="text-gray-300 font-cairo leading-relaxed mt-4">
+              <p className={`text-gray-300 group-hover:text-white leading-relaxed mt-4 transition-colors duration-300 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}>
                 {t('footer.gamingPlusDescription')}
               </p>
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Quick Links with NEW fonts */}
           <div 
             ref={quickLinksRef}
             className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'} opacity-0`}
           >
             <div className="relative mb-8">
-              <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
+              <h3 className={`text-white text-xl font-bold relative inline-block ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}>
                 {t('footer.quickLinks')}
               </h3>
               <div className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}>
-                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40"></span>
+                <span className="h-1 w-10 bg-gradient-to-r from-[#cb01b6] to-[#ec0144]  rounded-full shadow-sm shadow-primary-pink/40"></span>
               </div>
             </div>
             
@@ -108,115 +114,135 @@ export default function Footer() {
               <li className="animate-fade-in-up" style={{ animationDelay: '0.2s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="/" 
-                  className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
+                  className={`text-gray-300 hover:text-primary-pink transition-all duration-300 flex items-center justify-start gap-2 group ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
                 >
-                  <span className="inline-flex w-0 h-0.5 bg-paradise group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
+                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144]  group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
                   <span className="relative">
                     {t('nav.home')}
-                    <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
+                    <span className="absolute bottom-0 left-0 w-0 h-px bg-primary-pink/40 group-hover:w-full transition-all duration-500 delay-150"></span>
                   </span>
                 </Link>
               </li>
               <li className="animate-fade-in-up" style={{ animationDelay: '0.3s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="#game-dev" 
-                  className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
+                  className={`text-gray-300 hover:text-primary-pink transition-all duration-300 flex items-center justify-start gap-2 group ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
                 >
-                  <span className="inline-flex w-0 h-0.5 bg-paradise group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
+                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
                   <span className="relative">
                     {t('nav.tracks')}
-                    <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
+                    <span className="absolute bottom-0 left-0 w-0 h-px bg-primary-pink/40 group-hover:w-full transition-all duration-500 delay-150"></span>
                   </span>
                 </Link>
               </li>
               <li className="animate-fade-in-up" style={{ animationDelay: '0.4s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="#content" 
-                  className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
+                  className={`text-gray-300 hover:text-primary-pink transition-all duration-300 flex items-center justify-start gap-2 group ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
                 >
-                  <span className="inline-flex w-0 h-0.5 bg-paradise group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
+                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144]  group-hover:w-5 transition-all duration-300 rounded-full shadow-glow"></span>
                   <span className="relative">
                     {t('features.contentCreation.title')}
-                    <span className="absolute bottom-0 left-0 w-0 h-px bg-paradise/40 group-hover:w-full transition-all duration-500 delay-150"></span>
+                    <span className="absolute bottom-0 left-0 w-0 h-px bg-primary-pink/40 group-hover:w-full transition-all duration-500 delay-150"></span>
                   </span>
                 </Link>
               </li>
               <li className="animate-fade-in-up" style={{ animationDelay: '0.5s', animationFillMode: 'forwards', opacity: 0 }}>
                 <Link 
                   href="#about" 
-                  className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo flex items-center justify-start gap-2 group"
+                  className={`text-gray-300 hover:text-primary-pink transition-all duration-300 flex items-center justify-start gap-2 group ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
                 >
-                  <span className="inline-block w-0 h-0.5 bg-paradise group-hover:w-4 transition-all duration-300"></span>
+                  <span className="inline-block w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144]  group-hover:w-4 transition-all duration-300"></span>
                   {t('nav.about')}
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Social Media & Contact */}
+          {/* Social Media & Contact with NEW colors */}
           <div 
             ref={contactRef}
             className="text-center md:text-right opacity-0"
           >
             <div className="relative mb-8">
-              <h3 className="text-white font-cairo text-xl font-bold relative inline-block">
+              <h3 className={`text-white text-xl font-bold relative inline-block ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}>
                 {t('footer.contactUs')}
               </h3>
               <div className="absolute -bottom-2 right-0 flex">
-                <span className="h-1 w-10 bg-paradise rounded-full shadow-sm shadow-paradise/40"></span>
+                <span className="h-1 w-10 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] rounded-full shadow-sm shadow-primary-pink/40"></span>
               </div>
             </div>
             
-            {/* Social Media */}
+            {/* Social Media with NEW hover colors */}
             <div className="flex gap-4 justify-center md:justify-end mt-6">
               {socialLinks.map((social, index) => (
                 <a
                   key={index}
                   href={social.href}
-                  className="group flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 border border-white/10 backdrop-blur-md shadow-lg hover:border-paradise/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-paradise/20 animate-bounce-in"
-                  style={{ animationDelay: `${0.3 + index * 0.1}s`, animationFillMode: 'forwards', opacity: 0 }}
+                  className="group flex items-center justify-center w-11 h-11 rounded-full border border-white/10 backdrop-blur-md shadow-lg hover:border-primary-pink/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-primary-pink/20 animate-bounce-in" 
+                  style={{ animationDelay: `${0.3 + index * 0.1}s`,background: 'linear-gradient(135deg, #161616, #161616)', animationFillMode: 'forwards', opacity: 0 }}
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {/* Enhanced background glow effect on hover */}
-                  <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/5 to-paradise/10 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
+                  {/* Enhanced background glow effect with NEW colors */}
+                  <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/5 to-primary-pink/10 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
+                  <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(236,1,68,0.1)_0%,_transparent_70%)] opacity-0 group-hover:opacity-60 transition-all duration-300"></span>
                   
-                  {/* Subtle radial gradient for depth */}
-                  <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(239,58,93,0.1)_0%,_transparent_70%)] opacity-0 group-hover:opacity-60 transition-all duration-300"></span>
-                  
-                  <div className="text-gray-400 group-hover:text-paradise group-hover:scale-110 transition-all duration-300 relative z-10">
+                  <div className="text-gray-400 group-hover:text-primary-pink group-hover:scale-110 transition-all duration-300 relative z-10">
                     {social.icon}
                   </div>
                 </a>
               ))}
             </div>
 
-            {/* Email */}
-            <div className="mt-8 py-4 px-6 bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-paradise/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-paradise/20 hover:-translate-y-1 hover:border-paradise/40 animate-rotate-in" style={{ animationDelay: '0.7s', animationFillMode: 'forwards', opacity: 0 }}>
-              {/* Subtle background glow effect on hover */}
-              <span className="absolute inset-0 bg-gradient-to-tr from-paradise/0 via-paradise/2 to-paradise/5 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
+            {/* Email with NEW colors */}
+            <div className="mt-8 py-4 px-6 backdrop-blur-md border border-primary-pink/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-primary-pink/20 hover:-translate-y-1 hover:border-primary-pink/40 animate-rotate-in" style={{ animationDelay: '0.7s', animationFillMode: 'forwards', opacity: 0,background: 'linear-gradient(135deg, #161616, #161616)' }} > 
+              <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/2 to-primary-pink/5 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
               
-              {/* Icon container with enhanced styling */}
-              <div className="bg-paradise/15 p-2.5 rounded-full shadow-inner transform group-hover:scale-110 transition-all duration-300 border border-paradise/20 group-hover:border-paradise/30">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="text-paradise">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              <div className="bg-primary-pink/15 p-2.5 rounded-full shadow-inner transform group-hover:scale-110 transition-all duration-300 border border-primary-pink/20 group-hover:border-primary-pink/30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" className="text-white">
+                  <defs>
+                    <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#cb01b6" />
+                      <stop offset="100%" stopColor="#ec0144" />
+                    </linearGradient>
+                  </defs>
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={1.5} 
+                    stroke="url(#emailGradient)"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" 
+                  />
                 </svg>
               </div>
-              <a href="mailto:info@gamingplus.gg" className="text-gray-300 hover:text-paradise transition-all duration-300 font-cairo relative z-10">
+              <a href="mailto:info@gamingplus.gg" className={`text-gray-300 hover:text-primary-pink transition-all duration-300 relative z-10 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}>
                 info@gamingplus.gg
               </a>
             </div>
           </div>
         </div>
 
-        {/* Decorative divider */}
+        {/* Decorative divider with NEW colors */}
         <div className="relative mt-16 mb-8">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full h-px bg-gradient-to-r from-transparent via-paradise/20 to-transparent"></div>
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-primary-pink/20 to-transparent"></div>
           </div>
           <div className="relative flex justify-center">
-            <span className="px-4 bg-dark-bg text-paradise">
+            <span className="px-4 bg-dark-bg text-[#cb01b6]">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="opacity-30">
                 <path d="M12 2L1 21h22L12 2zm0 4.6l7.1 12.4H4.9L12 6.6z"/>
               </svg>
@@ -224,12 +250,14 @@ export default function Footer() {
           </div>
         </div>
         
-        {/* Copyright */}
+        {/* Copyright with NEW font */}
         <div 
           ref={copyrightRef}
           className="mt-8 text-center opacity-0"
         >
-          <p className="text-gray-500 font-cairo py-2">
+          <p className={`text-gray-500 py-2 ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>
             {t('footer.copyright', { year: currentYear })}
           </p>
         </div>
