@@ -22,10 +22,58 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Gaming+",
-  description: "الحدث الاحترافي الأول من نوعه في المملكة",
+  title: "Gaming+ | الحدث الاحترافي الأول للألعاب في المملكة العربية السعودية",
+  description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية. مؤتمرات، بطولات، ورش عمل، وفرص استثمارية في صناعة الألعاب.",
+  keywords: ["ألعاب", "Gaming", "Saudi Arabia", "المملكة العربية السعودية", "مؤتمر الألعاب", "بطولة", "esports", "gaming conference", "الرياض"],
+  authors: [{ name: "Gaming+ Team" }],
+  creator: "Gaming+ KFUPM",
+  publisher: "Gaming+ KFUPM",
+  metadataBase: new URL('https://gamingplus.gg'),
+  alternates: {
+    canonical: '/',
+    languages: {
+      'ar': '/ar',
+      'en': '/en',
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'ar_SA',
+    url: 'https://gamingplus.gg',
+    title: "Gaming+ | الحدث الاحترافي الأول للألعاب في المملكة",
+    description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
+    siteName: 'Gaming+',
+    images: [{
+      url: '/gaming-plus-kfupm-logo.png',
+      width: 1200,
+      height: 630,
+      alt: 'Gaming+ Event Logo',
+    }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Gaming+ | الحدث الاحترافي الأول للألعاب في المملكة",
+    description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
+    images: ['/gaming-plus-kfupm-logo.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  verification: {
+    google: 'your-google-verification-code', // Add your Google Search Console verification code here
+  },
   icons: {
     icon: '/gaming-plus-kfupm-logo.png',
+    shortcut: '/favicon.ico',
+    apple: '/gaming-plus-kfupm-logo.png',
   },
 };
 
@@ -34,6 +82,36 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "Gaming+",
+    "description": "الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
+    "startDate": "2025-12-01T09:00:00+03:00",
+    "endDate": "2025-12-03T18:00:00+03:00",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "location": {
+      "@type": "Place",
+      "name": "جامعة الملك فهد للبترول والمعادن",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "KFUPM",
+        "addressLocality": "الظهران",
+        "addressRegion": "المنطقة الشرقية",
+        "addressCountry": "SA"
+      }
+    },
+    "image": [
+      "https://gamingplus.gg/gaming-plus-kfupm-logo.png"
+    ],
+    "organizer": {
+      "@type": "Organization",
+      "name": "Gaming+ KFUPM",
+      "url": "https://gamingplus.gg"
+    }
+  };
+
   return (
     <html lang="ar" dir="rtl">
       <head>
@@ -41,6 +119,15 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Sinter:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData),
+          }}
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#000000" />
+        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased`}

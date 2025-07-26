@@ -52,7 +52,7 @@ function TemplatePageContent() {
 
     // Add Gaming Plus logo text (top)
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = language === 'ar' ? 'bold 24px "OBJEKTIV ARABIC", "Cairo", Arial' : 'bold 24px "Sinter", Arial';
+    ctx.font = language === 'ar' ? 'bold 24px "mokhtar", "Cairo", Arial' : 'bold 24px "Sinter", Arial';
     ctx.textAlign = 'center';
     ctx.fillText('GAMING PLUS', canvas.width / 2, 60);
 
@@ -66,7 +66,7 @@ function TemplatePageContent() {
 
     // Add main name text with NEW primary pink shadow
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = language === 'ar' ? 'bold 48px "OBJEKTIV ARABIC", "Cairo", Arial' : 'bold 48px "Sinter", Arial';
+    ctx.font = language === 'ar' ? 'bold 48px "mokhtar", "Cairo", Arial' : 'bold 48px "Sinter", Arial';
     ctx.textAlign = 'center';
     ctx.shadowColor = '#ec0144'; // NEW primary pink
     ctx.shadowBlur = 10;
@@ -82,12 +82,12 @@ function TemplatePageContent() {
 
     // Add subtitle with NEW accent green
     ctx.fillStyle = '#21d083';
-    ctx.font = language === 'ar' ? 'bold 20px "OBJEKTIV ARABIC", "Cairo", Arial' : 'bold 20px "Sinter", Arial';
+    ctx.font = language === 'ar' ? 'bold 20px "mokhtar", "Cairo", Arial' : 'bold 20px "Sinter", Arial';
     ctx.fillText(t('template.welcomeMessage'), canvas.width / 2, 260);
 
     // Add bottom text
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = language === 'ar' ? '16px "OBJEKTIV ARABIC", "Cairo", Arial' : '16px "Sinter", Arial';
+    ctx.font = language === 'ar' ? '16px "mokhtar", "Cairo", Arial' : '16px "Sinter", Arial';
     ctx.fillText(t('template.eventDescription'), canvas.width / 2, 320);
 
     // Add decorative elements (corners) with NEW accent green
@@ -152,15 +152,15 @@ function TemplatePageContent() {
           className="text-center mb-12"
         >
           <div className="title-underline-container">
-            <h1 className={`text-4xl md:text-6xl font-bold text-white mb-4 ${
-              language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+            <h1 className={`text-4xl md:text-6xl font-bold text-white mb-4 mt-6 p-4 leading-[1.4]${
+              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
             }`}>
               {t('template.title')}
             </h1>
             <div className="title-underline"></div>
           </div>
           <p className={`text-xl text-gray-300 mt-6 ${
-            language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
           }`}>
             {t('template.subtitle')}
           </p>
@@ -175,7 +175,7 @@ function TemplatePageContent() {
           >
             <div className="mb-6">
               <label htmlFor="name" className={`block text-white text-lg font-semibold mb-3 ${
-                language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}>
                 {t('template.nameLabel')}
               </label>
@@ -186,7 +186,7 @@ function TemplatePageContent() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('template.namePlaceholder')}
                 className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none focus:ring-2 focus:ring-primary-pink focus:border-primary-pink transition-all duration-300 ${
-                  language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}
                 dir={language === 'ar' ? 'rtl' : 'ltr'}
               />
@@ -198,7 +198,7 @@ function TemplatePageContent() {
               onClick={generateImage}
               disabled={!name.trim() || isGenerating}
               className={`w-full py-4 gaming-gradient text-white font-bold text-lg rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-lg hover:shadow-primary-pink/25 font-objektiv-arabic" ${
-                language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}
             >
               {isGenerating ? t('template.generating') : t('template.generateButton')}
@@ -217,7 +217,7 @@ function TemplatePageContent() {
               className="mt-8 bg-gray-900/50 backdrop-blur-sm rounded-2xl p-8 border border-accent-green/20"
             >
               <h3 className={`text-2xl font-bold text-accent-green mb-4 text-center ${
-                language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}>
                 {t('template.imageReady')}
               </h3>
@@ -233,7 +233,7 @@ function TemplatePageContent() {
                 whileTap={{ scale: 0.98 }}
                 onClick={downloadImage}
                 className={`w-full bg-accent-green text-white py-3 px-6 rounded-lg font-bold text-lg transition-all duration-300 hover:shadow-xl ${
-                  language === 'ar' ? 'font-objektiv-arabic' : 'font-sinter'
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}
               >
                 {t('template.downloadButton')}

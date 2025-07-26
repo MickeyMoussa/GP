@@ -12,7 +12,7 @@ const MinimalNavBar = () => {
           <motion.img 
             src="/gaming-plus-kfupm-logo.png" 
             alt="Gaming Plus KFUPM Logo" 
-            className="h-10 w-auto drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-all duration-300" 
+            className="h-16 w-auto drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-all duration-300" 
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 300, damping: 10 }}
           />

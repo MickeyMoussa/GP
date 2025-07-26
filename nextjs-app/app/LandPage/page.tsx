@@ -68,21 +68,71 @@ export default function LandingPage() {
     document.addEventListener('click', handleAnchorClick);
     return () => document.removeEventListener('click', handleAnchorClick);  }, []);
 
+  // Add structured data for the event
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.text = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Event",
+      "name": "Gaming+ | الحدث الاحترافي الأول للألعاب",
+      "description": "الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
+      "startDate": "2025-12-01T09:00:00+03:00",
+      "endDate": "2025-12-03T18:00:00+03:00",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "location": {
+        "@type": "Place",
+        "name": "جامعة الملك فهد للبترول والمعادن",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "KFUPM",
+          "addressLocality": "الظهران",
+          "addressRegion": "المنطقة الشرقية",
+          "postalCode": "31261",
+          "addressCountry": "SA"
+        }
+      },
+      "image": [
+        "https://gamingplus.gg/gaming-plus-kfupm-logo.png"
+      ],
+      "organizer": {
+        "@type": "Organization",
+        "name": "Gaming+ KFUPM",
+        "url": "https://gamingplus.gg"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "SAR",
+        "availability": "https://schema.org/InStock",
+        "url": "https://gamingplus.gg/LandPage"
+      }
+    });
+    document.head.appendChild(script);
+    
+    return () => {
+      document.head.removeChild(script);
+    };
+  }, []);
+
   return (
     <LanguageProvider>
       <div className="min-h-screen relative text-white bg-subtle-glow">
-        {/* Gradient background */}
-        <div className="fixed inset-0 bg-main-gradient z-0"></div>
-        <BackgroundParticles />
+        {/* SEO-friendly page structure with semantic HTML */}
+        <header>
+          <div className="fixed inset-0 bg-main-gradient z-0"></div>
+          <BackgroundParticles />
+        </header>
         
         {/* Content */}
         <div className="relative z-10">
           <Header />
-          <main>
+          <main role="main">
             {/* Hero section with full height */}
-            <div id="hero" className="h-screen">
+            <section id="hero" className="h-screen" aria-label="Hero Section">
               <Hero />
-            </div>
+            </section>
             
             {/* Animated content sections that appear on scroll */}
             <div 
@@ -92,13 +142,23 @@ export default function LandingPage() {
                   : 'opacity-0 transform translate-y-20'
               }`}
             >
-              <About />
-              <Features />
-              <Stats />
-              <CTA />
-              <Footer />
+              <section id="about" aria-label="About Gaming+">
+                <About />
+              </section>
+              <section id="features" aria-label="Event Features">
+                <Features />
+              </section>
+              <section id="stats" aria-label="Gaming Statistics">
+                <Stats />
+              </section>
+              <section id="cta" aria-label="Call to Action">
+                <CTA />
+              </section>
             </div>
           </main>
+          <footer>
+            <Footer />
+          </footer>
           <ScrollToTop />
         </div>
       </div>
