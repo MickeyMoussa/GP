@@ -70,9 +70,9 @@ export const metadata: Metadata = {
     google: '_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w', // Add your Google Search Console verification code here
   },
   icons: {
-    icon: '/gaming-plus-kfupm-logo.png',
+    icon: '/favicon.ico',
     shortcut: '/favicon.ico',
-    apple: '/gaming-plus-kfupm-logo.png',
+    apple: '/favicon.ico',
   },
 };
 
