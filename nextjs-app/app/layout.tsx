@@ -30,7 +30,6 @@ export const metadata: Metadata = {
   publisher: "Gaming+ KFUPM",
   metadataBase: new URL('https://gamingplus.gg'),
   alternates: {
-    canonical: '/',
     languages: {
       'ar': '/ar',
       'en': '/en',

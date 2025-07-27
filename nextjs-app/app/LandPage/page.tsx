@@ -11,6 +11,9 @@ import Footer from '../../components/Footer';
 import ScrollToTop from '../../components/ScrollToTop';
 import BackgroundParticles from '../../components/BackgroundParticles';
 import { LanguageProvider } from '../../hooks/useLanguage';
+import Head from 'next/head';
+
+
 
 export default function LandingPage() {
   const [scrollPosition, setScrollPosition] = useState(0);
@@ -117,51 +120,68 @@ export default function LandingPage() {
   }, []);
 
   return (
+    <><Head>
+      <title>Gaming+ - Landing Page</title>
+      <meta
+        name='description'
+        content='انضم إلى Gaming+ - اكتشف البطولات، ورش العمل، والمؤتمرات في صناعة الألعاب الإلكترونية.' />
+      <link rel='canonical' href='https://gamingplus.gg/LandPage' />
+      <meta property='og:title' content='Gaming+ - Landing Page' />
+      <meta
+        property='og:description'
+        content='اكتشف فعاليات Gaming+، البطولات وورش العمل.' />
+      <meta property='og:url' content='https://gamingplus.gg/LandPage' />
+      <meta property='og:image' content='/gaming-plus-kfupm-logo.png' />
+      <meta name='twitter:card' content='summary_large_image' />
+      <meta name='twitter:title' content='Gaming+ - Landing Page' />
+      <meta
+        name='twitter:description'
+        content='انضم إلى Gaming+ - اكتشف الفعاليات والبطولات وورش العمل.' />
+      <meta name='twitter:image' content='/gaming-plus-kfupm-logo.png' />
+    </Head>
     <LanguageProvider>
-      <div className="min-h-screen relative text-white bg-subtle-glow">
-        {/* SEO-friendly page structure with semantic HTML */}
-        <header>
-          <div className="fixed inset-0 bg-main-gradient z-0"></div>
-          <BackgroundParticles />
-        </header>
-        
-        {/* Content */}
-        <div className="relative z-10">
-          <Header />
-          <main role="main">
-            {/* Hero section with full height */}
-            <section id="hero" className="h-screen" aria-label="Hero Section">
-              <Hero />
-            </section>
-            
-            {/* Animated content sections that appear on scroll */}
-            <div 
-              className={`transition-all duration-1000 ${
-                showContent 
-                  ? 'opacity-100 transform translate-y-0' 
-                  : 'opacity-0 transform translate-y-20'
-              }`}
-            >
-              <section id="about" aria-label="About Gaming+">
-                <About />
+        <div className="min-h-screen relative text-white bg-subtle-glow">
+          {/* SEO-friendly page structure with semantic HTML */}
+          <header>
+            <div className="fixed inset-0 bg-main-gradient z-0"></div>
+            <BackgroundParticles />
+          </header>
+
+          {/* Content */}
+          <div className="relative z-10">
+            <Header />
+            <main role="main">
+              {/* Hero section with full height */}
+              <section id="hero" className="h-screen" aria-label="Hero Section">
+                <Hero />
               </section>
-              <section id="features" aria-label="Event Features">
-                <Features />
-              </section>
-              <section id="stats" aria-label="Gaming Statistics">
-                <Stats />
-              </section>
-              <section id="cta" aria-label="Call to Action">
-                <CTA />
-              </section>
-            </div>
-          </main>
-          <footer>
-            <Footer />
-          </footer>
-          <ScrollToTop />
+
+              {/* Animated content sections that appear on scroll */}
+              <div
+                className={`transition-all duration-1000 ${showContent
+                    ? 'opacity-100 transform translate-y-0'
+                    : 'opacity-0 transform translate-y-20'}`}
+              >
+                <section id="about" aria-label="About Gaming+">
+                  <About />
+                </section>
+                <section id="features" aria-label="Event Features">
+                  <Features />
+                </section>
+                <section id="stats" aria-label="Gaming Statistics">
+                  <Stats />
+                </section>
+                <section id="cta" aria-label="Call to Action">
+                  <CTA />
+                </section>
+              </div>
+            </main>
+            <footer>
+              <Footer />
+            </footer>
+            <ScrollToTop />
+          </div>
         </div>
-      </div>
-    </LanguageProvider>
+      </LanguageProvider></>
   );
 }
