@@ -70,9 +70,33 @@ export const metadata: Metadata = {
     google: '_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w', // Add your Google Search Console verification code here
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      {
+        url: '/favicon.ico',
+        sizes: '32x32',
+        type: 'image/x-icon',
+      },
+      {
+        url: '/gaming-plus-kfupm-logo.png',
+        sizes: '192x192',
+        type: 'image/png',
+      }
+    ],
     shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
+    apple: [
+      {
+        url: '/gaming-plus-kfupm-logo.png',
+        sizes: '180x180',
+        type: 'image/png',
+      }
+    ],
+    other: [
+      {
+        rel: 'icon',
+        url: '/favicon.svg',
+        type: 'image/svg+xml',
+      }
+    ]
   },
 };
 
