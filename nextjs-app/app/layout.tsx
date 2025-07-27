@@ -22,9 +22,9 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Gaming+ | الحدث الاحترافي الأول للألعاب في المملكة العربية السعودية",
+  title: "Gaming+",
   description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية. مؤتمرات، بطولات، ورش عمل، وفرص استثمارية في صناعة الألعاب.",
-  keywords: ["ألعاب", "Gaming", "Saudi Arabia", "المملكة العربية السعودية", "مؤتمر الألعاب", "بطولة", "esports", "gaming conference", "الرياض"],
+  keywords: ["ألعاب", "Gaming", "Saudi Arabia", "المملكة العربية السعودية", "مؤتمر الألعاب", "بطولة", "esports", "gaming conference", "الظهران"],
   authors: [{ name: "Gaming+ Team" }],
   creator: "Gaming+ KFUPM",
   publisher: "Gaming+ KFUPM",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "Gaming+ | الحدث الاحترافي الأول للألعاب في المملكة",
+    title: "Gaming+",
     description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
     images: ['/gaming-plus-kfupm-logo.png'],
   },
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: 'your-google-verification-code', // Add your Google Search Console verification code here
+    google: '_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w', // Add your Google Search Console verification code here
   },
   icons: {
     icon: '/gaming-plus-kfupm-logo.png',
