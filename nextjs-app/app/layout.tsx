@@ -23,7 +23,7 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   title: "Gaming+",
-  description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية. مؤتمرات، بطولات، ورش عمل، وفرص استثمارية في صناعة الألعاب.",
+  description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية. مؤتمرات، بطولات، ورش عمل في صناعة الألعاب.",
   keywords: ["ألعاب", "Gaming", "Saudi Arabia", "المملكة العربية السعودية", "مؤتمر الألعاب", "بطولة", "esports", "gaming conference", "الظهران"],
   authors: [{ name: "Gaming+ Team" }],
   creator: "Gaming+ KFUPM",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'ar_SA',
     url: 'https://gamingplus.gg',
-    title: "Gaming+ | الحدث الاحترافي الأول للألعاب في المملكة",
+    title: "Gaming+ ",
     description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
     siteName: 'Gaming+',
     images: [{
@@ -138,6 +138,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <head>
+      <title>Gaming+</title>
         <link
           href="https://fonts.googleapis.com/css2?family=Sinter:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet"

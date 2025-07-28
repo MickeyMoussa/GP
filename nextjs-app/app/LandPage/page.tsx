@@ -126,6 +126,7 @@ export default function LandingPage() {
         name='description'
         content='انضم إلى Gaming+ - اكتشف البطولات، ورش العمل، والمؤتمرات في صناعة الألعاب الإلكترونية.' />
       <link rel='canonical' href='https://gamingplus.gg/LandPage' />
+      <meta name="google-site-verification" content="_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w" />
       <meta property='og:title' content='Gaming+ - Landing Page' />
       <meta
         property='og:description'
