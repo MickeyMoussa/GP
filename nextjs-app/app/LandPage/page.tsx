@@ -78,7 +78,7 @@ export default function LandingPage() {
     script.text = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Event",
-      "name": "Gaming+ | الحدث الاحترافي الأول للألعاب",
+      "name": "Gaming+",
       "description": "الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
       "startDate": "2025-12-01T09:00:00+03:00",
       "endDate": "2025-12-03T18:00:00+03:00",
@@ -97,7 +97,7 @@ export default function LandingPage() {
         }
       },
       "image": [
-        "https://gamingplus.gg/gaming-plus-kfupm-logo.png"
+        "https://gamingplus.gg/gaming-plus-kfupm-logo-bg.png"
       ],
       "organizer": {
         "@type": "Organization",
@@ -127,18 +127,6 @@ export default function LandingPage() {
         content='انضم إلى Gaming+ - اكتشف البطولات، ورش العمل، والمؤتمرات في صناعة الألعاب الإلكترونية.' />
       <link rel='canonical' href='https://gamingplus.gg/LandPage' />
       <meta name="google-site-verification" content="_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w" />
-      <meta property='og:title' content='Gaming+ - Landing Page' />
-      <meta
-        property='og:description'
-        content='اكتشف فعاليات Gaming+، البطولات وورش العمل.' />
-      <meta property='og:url' content='https://gamingplus.gg/LandPage' />
-      <meta property='og:image' content='/gaming-plus-kfupm-logo.png' />
-      <meta name='twitter:card' content='summary_large_image' />
-      <meta name='twitter:title' content='Gaming+ - Landing Page' />
-      <meta
-        name='twitter:description'
-        content='انضم إلى Gaming+ - اكتشف الفعاليات والبطولات وورش العمل.' />
-      <meta name='twitter:image' content='/gaming-plus-kfupm-logo.png' />
     </Head>
     <LanguageProvider>
         <div className="min-h-screen relative text-white bg-subtle-glow">

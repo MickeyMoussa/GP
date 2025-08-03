@@ -153,7 +153,7 @@ export const translations: Translations = {  // Navigation
     en: 'Youth Participation:'
   },
   'about.youthParticipationDescription': {
-    ar: 'مع كون 67٪ من السكان من اللاعبين، يقود الشباب السعودي النمو السريع في قطاع الألعاب (Arab News).',
+    ar: 'مع كون 67% من السكان من اللاعبين، يقود الشباب السعودي النمو السريع في قطاع الألعاب (Arab News).',
     en: 'With 67% of the population being gamers, Saudi youth are driving rapid growth in the gaming sector (Arab News).'
   },
   'about.esportsWorldCupTitle': {

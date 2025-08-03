@@ -39,11 +39,11 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'ar_SA',
     url: 'https://gamingplus.gg',
-    title: "Gaming+ ",
+    title: "Gaming+",
     description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
     siteName: 'Gaming+',
     images: [{
-      url: '/gaming-plus-kfupm-logo.png',
+      url: '/gaming-plus-kfupm-logo-bg.png',
       width: 1200,
       height: 630,
       alt: 'Gaming+ Event Logo',
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "Gaming+",
     description: "انضم إلى Gaming+ - الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
-    images: ['/gaming-plus-kfupm-logo.png'],
+    images: ['/gaming-plus-kfupm-logo-bg.png'],
   },
   robots: {
     index: true,
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
         type: 'image/x-icon',
       },
       {
-        url: '/gaming-plus-kfupm-logo.png',
+        url: '/gaming-plus-kfupm-logo-bg.png',
         sizes: '192x192',
         type: 'image/png',
       }
@@ -85,16 +85,26 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico',
     apple: [
       {
-        url: '/gaming-plus-kfupm-logo.png',
-        sizes: '180x180',
+        url: '/favicon.ico',
+        sizes: '32x32',
+        type: 'image/x-icon',
+      },
+      {
+        url: '/gaming-plus-kfupm-logo-bg.png',
+        sizes: '192x192',
         type: 'image/png',
       }
     ],
     other: [
       {
-        rel: 'icon',
-        url: '/favicon.svg',
-        type: 'image/svg+xml',
+        url: '/favicon.ico',
+        sizes: '32x32',
+        type: 'image/x-icon',
+      },
+      {
+        url: '/gaming-plus-kfupm-logo-bg.png',
+        sizes: '192x192',
+        type: 'image/png',
       }
     ]
   },
@@ -138,7 +148,6 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <head>
-      <title>Gaming+</title>
         <link
           href="https://fonts.googleapis.com/css2?family=Sinter:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet"

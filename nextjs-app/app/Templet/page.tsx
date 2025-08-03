@@ -25,107 +25,80 @@ function TemplatePageContent() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Set canvas size
-    canvas.width = 800;
-    canvas.height = 400;
+    try {
+      // Load the background image from the PNG file
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      
+      // Create a promise to wait for image to load
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        // Use the PNG file from public folder
+        img.src = '/Gaming+ Welcoming عربي-1.png';
+      });
+      
+      // Set canvas size to match the original image dimensions
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      
+      // Draw the background image at its original size
+      ctx.drawImage(img, 0, 0);
+      
+      // Calculate text positions based on image dimensions
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2 - 370; // Move up by 100px
+      
+      // Add main name text - position it in the center area
+      ctx.fillStyle = '#FFFFFF';
+      const fontSize = 72; // Fixed font size of 22
+      ctx.font = `bold ${fontSize}px "PixelAE", monospace`; // Use PixelAE font with monospace fallback
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#ec0144';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+      ctx.fillText(name, centerX, centerY);
 
-    // Create gradient background with NEW colors
-    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    gradient.addColorStop(0, '#ec0144'); // NEW primary pink
-    gradient.addColorStop(0.3, '#cb01b6'); // NEW secondary purple
-    gradient.addColorStop(0.7, '#03e0de'); // NEW accent cyan
-    gradient.addColorStop(1, '#161616'); // NEW dark background
+      // Reset shadow
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
-    // Fill background
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Remove the green subtitle text - it's no longer needed
 
-    // Add subtle overlay pattern with NEW colors
-    ctx.globalAlpha = 0.1;
-    for (let i = 0; i < canvas.width; i += 20) {
-      for (let j = 0; j < canvas.height; j += 20) {
-        ctx.fillStyle = '#21d083'; // NEW accent green
-        ctx.fillRect(i, j, 2, 2);
-      }
+      // Convert canvas to image
+      const imageDataUrl = canvas.toDataURL('image/png');
+      setGeneratedImage(imageDataUrl);
+    } catch (error) {
+      console.error("Error loading PNG image:", error);
+      
+      // Fallback to gradient background if image fails to load
+      // Set default canvas size for fallback
+      canvas.width = 800;
+      canvas.height = 400;
+      
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, '#ec0144');
+      gradient.addColorStop(0.3, '#cb01b6');
+      gradient.addColorStop(0.7, '#03e0de');
+      gradient.addColorStop(1, '#161616');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Add name text as before
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = language === 'ar' ? 'bold 48px "mokhtar", "Cairo", Arial' : 'bold 48px "Sinter", Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, canvas.width / 2, 220);
+      
+      const imageDataUrl = canvas.toDataURL('image/png');
+      setGeneratedImage(imageDataUrl);
+    } finally {
+      setIsGenerating(false);
     }
-    ctx.globalAlpha = 1;
-
-    // Add Gaming Plus logo text (top)
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = language === 'ar' ? 'bold 24px "mokhtar", "Cairo", Arial' : 'bold 24px "Sinter", Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('GAMING PLUS', canvas.width / 2, 60);
-
-    // Add decorative line with NEW primary pink
-    ctx.strokeStyle = '#ec0144';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(canvas.width / 2 - 100, 80);
-    ctx.lineTo(canvas.width / 2 + 100, 80);
-    ctx.stroke();
-
-    // Add main name text with NEW primary pink shadow
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = language === 'ar' ? 'bold 48px "mokhtar", "Cairo", Arial' : 'bold 48px "Sinter", Arial';
-    ctx.textAlign = 'center';
-    ctx.shadowColor = '#ec0144'; // NEW primary pink
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
-    ctx.fillText(name, canvas.width / 2, 220);
-
-    // Reset shadow
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
-
-    // Add subtitle with NEW accent green
-    ctx.fillStyle = '#21d083';
-    ctx.font = language === 'ar' ? 'bold 20px "mokhtar", "Cairo", Arial' : 'bold 20px "Sinter", Arial';
-    ctx.fillText(t('template.welcomeMessage'), canvas.width / 2, 260);
-
-    // Add bottom text
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = language === 'ar' ? '16px "mokhtar", "Cairo", Arial' : '16px "Sinter", Arial';
-    ctx.fillText(t('template.eventDescription'), canvas.width / 2, 320);
-
-    // Add decorative elements (corners) with NEW accent green
-    ctx.strokeStyle = '#21d083';
-    ctx.lineWidth = 4;
-    
-    // Top left corner
-    ctx.beginPath();
-    ctx.moveTo(20, 60);
-    ctx.lineTo(20, 20);
-    ctx.lineTo(60, 20);
-    ctx.stroke();
-    
-    // Top right corner
-    ctx.beginPath();
-    ctx.moveTo(canvas.width - 60, 20);
-    ctx.lineTo(canvas.width - 20, 20);
-    ctx.lineTo(canvas.width - 20, 60);
-    ctx.stroke();
-    
-    // Bottom left corner
-    ctx.beginPath();
-    ctx.moveTo(20, canvas.height - 60);
-    ctx.lineTo(20, canvas.height - 20);
-    ctx.lineTo(60, canvas.height - 20);
-    ctx.stroke();
-    
-    // Bottom right corner
-    ctx.beginPath();
-    ctx.moveTo(canvas.width - 60, canvas.height - 20);
-    ctx.lineTo(canvas.width - 20, canvas.height - 20);
-    ctx.lineTo(canvas.width - 20, canvas.height - 60);
-    ctx.stroke();
-
-    // Convert canvas to image
-    const imageDataUrl = canvas.toDataURL('image/png');
-    setGeneratedImage(imageDataUrl);
-    setIsGenerating(false);
   };
 
   const downloadImage = () => {
