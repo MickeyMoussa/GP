@@ -77,7 +77,7 @@ export const metadata: Metadata = {
         type: 'image/x-icon',
       },
       {
-        url: '/gaming-plus-kfupm-logo-bg.png',
+        url: '/gaming-plus-kfupm-logo.png',
         sizes: '192x192',
         type: 'image/png',
       }
@@ -85,28 +85,11 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico',
     apple: [
       {
-        url: '/favicon.ico',
-        sizes: '32x32',
-        type: 'image/x-icon',
-      },
-      {
-        url: '/gaming-plus-kfupm-logo-bg.png',
-        sizes: '192x192',
+        url: '/gaming-plus-kfupm-logo.png',
+        sizes: '180x180',
         type: 'image/png',
       }
     ],
-    other: [
-      {
-        url: '/favicon.ico',
-        sizes: '32x32',
-        type: 'image/x-icon',
-      },
-      {
-        url: '/gaming-plus-kfupm-logo-bg.png',
-        sizes: '192x192',
-        type: 'image/png',
-      }
-    ]
   },
 };
 

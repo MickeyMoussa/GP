@@ -5,17 +5,34 @@ import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 import BackgroundParticles from '@/components/BackgroundParticles';
+import SearchableDropdown from '../../components/SearchableDropdown';
 
 // Create a separate component that uses the translation hook
 function TemplatePageContent() {
   const { t, language } = useTranslation();
   const [name, setName] = useState('');
+  const [selectedMember, setSelectedMember] = useState<any>(null);
   const [generatedImage, setGeneratedImage] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Handle name and member selection from dropdown
+  const handleNameChange = (nameValue: string, memberData?: any) => {
+    setName(nameValue);
+    setSelectedMember(memberData || null);
+  };
+
   const generateImage = async () => {
     if (!name.trim()) return;
+    
+    // Check if selected member exists in database
+    if (!selectedMember) {
+      alert(language === 'ar' ? 
+        'يجب اختيار اسم من القائمة المنسدلة' : 
+        'Please select a name from the dropdown list'
+      );
+      return;
+    }
     
     setIsGenerating(true);
     
@@ -47,26 +64,46 @@ function TemplatePageContent() {
       
       // Calculate text positions based on image dimensions
       const centerX = canvas.width / 2;
-      const centerY = canvas.height / 2 - 370; // Move up by 100px
+      const nameY = canvas.height / 2 - 370; // Position for name
+      const roleY = canvas.height / 2 + 100; // Moved down by 100px from center
       
-      // Add main name text - position it in the center area
+      // Add main name text
       ctx.fillStyle = '#FFFFFF';
-      const fontSize = 72; // Fixed font size of 22
-      ctx.font = `bold ${fontSize}px "PixelAE", monospace`; // Use PixelAE font with monospace fallback
+      const nameFontSize = 72;
+      ctx.font = `bold ${nameFontSize}px "PixelAE", monospace`;
       ctx.textAlign = 'center';
       ctx.shadowColor = '#ec0144';
       ctx.shadowBlur = 10;
       ctx.shadowOffsetX = 2;
       ctx.shadowOffsetY = 2;
-      ctx.fillText(name, centerX, centerY);
+      ctx.fillText(name, centerX, nameY);
+
+      // Add role text in the middle of the image
+      if (selectedMember?.Role) {
+        ctx.fillStyle = '#21d083'; // Green color for role
+        const roleFontSize = 64; // Increased from 48
+        ctx.font = `bold ${roleFontSize}px "PixelAE", monospace`;
+        ctx.shadowColor = '#21d083';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 2;
+        
+        // Display role on first line
+        ctx.fillText(selectedMember.Role, centerX, roleY - 40);
+        
+        // Display committee on second line if available
+        if (selectedMember.Committee?.["Name"]) {
+          const committeeFontSize = 52; // Increased from 36
+          ctx.font = `bold ${committeeFontSize}px "PixelAE", monospace`;
+          ctx.fillText(`in the ${selectedMember.Committee["Name"]} Committee`, centerX, roleY + 40);
+        }
+      }
 
       // Reset shadow
       ctx.shadowColor = 'transparent';
       ctx.shadowBlur = 0;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 0;
-
-      // Remove the green subtitle text - it's no longer needed
 
       // Convert canvas to image
       const imageDataUrl = canvas.toDataURL('image/png');
@@ -90,9 +127,16 @@ function TemplatePageContent() {
       
       // Add name text as before
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = language === 'ar' ? 'bold 48px "mokhtar", "Cairo", Arial' : 'bold 48px "Sinter", Arial';
+      ctx.font = language === 'ar' ? 'bold 36px "mokhtar", "Cairo", Arial' : 'bold 36px "Sinter", Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(name, canvas.width / 2, 220);
+      ctx.fillText(name, canvas.width / 2, 180);
+      
+      // Add role text
+      if (selectedMember?.Role) {
+        ctx.fillStyle = '#21d083';
+        ctx.font = language === 'ar' ? 'bold 24px "mokhtar", "Cairo", Arial' : 'bold 24px "Sinter", Arial';
+        ctx.fillText(selectedMember.Role, canvas.width / 2, 220);
+      }
       
       const imageDataUrl = canvas.toDataURL('image/png');
       setGeneratedImage(imageDataUrl);
@@ -118,6 +162,8 @@ function TemplatePageContent() {
       
       {/* Main content with top padding to account for fixed header */}
       <div className="container mx-auto px-4 py-16 pt-20 relative z-10">
+        {/* Remove DatabaseTest component */}
+        
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -152,25 +198,45 @@ function TemplatePageContent() {
               }`}>
                 {t('template.nameLabel')}
               </label>
-              <input
-                type="text"
-                id="name"
+              <SearchableDropdown
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={handleNameChange}
                 placeholder={t('template.namePlaceholder')}
-                className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none focus:ring-2 focus:ring-primary-pink focus:border-primary-pink transition-all duration-300 ${
-                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                }`}
-                dir={language === 'ar' ? 'rtl' : 'ltr'}
               />
+              
+              {/* Show selected member info */}
+              {selectedMember && (
+                <div className={`mt-3 p-3 bg-green-900/20 border border-green-500/30 rounded text-green-400 text-sm ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}>
+                  ✓ {language === 'ar' ? 'تم اختيار:' : 'Selected:'} {selectedMember.First_Name} {selectedMember.Last_Name}
+                  {selectedMember.Role && (
+                    <span className="block text-xs text-green-300 mt-1">
+                      {language === 'ar' ? 'الدور:' : 'Role:'} {selectedMember.Role}
+                    </span>
+                  )}
+                </div>
+              )}
+              
+              {/* Show warning if name is typed but not selected from dropdown */}
+              {name && !selectedMember && (
+                <div className={`mt-3 p-3 bg-yellow-900/20 border border-yellow-500/30 rounded text-yellow-400 text-sm ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}>
+                  ⚠️ {language === 'ar' ? 
+                    'يجب اختيار اسم من القائمة لإنشاء الصورة' : 
+                    'Please select a name from the list to generate image'
+                  }
+                </div>
+              )}
             </div>
 
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={generateImage}
-              disabled={!name.trim() || isGenerating}
-              className={`w-full py-4 gaming-gradient text-white font-bold text-lg rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-lg hover:shadow-primary-pink/25 font-objektiv-arabic" ${
+              disabled={!selectedMember || isGenerating}
+              className={`w-full py-4 gaming-gradient text-white font-bold text-lg rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-lg hover:shadow-primary-pink/25 ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}
             >
