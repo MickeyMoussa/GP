@@ -77,7 +77,7 @@ export const metadata: Metadata = {
         type: 'image/x-icon',
       },
       {
-        url: '/gaming-plus-kfupm-logo.png',
+        url: '/gaming-plus-kfupm-logo-bg.png',
         sizes: '192x192',
         type: 'image/png',
       }
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico',
     apple: [
       {
-        url: '/gaming-plus-kfupm-logo.png',
+        url: '/gaming-plus-kfupm-logo-bg.png',
         sizes: '180x180',
         type: 'image/png',
       }
@@ -119,7 +119,7 @@ export default function RootLayout({
       }
     },
     "image": [
-      "https://gamingplus.gg/gaming-plus-kfupm-logo.png"
+      "https://gamingplus.gg/gaming-plus-kfupm-logo-bg.png"
     ],
     "organizer": {
       "@type": "Organization",

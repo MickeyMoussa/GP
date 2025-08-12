@@ -3,5 +3,6 @@ import { redirect } from 'next/navigation';
 
 export default function Home() {
   // Redirect to the Gaming Plus Landing Page
+  <title>Gaming+</title>
   redirect('/LandPage');
 }
