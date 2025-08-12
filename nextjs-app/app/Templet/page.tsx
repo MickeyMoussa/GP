@@ -52,7 +52,7 @@ function TemplatePageContent() {
         img.onload = resolve;
         img.onerror = reject;
         // Use the PNG file from public folder
-        img.src = '/Gaming+ Welcoming arabic-1.png';
+        img.src = '/Gaming+-Welcoming-arabic-1.png';
       });
       
       // Set canvas size to match the original image dimensions
