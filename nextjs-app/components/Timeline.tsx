@@ -37,8 +37,8 @@ const TimelineEvent = ({
       style={{ animationDelay: `${delay}s`, animationFillMode: 'forwards' }}
     >
       {/* Circle marker on timeline */}
-      <div className={`absolute right-[-11px] top-7 w-[18px] h-[18px] rounded-full ${track === 'game-dev' ? 'bg-game-dev' : track === 'content' ? 'bg-content-blue' : 'bg-paradise'}`}>
-        <div className={`absolute inset-0 ${track === 'game-dev' ? 'bg-game-dev' : track === 'content' ? 'bg-content-blue' : 'bg-paradise'} rounded-full animate-ping opacity-20`} style={{ animationDuration: '12s' }}></div>
+      <div className={`absolute right-[-11px] top-7 w-[18px] h-[18px] rounded-full`} style={{ backgroundColor: '#ec0144' }}>
+        <div className={`absolute inset-0 rounded-full animate-ping opacity-20`} style={{ backgroundColor: '#ec0144', animationDuration: '12s' }}></div>
       </div>
       
       <span className={`font-mono font-bold ${trackTextColor}`}>{time}</span>

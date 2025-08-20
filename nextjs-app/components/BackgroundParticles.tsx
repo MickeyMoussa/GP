@@ -66,9 +66,14 @@ export default function BackgroundParticles() {
         gradient.addColorStop(1, 'rgba(236, 1, 68, 0)'); // NEW primary pink fade
         
         ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        ctx.fill();
+        
+        // Draw square instead of circle
+        ctx.fillRect(
+          particle.x - particle.size / 2, 
+          particle.y - particle.size / 2, 
+          particle.size, 
+          particle.size
+        );
         
         // Update position
         particle.x += particle.speedX;
