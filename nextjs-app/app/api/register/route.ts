@@ -24,9 +24,17 @@ export async function POST(request: NextRequest) {
     
     if (cvFile && cvFile.size > 0) {
       try {
-        // Create a unique filename
+        // Create a unique filename using only university ID (no timestamp to prevent duplicates)
         const fileExtension = cvFile.name.split('.').pop();
-        const uniqueFileName = `${universityId}-${Date.now()}.${fileExtension}`;
+        const uniqueFileName = `${universityId}.${fileExtension}`;
+        
+        console.log('Starting CV upload process:', {
+          originalFileName: cvFile.name,
+          uniqueFileName: uniqueFileName,
+          fileSize: cvFile.size,
+          fileType: cvFile.type,
+          universityId: universityId
+        });
         
         // Convert file to buffer
         const arrayBuffer = await cvFile.arrayBuffer();
@@ -36,6 +44,24 @@ export async function POST(request: NextRequest) {
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
         const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
         
+        // First, try to delete existing file if it exists (to prevent duplicates)
+        try {
+          const deleteResponse = await fetch(`${supabaseUrl}/storage/v1/object/cv-files/${uniqueFileName}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${supabaseKey}`,
+            }
+          });
+          console.log('Attempted to delete existing file:', {
+            fileName: uniqueFileName,
+            deleteStatus: deleteResponse.status,
+            deleteSuccess: deleteResponse.ok
+          });
+        } catch (deleteError) {
+          console.log('No existing file to delete or delete failed:', deleteError);
+        }
+        
+        // Upload the new file
         const storageResponse = await fetch(`${supabaseUrl}/storage/v1/object/cv-files/${uniqueFileName}`, {
           method: 'POST',
           headers: {
@@ -46,18 +72,63 @@ export async function POST(request: NextRequest) {
         });
 
         if (storageResponse.ok) {
-          // Get the public URL for the uploaded file
-          cvFileUrl = `${supabaseUrl}/storage/v1/object/public/cv-files/${uniqueFileName}`;
-          console.log('CV file uploaded successfully:', cvFileUrl);
+          // For private buckets, we need to generate a signed URL
+          try {
+            const signedUrlResponse = await fetch(`${supabaseUrl}/storage/v1/object/sign/cv-files/${uniqueFileName}`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${supabaseKey}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                expiresIn: 31536000 // 1 year in seconds (365 * 24 * 60 * 60)
+              })
+            });
+
+            if (signedUrlResponse.ok) {
+              const signedUrlData = await signedUrlResponse.json();
+              cvFileUrl = `${supabaseUrl}${signedUrlData.signedURL}`;
+              console.log('CV file uploaded and signed URL generated:', {
+                fileName: uniqueFileName,
+                signedUrl: cvFileUrl,
+                storageStatus: storageResponse.status,
+                signedUrlStatus: signedUrlResponse.status
+              });
+            } else {
+              // Fallback to public URL if signed URL generation fails
+              cvFileUrl = `${supabaseUrl}/storage/v1/object/public/cv-files/${uniqueFileName}`;
+              console.log('Signed URL generation failed, using public URL:', {
+                fileName: uniqueFileName,
+                publicUrl: cvFileUrl,
+                signedUrlError: await signedUrlResponse.text()
+              });
+            }
+          } catch (signedUrlError) {
+            // Fallback to public URL if there's an error
+            cvFileUrl = `${supabaseUrl}/storage/v1/object/public/cv-files/${uniqueFileName}`;
+            console.log('Error generating signed URL, using public URL:', {
+              error: signedUrlError,
+              publicUrl: cvFileUrl
+            });
+          }
         } else {
           const storageError = await storageResponse.text();
-          console.error('File upload failed:', storageError);
-          // Continue with registration even if file upload fails
+          console.error('File upload failed:', {
+            status: storageResponse.status,
+            statusText: storageResponse.statusText,
+            error: storageError,
+            fileName: uniqueFileName
+          });
         }
       } catch (fileError) {
-        console.error('File upload error:', fileError);
-        // Continue with registration even if file upload fails
+        console.error('File upload error:', {
+          error: fileError,
+          fileName: cvFile?.name,
+          universityId: universityId
+        });
       }
+    } else {
+      console.log('No CV file provided or file is empty');
     }
 
     // Prepare the registration data
@@ -81,7 +152,7 @@ export async function POST(request: NextRequest) {
       third_choice: formData.get('thirdChoice') as string || '',
       third_choice_reason: formData.get('thirdChoiceReason') as string || '',
       current_team_status: formData.get('currentTeamStatus') as string || '',
-      event_name_and_role: formData.get('currentEventAndRole') as string || '',
+      event_name_and_role: formData.get('currentEventAndRole') as string || '', // New field for event name and role
       linkedin_profile: formData.get('linkedinProfile') as string || '',
       notes: formData.get('notes') as string || '',
       cv_file_url: cvFileUrl, // Store the uploaded file URL
@@ -95,8 +166,15 @@ export async function POST(request: NextRequest) {
       logistics_event_experience: formData.get('logisticsEventExperience') as string || '',
       logistics_communication_skills: formData.get('logisticsCommunicationSkills') as string || '',
       stage_team_management: formData.get('stageTeamManagement') as string || '',
-      hackathon_experience: formData.get('hackathonParticipation') as string || '',
+      hackathon_experience: formData.get('hackathonParticipation') as string || '', // New field for hackathon participation
     };
+
+    console.log('Registration data prepared:', {
+      universityId: universityId,
+      email: email,
+      cvFileUrl: cvFileUrl,
+      cvFileProvided: cvFile ? true : false
+    });
 
     // Use direct fetch to Supabase REST API instead of the client library
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -119,18 +197,6 @@ export async function POST(request: NextRequest) {
       
       // Handle specific errors
       if (response.status === 409 || errorData.includes('duplicate')) {
-        // Check which field caused the duplicate
-        if (errorData.includes('university_id')) {
-          return NextResponse.json(
-            { error: 'University ID already registered', field: 'universityId' },
-            { status: 409 }
-          );
-        } else if (errorData.includes('email')) {
-          return NextResponse.json(
-            { error: 'Email already registered', field: 'email' },
-            { status: 409 }
-          );
-        }
         return NextResponse.json(
           { error: 'University ID or email already registered' },
           { status: 409 }
@@ -148,7 +214,6 @@ export async function POST(request: NextRequest) {
       { 
         success: true,
         message: 'Registration submitted successfully',
-        cvUploaded: cvFileUrl ? true : false,
         timestamp: new Date().toISOString()
       },
       { status: 201 }

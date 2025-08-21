@@ -809,7 +809,7 @@ function RegistrationFormContent() {
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                    placeholder={language === 'ar' ? 'أدخل تخصصك' : 'Enter your major'}
+                    placeholder={language === 'ar' ? 'أدخل تخصصك (مثال: SWE, ITD)' : 'Enter your major (e.g., SWE, ITD)'}
                   />
                   {errors.major && (
                     <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
