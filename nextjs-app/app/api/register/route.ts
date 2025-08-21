@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
       third_choice: formData.get('thirdChoice') as string || '',
       third_choice_reason: formData.get('thirdChoiceReason') as string || '',
       current_team_status: formData.get('currentTeamStatus') as string || '',
+      event_name_and_role: formData.get('currentEventAndRole') as string || '', // New field for event name and role
       linkedin_profile: formData.get('linkedinProfile') as string || '',
       notes: formData.get('notes') as string || '',
       cv_file_url: null, // Handle file upload separately if needed
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest) {
       logistics_event_experience: formData.get('logisticsEventExperience') as string || '',
       logistics_communication_skills: formData.get('logisticsCommunicationSkills') as string || '',
       stage_team_management: formData.get('stageTeamManagement') as string || '',
+      hackathon_experience: formData.get('hackathonParticipation') as string || '', // New field for hackathon participation
     };
 
     // Use direct fetch to Supabase REST API instead of the client library

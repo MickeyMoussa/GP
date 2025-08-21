@@ -91,8 +91,12 @@ function SuccessPageContent() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="mb-12"
           >
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 font-mokhtar leading-relaxed">
-              يعطيك العافية يااسطورة على تقديمك
+            <h1 className={`text-4xl md:text-6xl font-bold text-white mb-6 leading-relaxed ${
+              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+            }`}>
+              {language === 'ar' 
+                ? 'يعطيك العافية يا اسطورة على تقديمك' 
+                : 'Amazing! Thank you for your application'}
             </h1>
             
             <motion.div
@@ -102,8 +106,12 @@ function SuccessPageContent() {
               className="h-1 bg-gradient-to-r from-primary-pink to-accent-cyan mx-auto rounded-full mb-8"
             />
             
-            <p className="text-xl md:text-2xl text-gray-300 font-mokhtar leading-relaxed">
-              تم استلام طلب التسجيل بنجاح!
+            <p className={`text-xl md:text-2xl text-gray-300 leading-relaxed ${
+              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+            }`}>
+              {language === 'ar' 
+                ? 'تم استلام طلب التسجيل بنجاح!' 
+                : 'Your registration has been successfully received!'}
             </p>
           </motion.div>
 
@@ -114,16 +122,34 @@ function SuccessPageContent() {
             transition={{ duration: 0.6, delay: 0.8 }}
             className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-8 border border-primary-pink/20 mb-8"
           >
-            <div className="text-right font-mokhtar text-gray-300 text-lg leading-relaxed space-y-4">
-              <p>
-                🎮 سيتم مراجعة طلبك من قبل فريق قيمنق+ وسنتواصل معك قريباً
-              </p>
-              <p>
-                📧 تأكد من فحص بريدك الإلكتروني بانتظام للحصول على التحديثات
-              </p>
-              <p>
-                🌟 نحن متحمسون لإمكانية انضمامك إلى فريق قيمنق+
-              </p>
+            <div className={`text-gray-300 text-lg leading-relaxed space-y-4 ${
+              language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+            }`} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+              {language === 'ar' ? (
+                <>
+                  <p>
+                    🎮 سيتم مراجعة طلبك من قبل فريق قيمنق+ وسنتواصل معك قريباً
+                  </p>
+                  <p>
+                    📧 تأكد من فحص بريدك الإلكتروني بانتظام للحصول على التحديثات
+                  </p>
+                  <p>
+                    🌟 نحن متحمسون لإمكانية انضمامك إلى فريق قيمنق+
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    🎮 Your application will be reviewed by the Gaming+ team and we'll contact you soon
+                  </p>
+                  <p>
+                    📧 Make sure to check your email regularly for updates
+                  </p>
+                  <p>
+                    🌟 We're excited about the possibility of you joining the Gaming+ team
+                  </p>
+                </>
+              )}
             </div>
           </motion.div>
 
@@ -138,18 +164,22 @@ function SuccessPageContent() {
               whileHover={{ scale: 1.05, boxShadow: "0 20px 40px rgba(236, 1, 68, 0.3)" }}
               whileTap={{ scale: 0.95 }}
               onClick={() => window.location.href = '/'}
-              className="px-8 py-4 gaming-gradient text-white font-bold text-lg rounded-lg transition-all duration-300 font-mokhtar"
+              className={`px-8 py-4 gaming-gradient text-white font-bold text-lg rounded-lg transition-all duration-300 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
             >
-              العودة للصفحة الرئيسية
+              {language === 'ar' ? 'العودة للصفحة الرئيسية' : 'Back to Home'}
             </motion.button>
             
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => window.location.href = '/Register'}
-              className="px-8 py-4 bg-gray-700/70 hover:bg-gray-600/70 text-white font-bold text-lg rounded-lg transition-all duration-300 font-mokhtar border border-gray-600"
+              className={`px-8 py-4 bg-gray-700/70 hover:bg-gray-600/70 text-white font-bold text-lg rounded-lg transition-all duration-300 border border-gray-600 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
             >
-              تسجيل طلب آخر
+              {language === 'ar' ? 'تسجيل طلب آخر' : 'Submit Another Application'}
             </motion.button>
           </motion.div>
 

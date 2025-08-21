@@ -28,6 +28,7 @@ interface FormData {
   thirdChoice: string;
   thirdChoiceReason: string;
   currentTeamStatus: string;
+  currentEventAndRole: string; // New field for follow-up question
   linkedinProfile: string;
   resume: string;
   cvFile: File | null;
@@ -42,6 +43,7 @@ interface FormData {
   logisticsEventExperience: string;
   logisticsCommunicationSkills: string;
   stageTeamManagement: string;
+  hackathonParticipation: string;
 }
 
 // Validation errors interface
@@ -72,17 +74,15 @@ const universityLevels = {
     'سفمور', 
     'جونيور',
     'سينيور',
-    'خريج',
     'دراسات عليا'
   ],
   en: [
-    'Uria',
+    'oria',
     'Freshman',
     'Sophomore',
     'Junior', 
     'Senior',
-    'Graduate',
-    'Postgraduate'
+    'Graduate student'
   ]
 };
 
@@ -102,7 +102,7 @@ const availabilityOptions = {
 const teamOptions = {
   ar: [
     'التقنية',
-    'المعارض والأنشطة',
+    'المعارض والفعاليات',
     'المسابقات والمسرح',
     'مكتب إدارة المشاريع',
     'العمليات واللوجستيات',
@@ -124,7 +124,7 @@ const teamOptions = {
 const teamNameMapping = {
   ar: {
     'التقنية': 'التقنية',
-    'المعارض والأنشطة': 'المعارض والأنشطة',
+    'المعارض والفعاليات': 'المعارض والفعاليات',
     'المسابقات والمسرح': 'المسابقات والمسرح',
     'مكتب إدارة المشاريع': 'مكتب إدارة المشاريع',
     'العمليات واللوجستيات': 'العمليات واللوجستيات',
@@ -198,6 +198,7 @@ function RegistrationFormContent() {
     thirdChoice: '',
     thirdChoiceReason: '',
     currentTeamStatus: '',
+    currentEventAndRole: '', // New field for follow-up question
     linkedinProfile: '',
     resume: '',
     cvFile: null,
@@ -211,7 +212,8 @@ function RegistrationFormContent() {
     prConnections: '',
     logisticsEventExperience: '',
     logisticsCommunicationSkills: '',
-    stageTeamManagement: ''
+    stageTeamManagement: '',
+    hackathonParticipation: ''
   });
 
   const handleInputChange = (field: keyof FormData, value: string) => {
@@ -276,7 +278,8 @@ function RegistrationFormContent() {
     }
   };
 
-  const validateForm = (): boolean => {
+  // Validation for Part 1 (Personal Information)
+  const validatePart1 = (): boolean => {
     const newErrors: ValidationErrors = {};
 
     // Required field validation
@@ -321,51 +324,201 @@ function RegistrationFormContent() {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Validation for Part 3 (Survey)
+  const validatePart3 = (): boolean => {
+    const newErrors: ValidationErrors = {};
+
+    // Gaming relation - required
+    if (!formData.gamingRelation.trim()) {
+      newErrors.gamingRelation = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+    }
+
+    // Gaming events attendance - required
+    if (!formData.attendedGamingEvents.trim()) {
+      newErrors.attendedGamingEvents = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+    }
+
+    // Team choices - required
+    if (!formData.firstChoice) {
+      newErrors.firstChoice = language === 'ar' ? 'يرجى اختيار الرغبة الأولى' : 'First choice is required';
+    }
+    if (!formData.firstChoiceReason.trim()) {
+      newErrors.firstChoiceReason = language === 'ar' ? 'يرجى توضيح سبب الاختيار' : 'Please explain your choice';
+    }
+
+    if (!formData.secondChoice) {
+      newErrors.secondChoice = language === 'ar' ? 'يرجى اختيار الرغبة الثانية' : 'Second choice is required';
+    }
+    if (!formData.secondChoiceReason.trim()) {
+      newErrors.secondChoiceReason = language === 'ar' ? 'يرجى توضيح سبب الاختيار' : 'Please explain your choice';
+    }
+
+    if (!formData.thirdChoice) {
+      newErrors.thirdChoice = language === 'ar' ? 'يرجى اختيار الرغبة الثالثة' : 'Third choice is required';
+    }
+    if (!formData.thirdChoiceReason.trim()) {
+      newErrors.thirdChoiceReason = language === 'ar' ? 'يرجى توضيح سبب الاختيار' : 'Please explain your choice';
+    }
+
+    // Current team status - required
+    if (!formData.currentTeamStatus) {
+      newErrors.currentTeamStatus = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+    }
+
+    // If user answered "Yes" to current team status, follow-up question is required
+    if ((formData.currentTeamStatus === 'نعم' && language === 'ar') || 
+        (formData.currentTeamStatus === 'Yes' && language === 'en')) {
+      if (!formData.currentEventAndRole.trim()) {
+        newErrors.currentEventAndRole = language === 'ar' ? 'يرجى توضيح الحدث والدور' : 'Please specify the event and role';
+      }
+    }
+
+    // Committee-specific validations
+    const selectedTeams = [formData.firstChoice, formData.secondChoice, formData.thirdChoice];
+
+    // Tech committee questions
+    if (selectedTeams.some(team => team === 'التقنية' || team === 'Tech')) {
+      if (!formData.techInterestAndExperience.trim()) {
+        newErrors.techInterestAndExperience = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    // Marketing committee questions
+    if (selectedTeams.some(team => team === 'التسويق والإعلام' || team === 'Marketing and Media')) {
+      if (!formData.marketingTools.trim()) {
+        newErrors.marketingTools = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+      if (!formData.contentCreationExperience.trim()) {
+        newErrors.contentCreationExperience = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    // PMO committee questions
+    if (selectedTeams.some(team => team === 'مكتب إدارة المشاريع' || team === 'PMO')) {
+      if (!formData.pmoTeamManagement.trim()) {
+        newErrors.pmoTeamManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+      if (!formData.pmoFinancialManagement.trim()) {
+        newErrors.pmoFinancialManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    // PR committee questions
+    if (selectedTeams.some(team => team === 'العلاقات العامة' || team === 'PR')) {
+      if (!formData.prConnections.trim()) {
+        newErrors.prConnections = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    // Logistics committee questions
+    if (selectedTeams.some(team => team === 'العمليات واللوجستيات' || team === 'Operations and Logistics')) {
+      if (!formData.logisticsEventExperience.trim()) {
+        newErrors.logisticsEventExperience = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+      if (!formData.logisticsCommunicationSkills.trim()) {
+        newErrors.logisticsCommunicationSkills = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    // Stage committee questions
+    if (selectedTeams.some(team => team === 'المسابقات والمسرح' || team === 'Competition and Stage')) {
+      if (!formData.stageTeamManagement.trim()) {
+        newErrors.stageTeamManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    // Exhibitions committee questions
+    if (selectedTeams.some(team => team === 'المعارض والفعاليات' || team === 'Exhibitions and Activities')) {
+      if (!formData.hackathonParticipation.trim()) {
+        newErrors.hackathonParticipation = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateForm = validatePart1;
+
   const handleNextPart = () => {
-    if (validateForm()) {
+    if (validatePart1()) {
       setCurrentPart(2);
     }
   };
 
   const handleSubmit = async () => {
+    // First validate all required fields
+    if (!validatePart3()) {
+      // Scroll to the first error field
+      const firstErrorField = document.querySelector('.border-red-500');
+      if (firstErrorField) {
+        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      
+      // Show alert message about required fields
+      alert(language === 'ar' ? 
+        'يرجى تعبئة جميع الحقول المطلوبة قبل إرسال الطلب' : 
+        'Please fill in all required fields before submitting'
+      );
+      return;
+    }
+
+    // Check if at least one team choice is made
+    if (!formData.firstChoice && !formData.secondChoice && !formData.thirdChoice) {
+      alert(language === 'ar' ? 
+        'يجب اختيار فريق واحد على الأقل' : 
+        'You must select at least one team choice'
+      );
+      return;
+    }
+
     try {
+      // Show loading state
+      const submitButton = document.querySelector('[data-submit-button]') as HTMLButtonElement;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = language === 'ar' ? 'جاري الإرسال...' : 'Submitting...';
+      }
+
       // Create FormData object
       const submitData = new FormData();
       
       // Add all form fields
-      submitData.append('firstName', formData.firstName);
-      submitData.append('lastName', formData.lastName);
+      submitData.append('firstName', formData.firstName.trim());
+      submitData.append('lastName', formData.lastName.trim());
       submitData.append('universityLevel', formData.universityLevel);
       submitData.append('gender', formData.gender);
       submitData.append('universityId', formData.universityId);
-      submitData.append('major', formData.major);
-      submitData.append('availability251', formData.availability251);
-      submitData.append('phoneNumber', formData.phoneNumber);
+      submitData.append('major', formData.major.trim());
+      submitData.append('availability251', formData.availability251.trim());
+      submitData.append('phoneNumber', formData.phoneNumber.trim());
       submitData.append('countryCode', formData.countryCode);
-      submitData.append('email', formData.email);
-      submitData.append('gamingRelation', formData.gamingRelation);
-      submitData.append('attendedGamingEvents', formData.attendedGamingEvents);
+      submitData.append('email', formData.email.toLowerCase().trim());
+      submitData.append('gamingRelation', formData.gamingRelation.trim());
+      submitData.append('attendedGamingEvents', formData.attendedGamingEvents.trim());
       submitData.append('firstChoice', formData.firstChoice);
-      submitData.append('firstChoiceReason', formData.firstChoiceReason);
+      submitData.append('firstChoiceReason', formData.firstChoiceReason.trim());
       submitData.append('secondChoice', formData.secondChoice);
-      submitData.append('secondChoiceReason', formData.secondChoiceReason);
+      submitData.append('secondChoiceReason', formData.secondChoiceReason.trim());
       submitData.append('thirdChoice', formData.thirdChoice);
-      submitData.append('thirdChoiceReason', formData.thirdChoiceReason);
+      submitData.append('thirdChoiceReason', formData.thirdChoiceReason.trim());
       submitData.append('currentTeamStatus', formData.currentTeamStatus);
-      submitData.append('linkedinProfile', formData.linkedinProfile);
-      submitData.append('resume', formData.resume);
-      submitData.append('notes', formData.notes);
+      submitData.append('currentEventAndRole', formData.currentEventAndRole.trim());
+      submitData.append('linkedinProfile', formData.linkedinProfile.trim());
+      submitData.append('resume', formData.resume.trim());
+      submitData.append('notes', formData.notes.trim());
       
       // Add committee-specific questions
-      submitData.append('techInterestAndExperience', formData.techInterestAndExperience);
-      submitData.append('marketingTools', formData.marketingTools);
-      submitData.append('contentCreationExperience', formData.contentCreationExperience);
-      submitData.append('pmoTeamManagement', formData.pmoTeamManagement);
-      submitData.append('pmoFinancialManagement', formData.pmoFinancialManagement);
-      submitData.append('prConnections', formData.prConnections);
-      submitData.append('logisticsEventExperience', formData.logisticsEventExperience);
-      submitData.append('logisticsCommunicationSkills', formData.logisticsCommunicationSkills);
-      submitData.append('stageTeamManagement', formData.stageTeamManagement);
+      submitData.append('techInterestAndExperience', formData.techInterestAndExperience.trim());
+      submitData.append('marketingTools', formData.marketingTools.trim());
+      submitData.append('contentCreationExperience', formData.contentCreationExperience.trim());
+      submitData.append('pmoTeamManagement', formData.pmoTeamManagement.trim());
+      submitData.append('pmoFinancialManagement', formData.pmoFinancialManagement.trim());
+      submitData.append('prConnections', formData.prConnections.trim());
+      submitData.append('logisticsEventExperience', formData.logisticsEventExperience.trim());
+      submitData.append('logisticsCommunicationSkills', formData.logisticsCommunicationSkills.trim());
+      submitData.append('stageTeamManagement', formData.stageTeamManagement.trim());
+      submitData.append('hackathonParticipation', formData.hackathonParticipation.trim());
       
       // Add CV file if present
       if (formData.cvFile) {
@@ -403,6 +556,13 @@ function RegistrationFormContent() {
         'حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.' : 
         'An error occurred while submitting. Please try again.'
       );
+    } finally {
+      // Re-enable submit button
+      const submitButton = document.querySelector('[data-submit-button]') as HTMLButtonElement;
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = language === 'ar' ? 'إرسال الطلب' : 'Submit Application';
+      }
     }
   };
 
@@ -564,10 +724,6 @@ function RegistrationFormContent() {
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
                   >
                     <option value="">{language === 'ar' ? 'اختر المستوى' : 'Select Level'}</option>
-                    
-                    dir={language === 'ar' ? 'rtl' : 'ltr'}
-                  
-                    <option value="">{language === 'ar' ? 'اختر المستوى' : 'Select Level'}</option>
                     {universityLevels[language].map((level, index) => (
                       <option key={index} value={level}>{level}</option>
                     ))}
@@ -694,12 +850,12 @@ function RegistrationFormContent() {
                   }`}>
                     {language === 'ar' ? 'رقم الجوال *' : 'Phone Number *'}
                   </label>
-                  <div className={`flex gap-2 ${language === 'ar' ? 'flex-row-reverse' : 'flex-row'}`}>
+                  <div className={`flex flex-col sm:flex-row gap-2 ${language === 'ar' ? 'sm:flex-row-reverse' : ''}`}>
                     {/* Country Code Selector */}
                     <select
                       value={formData.countryCode}
                       onChange={(e) => handleInputChange('countryCode', e.target.value)}
-                      className={`px-3 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none focus:ring-2 focus:ring-primary-pink focus:border-primary-pink transition-all duration-300 ${
+                      className={`w-full sm:w-auto px-3 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none focus:ring-2 focus:ring-primary-pink focus:border-primary-pink transition-all duration-300 ${
                         language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                       }`}
                       style={{ minWidth: '120px' }}
@@ -720,7 +876,7 @@ function RegistrationFormContent() {
                         const value = e.target.value.replace(/[^\d\s-]/g, '');
                         handleInputChange('phoneNumber', value);
                       }}
-                      className={`flex-1 px-4 py-3 bg-gray-800/70 border ${
+                      className={`w-full sm:flex-1 px-4 py-3 bg-gray-800/70 border ${
                         errors.phoneNumber ? 'border-red-500' : 'border-gray-700'
                       } rounded-lg text-white text-lg focus:outline-none focus:ring-2 focus:ring-primary-pink focus:border-primary-pink transition-all duration-300 ${
                         language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
@@ -744,7 +900,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    {language === 'ar' ? 'الإيميل *' : 'Email *'}
+                    {language === 'ar' ? 'الإيميل الشخصي *' : 'Personal Email *'}
                   </label>
                   <input
                     type="email"
@@ -797,17 +953,35 @@ function RegistrationFormContent() {
               <div className={`bg-gray-800/50 rounded-2xl p-6 border border-accent-cyan/20 text-white leading-relaxed text-lg ${
                 language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
               }`} dir={language === 'ar' ? 'rtl' : 'ltr'}>
-                <p className="mb-6">
-                  المرحلة التالية تحتوي على استبيان يتمحور على تفضيلاتك فيما يخص مجالات الحدث التي تريد العمل عليها، مع وجود اسئلة تهتم بالخبرات والاهتمامات, علما بأن آلية القبول لن تقتصر على هذه المعلومات فحسب, بل هي مجرد جزء من عدة اجزاء في عملية القبول.
-                </p>
-                
-                <p className="mb-6">
-                  عدم توافر خبرات للفرد لا يعني عدم وجود مكان له في قيمنق+, رؤيتنا تكمن في اعطاء الفرصة للنجوم أن تشع وتسطع, الاهتمام والاستعدادية لخوض التجربة أسباب كافية لجعل فريق قيمنق+ يثق بانك الشخص الذي نبحث عنه.
-                </p>
-                
-                <p className="mb-4">
-                  لمعرفة تفاصيل أكثر حول كل لجنة وفرقها ومهامها عبر الرابط:
-                </p>
+                {language === 'ar' ? (
+                  <>
+                    <p className="mb-6">
+                      المرحلة التالية تحتوي على استبيان يتمحور على تفضيلاتك فيما يخص مجالات الحدث التي تريد العمل عليها، مع وجود اسئلة تهتم بالخبرات والاهتمامات, علما بأن آلية القبول لن تقتصر على هذه المعلومات فحسب, بل هي مجرد جزء من عدة اجزاء في عملية القبول.
+                    </p>
+                    
+                    <p className="mb-6">
+                      عدم توافر خبرات للفرد لا يعني عدم وجود مكان له في قيمنق+, رؤيتنا تكمن في اعطاء الفرصة للنجوم أن تشع وتسطع, الاهتمام والاستعدادية لخوض التجربة أسباب كافية لجعل فريق قيمنق+ يثق بانك الشخص الذي نبحث عنه.
+                    </p>
+                    
+                    <p className="mb-4">
+                      لمعرفة تفاصيل أكثر حول كل لجنة وفرقها ومهامها عبر الرابط:
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mb-6">
+                      The next stage contains a survey that focuses on your preferences regarding the event areas you want to work on, along with questions about your experiences and interests. Please note that the acceptance process will not be limited to this information alone, but it is just one part of several components in the acceptance process.
+                    </p>
+                    
+                    <p className="mb-6">
+                      Lack of experience does not mean there is no place for you in Gaming+. Our vision is to give stars the opportunity to shine and sparkle. Interest and readiness to take on the experience are sufficient reasons to make the Gaming+ team trust that you are the person we are looking for.
+                    </p>
+                    
+                    <p className="mb-4">
+                      For more details about each committee, its teams, and tasks, visit the link:
+                    </p>
+                  </>
+                )}
                 
                 <a 
                   href="https://cutt.ly/6rzHUWcA" 
@@ -819,12 +993,12 @@ function RegistrationFormContent() {
                 </a>
               </div>
 
-              <div className="flex justify-center items-center mt-12 space-x-4 rtl:space-x-reverse">
+              <div className="flex flex-col sm:flex-row justify-center items-center mt-12 gap-4">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setCurrentPart(1)}
-                  className={`px-8 py-4 gaming-gradient text-white font-bold text-xl rounded-lg transition-all duration-300 ${
+                  className={`w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gray-700 hover:bg-gray-600 text-white font-bold text-lg rounded-lg transition-all duration-300 ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
@@ -835,9 +1009,9 @@ function RegistrationFormContent() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setCurrentPart(3)}
-                  className={`px-8 py-4 gaming-gradient text-white font-bold text-xl rounded-lg transition-all duration-300 hover:shadow-lg ${
+                  className={`w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 gaming-gradient text-white font-bold text-lg sm:text-xl rounded-lg transition-all duration-300 hover:shadow-lg ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  } ${language === 'ar' ? 'mr-4' : 'ml-4'}`}
+                  }`}
                 >
                   {language === 'ar' ? 'المتابعة للاستبيان' : 'Continue to Survey'}
                 </motion.button>
@@ -865,7 +1039,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    تحدث عن علاقتك بمجال القيمنق
+                    {language === 'ar' ? 'تحدث عن علاقتك بمجال القيمنق' : 'Tell us about your relationship with gaming'}
                   </label>
                   <textarea
                     value={formData.gamingRelation}
@@ -880,7 +1054,7 @@ function RegistrationFormContent() {
                     onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                    placeholder="اكتب عن تجربتك وعلاقتك بمجال الألعاب..."
+                    placeholder={language === 'ar' ? 'اكتب عن تجربتك وعلاقتك بمجال الألعاب...' : 'Write about your experience and relationship with gaming...'}
                   />
                 </div>
 
@@ -889,26 +1063,23 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    هل قد حضرت من قبل فعاليات متعلقة بمجال القيمنق؟
+                    {language === 'ar' ? 'هل قد حضرت من قبل فعاليات متعلقة بمجال القيمنق؟' : 'Have you previously attended gaming-related events?'}
                   </label>
-                  <select
+                <textarea
                     value={formData.attendedGamingEvents}
                     onChange={(e) => handleInputChange('attendedGamingEvents', e.target.value)}
-                    className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
-                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    rows={4}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}
                     style={{
-                      borderColor: '#374151'
+                        borderColor: '#374151'
                     }}
                     onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                  >
-                    <option value="">اختر الإجابة</option>
-                    {gamingEventsOptions[language].map((option, index) => (
-                      <option key={index} value={option}>{option}</option>
-                    ))}
-                  </select>
+                    placeholder={language === 'ar' ? 'اكتب عن تجربتك في حضور فعاليات الألعاب...' : 'Write about your experience attending gaming events...'}
+                />
                 </div>
 
                 {/* First Choice */}
@@ -916,7 +1087,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    الفريق الي تبي تنظم له كرغبة اولى
+                    {language === 'ar' ? 'الفريق الي تبي تنظم له كرغبة اولى' : 'Team you want to organize for as first choice'}
                   </label>
                   <select
                     value={formData.firstChoice}
@@ -931,7 +1102,7 @@ function RegistrationFormContent() {
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
                   >
-                    <option value="">اختر الفريق</option>
+                    <option value="">{language === 'ar' ? 'اختر الفريق' : 'Select Team'}</option>
                     {getAvailableTeams('first').map((team, index) => (
                       <option key={index} value={team}>{team}</option>
                     ))}
@@ -943,7 +1114,10 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    {getChoiceQuestionText('first', formData.firstChoice)}
+                    {language === 'ar' ? 
+                      getChoiceQuestionText('first', formData.firstChoice) :
+                      `Why did you choose ${formData.firstChoice || 'this team'} as your first choice?`
+                    }
                   </label>
                   <textarea
                     value={formData.firstChoiceReason}
@@ -958,7 +1132,7 @@ function RegistrationFormContent() {
                     onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                    placeholder="اشرح سبب اختيارك لهذا الفريق..."
+                    placeholder={language === 'ar' ? 'اشرح سبب اختيارك لهذا الفريق...' : 'Explain why you chose this team...'}
                   />
                 </div>
 
@@ -967,7 +1141,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    الفريق الي تبي تنظم له كرغبة اثانية
+                    {language === 'ar' ? 'الفريق الي تبي تنظم له كرغبة ثانية' : 'Team you want to organize for as second choice'}
                   </label>
                   <select
                     value={formData.secondChoice}
@@ -982,7 +1156,7 @@ function RegistrationFormContent() {
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
                   >
-                    <option value="">اختر الفريق</option>
+                    <option value="">{language === 'ar' ? 'اختر الفريق' : 'Select Team'}</option>
                     {getAvailableTeams('second').map((team, index) => (
                       <option key={index} value={team}>{team}</option>
                     ))}
@@ -994,7 +1168,10 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    {getChoiceQuestionText('second', formData.secondChoice)}
+                    {language === 'ar' ? 
+                      getChoiceQuestionText('second', formData.secondChoice) :
+                      `Why did you choose ${formData.secondChoice || 'this team'} as your second choice?`
+                    }
                   </label>
                   <textarea
                     value={formData.secondChoiceReason}
@@ -1009,7 +1186,7 @@ function RegistrationFormContent() {
                     onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                    placeholder="اشرح سبب اختيارك لهذا الفريق..."
+                    placeholder={language === 'ar' ? 'اشرح سبب اختيارك لهذا الفريق...' : 'Explain why you chose this team...'}
                   />
                 </div>
 
@@ -1018,7 +1195,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    الفريق الي تبي تنظم له كرغبة ثالثة
+                    {language === 'ar' ? 'الفريق الي تبي تنظم له كرغبة ثالثة' : 'Team you want to organize for as third choice'}
                   </label>
                   <select
                     value={formData.thirdChoice}
@@ -1033,7 +1210,7 @@ function RegistrationFormContent() {
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
                   >
-                    <option value="">اختر الفريق</option>
+                    <option value="">{language === 'ar' ? 'اختر الفريق' : 'Select Team'}</option>
                     {getAvailableTeams('third').map((team, index) => (
                       <option key={index} value={team}>{team}</option>
                     ))}
@@ -1045,7 +1222,10 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    {getChoiceQuestionText('third', formData.thirdChoice)}
+                    {language === 'ar' ? 
+                      getChoiceQuestionText('third', formData.thirdChoice) :
+                      `Why did you choose ${formData.thirdChoice || 'this team'} as your third choice?`
+                    }
                   </label>
                   <textarea
                     value={formData.thirdChoiceReason}
@@ -1060,7 +1240,7 @@ function RegistrationFormContent() {
                     onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                    placeholder="اشرح سبب اختيارك لهذا الفريق..."
+                    placeholder={language === 'ar' ? 'اشرح سبب اختيارك لهذا الفريق...' : 'Explain why you chose this team...'}
                   />
                 </div>
 
@@ -1069,7 +1249,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    هل انت حاليا ضمن فريق لحدث اخر او لا ؟
+                    {language === 'ar' ? 'هل انت حاليا ضمن فريق لحدث اخر او لا ؟' : 'Are you currently part of a team for another event?'}
                   </label>
                   <select
                     value={formData.currentTeamStatus}
@@ -1084,19 +1264,51 @@ function RegistrationFormContent() {
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
                   >
-                    <option value="">اختر الإجابة</option>
+                    <option value="">{language === 'ar' ? 'اختر الإجابة' : 'Select Answer'}</option>
                     {currentTeamOptions[language].map((option, index) => (
                       <option key={index} value={option}>{option}</option>
                     ))}
                   </select>
                 </div>
 
+                {/* Follow-up question when user selects "Yes" for current team status */}
+                {((formData.currentTeamStatus === 'نعم' && language === 'ar') || 
+                  (formData.currentTeamStatus === 'Yes' && language === 'en')) && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <label className={`block text-white text-lg font-semibold mb-3 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'ما هو الحدث والدور الخاص بك؟' : 'What is the event and your role?'}
+                    </label>
+                    <textarea
+                      value={formData.currentEventAndRole}
+                      onChange={(e) => handleInputChange('currentEventAndRole', e.target.value)}
+                      rows={3}
+                      className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}
+                      style={{
+                        borderColor: '#374151'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                      onBlur={(e) => e.target.style.borderColor = '#374151'}
+                      dir={language === 'ar' ? 'rtl' : 'ltr'}
+                      placeholder={language === 'ar' ? 'اكتب اسم الحدث ودورك فيه...' : 'Write the event name and your role in it...'}
+                    />
+                  </motion.div>
+                )}
+
                 {/* LinkedIn Profile */}
                 <div>
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    حساب LinkedIn
+                    {language === 'ar' ? 'حساب LinkedIn (اختياري)' : 'LinkedIn Profile (Optional)'}
                   </label>
                   <input
                     type="url"
@@ -1118,7 +1330,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    السيرة الذاتية (PDF)
+                    {language === 'ar' ? 'السيرة الذاتية (PDF)' : 'Resume/CV (PDF)'}
                   </label>
                   <div className="relative">
                     <input
@@ -1176,7 +1388,7 @@ function RegistrationFormContent() {
                   <label className={`block text-white text-lg font-semibold mb-3 ${
                     language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                   }`}>
-                    ملاحظات
+                    {language === 'ar' ? 'ملاحظات (اختياري)' : 'Notes (Optional)'}
                   </label>
                   <textarea
                     value={formData.notes}
@@ -1191,73 +1403,93 @@ function RegistrationFormContent() {
                     onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                     onBlur={(e) => e.target.style.borderColor = '#374151'}
                     dir={language === 'ar' ? 'rtl' : 'ltr'}
-                    placeholder="أي ملاحظات أو معلومات إضافية تريد إضافتها..."
+                    placeholder={language === 'ar' ? 'أي ملاحظات أو معلومات إضافية تريد إضافتها...' : 'Any additional notes or information you want to add...'}
                   />
                 </div>
 
                 {/* Committee-Specific Questions */}
                 {/* Tech Committee Questions */}
-                {(formData.firstChoice === 'التقنية' || formData.secondChoice === 'التقنية' || formData.thirdChoice === 'التقنية') && (
+                {(formData.firstChoice === 'التقنية' || formData.firstChoice === 'Tech' || 
+                  formData.secondChoice === 'التقنية' || formData.secondChoice === 'Tech' || 
+                  formData.thirdChoice === 'التقنية' || formData.thirdChoice === 'Tech') && (
                   <div className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 rounded-xl p-6 border border-blue-500/30">
-                    <h3 className="text-xl font-bold text-blue-400 mb-4 font-mokhtar text-right">
-                      أسئلة خاصة بلجنة التقنية
+                    <h3 className={`text-xl font-bold text-blue-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة التقنية' : 'Tech Committee Specific Questions'}
                     </h3>
                     <div>
-                      <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                        شاركنا مجال اهتمامك التقني وتجاربك فيه
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'شاركنا مجال اهتمامك التقني وتجاربك فيه' : 'Share your technical interests and experiences'}
                       </label>
                       <textarea
                         value={formData.techInterestAndExperience}
                         onChange={(e) => handleInputChange('techInterestAndExperience', e.target.value)}
                         rows={4}
-                        className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                        className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
                         style={{ borderColor: '#374151' }}
                         onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                         onBlur={(e) => e.target.style.borderColor = '#374151'}
-                        dir="rtl"
-                        placeholder="اكتب عن اهتماماتك التقنية وخبراتك..."
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اكتب عن اهتماماتك التقنية وخبراتك...' : 'Write about your technical interests and experiences...'}
                       />
                     </div>
                   </div>
                 )}
 
                 {/* Marketing Committee Questions */}
-                {(formData.firstChoice === 'التسويق والإعلام' || formData.secondChoice === 'التسويق والإعلام' || formData.thirdChoice === 'التسويق والإعلام') && (
+                {(formData.firstChoice === 'التسويق والإعلام' || formData.firstChoice === 'Marketing and Media' || 
+                  formData.secondChoice === 'التسويق والإعلام' || formData.secondChoice === 'Marketing and Media' || 
+                  formData.thirdChoice === 'التسويق والإعلام' || formData.thirdChoice === 'Marketing and Media') && (
                   <div className="bg-gradient-to-r from-pink-900/20 to-red-900/20 rounded-xl p-6 border border-pink-500/30">
-                    <h3 className="text-xl font-bold text-pink-400 mb-4 font-mokhtar text-right">
-                      أسئلة خاصة بلجنة التسويق
+                    <h3 className={`text-xl font-bold text-pink-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة التسويق' : 'Marketing Committee Specific Questions'}
                     </h3>
                     <div className="space-y-6">
                       <div>
-                        <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                          تكلم عن بعض البرامج او الادوات اللي تستعملها في التسويق أو التصميم
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'تكلم عن بعض البرامج او الادوات اللي تستعملها في التسويق أو التصميم' : 'Tell us about the tools or programs you use in marketing or design'}
                         </label>
                         <textarea
                           value={formData.marketingTools}
                           onChange={(e) => handleInputChange('marketingTools', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                          className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
                           style={{ borderColor: '#374151' }}
                           onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                           onBlur={(e) => e.target.style.borderColor = '#374151'}
-                          dir="rtl"
-                          placeholder="اذكر الأدوات والبرامج التي تستخدمها..."
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اذكر الأدوات والبرامج التي تستخدمها...' : 'Mention the tools and programs you use...'}
                         />
                       </div>
                       <div>
-                        <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                          ايش تجاربك في صناعة المحتوى؟
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'ايش تجاربك في صناعة المحتوى؟' : 'What is your experience in content creation?'}
                         </label>
                         <textarea
                           value={formData.contentCreationExperience}
                           onChange={(e) => handleInputChange('contentCreationExperience', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                          className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
                           style={{ borderColor: '#374151' }}
                           onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                           onBlur={(e) => e.target.style.borderColor = '#374151'}
-                          dir="rtl"
-                          placeholder="اكتب عن تجربتك في صناعة المحتوى..."
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اكتب عن تجربتك في صناعة المحتوى...' : 'Write about your content creation experience...'}
                         />
                       </div>
                     </div>
@@ -1265,42 +1497,54 @@ function RegistrationFormContent() {
                 )}
 
                 {/* PMO Committee Questions */}
-                {(formData.firstChoice === 'مكتب إدارة المشاريع' || formData.secondChoice === 'مكتب إدارة المشاريع' || formData.thirdChoice === 'مكتب إدارة المشاريع') && (
+                {(formData.firstChoice === 'مكتب إدارة المشاريع' || formData.firstChoice === 'PMO' || 
+                  formData.secondChoice === 'مكتب إدارة المشاريع' || formData.secondChoice === 'PMO' || 
+                  formData.thirdChoice === 'مكتب إدارة المشاريع' || formData.thirdChoice === 'PMO') && (
                   <div className="bg-gradient-to-r from-green-900/20 to-teal-900/20 rounded-xl p-6 border border-green-500/30">
-                    <h3 className="text-xl font-bold text-green-400 mb-4 font-mokhtar text-right">
-                      أسئلة خاصة بلجنة إدارة المشاريع
+                    <h3 className={`text-xl font-bold text-green-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة إدارة المشاريع' : 'PMO Committee Specific Questions'}
                     </h3>
                     <div className="space-y-6">
                       <div>
-                        <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                          هل شاركت في إدارة الفرق خلال فعاليات أو أندية جامعية؟
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'هل شاركت في إدارة الفرق خلال فعاليات أو أندية جامعية؟' : 'Have you participated in team management during events or university clubs?'}
                         </label>
                         <textarea
                           value={formData.pmoTeamManagement}
                           onChange={(e) => handleInputChange('pmoTeamManagement', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                          className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
                           style={{ borderColor: '#374151' }}
                           onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                           onBlur={(e) => e.target.style.borderColor = '#374151'}
-                          dir="rtl"
-                          placeholder="اكتب عن تجربتك في إدارة الفرق..."
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اكتب عن تجربتك في إدارة الفرق...' : 'Write about your team management experience...'}
                         />
                       </div>
                       <div>
-                        <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                          هل شاركت في إدارة الأمور المالية خلال فعاليات أو أندية جامعية؟
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'هل شاركت في إدارة الأمور المالية خلال فعاليات أو أندية جامعية؟' : 'Have you participated in financial management during events or university clubs?'}
                         </label>
                         <textarea
                           value={formData.pmoFinancialManagement}
                           onChange={(e) => handleInputChange('pmoFinancialManagement', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                          className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
                           style={{ borderColor: '#374151' }}
                           onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                           onBlur={(e) => e.target.style.borderColor = '#374151'}
-                          dir="rtl"
-                          placeholder="اكتب عن تجربتك في الإدارة المالية..."
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اكتب عن تجربتك في الإدارة المالية...' : 'Write about your financial management experience...'}
                         />
                       </div>
                     </div>
@@ -1308,67 +1552,87 @@ function RegistrationFormContent() {
                 )}
 
                 {/* PR Committee Questions */}
-                {(formData.firstChoice === 'العلاقات العامة' || formData.secondChoice === 'العلاقات العامة' || formData.thirdChoice === 'العلاقات العامة') && (
+                {(formData.firstChoice === 'العلاقات العامة' || formData.firstChoice === 'PR' || 
+                  formData.secondChoice === 'العلاقات العامة' || formData.secondChoice === 'PR' || 
+                  formData.thirdChoice === 'العلاقات العامة' || formData.thirdChoice === 'PR') && (
                   <div className="bg-gradient-to-r from-yellow-900/20 to-orange-900/20 rounded-xl p-6 border border-yellow-500/30">
-                    <h3 className="text-xl font-bold text-yellow-400 mb-4 font-mokhtar text-right">
-                      أسئلة خاصة بلجنة العلاقات العامة
+                    <h3 className={`text-xl font-bold text-yellow-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة العلاقات العامة' : 'PR Committee Specific Questions'}
                     </h3>
                     <div>
-                      <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                        هل لديك معارف في جهات لها علاقة بالحدث؟
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'هل لديك معارف في جهات لها علاقة بالحدث؟' : 'Do you have connections with entities related to the event?'}
                       </label>
                       <textarea
                         value={formData.prConnections}
                         onChange={(e) => handleInputChange('prConnections', e.target.value)}
                         rows={3}
-                        className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                        className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
                         style={{ borderColor: '#374151' }}
                         onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                         onBlur={(e) => e.target.style.borderColor = '#374151'}
-                        dir="rtl"
-                        placeholder="اكتب عن معارفك وعلاقاتك المهنية..."
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اكتب عن معارفك وعلاقاتك المهنية...' : 'Write about your professional connections and relationships...'}
                       />
                     </div>
                   </div>
                 )}
 
                 {/* Logistics Committee Questions */}
-                {(formData.firstChoice === 'العمليات واللوجستيات' || formData.secondChoice === 'العمليات واللوجستيات' || formData.thirdChoice === 'العمليات واللوجستيات') && (
+                {(formData.firstChoice === 'العمليات واللوجستيات' || formData.firstChoice === 'Operations and Logistics' || 
+                  formData.secondChoice === 'العمليات واللوجستيات' || formData.secondChoice === 'Operations and Logistics' || 
+                  formData.thirdChoice === 'العمليات واللوجستيات' || formData.thirdChoice === 'Operations and Logistics') && (
                   <div className="bg-gradient-to-r from-indigo-900/20 to-purple-900/20 rounded-xl p-6 border border-indigo-500/30">
-                    <h3 className="text-xl font-bold text-indigo-400 mb-4 font-mokhtar text-right">
-                      أسئلة خاصة بلجنة العمليات واللوجستيات
+                    <h3 className={`text-xl font-bold text-indigo-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة العمليات واللوجستيات' : 'Operations and Logistics Committee Specific Questions'}
                     </h3>
                     <div className="space-y-6">
                       <div>
-                        <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                          هل قد شاركت في تنظيم حدث كبير؟
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'هل قد شاركت في تنظيم حدث كبير؟' : 'Have you participated in organizing a large event?'}
                         </label>
                         <textarea
                           value={formData.logisticsEventExperience}
                           onChange={(e) => handleInputChange('logisticsEventExperience', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                          className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
                           style={{ borderColor: '#374151' }}
                           onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                           onBlur={(e) => e.target.style.borderColor = '#374151'}
-                          dir="rtl"
-                          placeholder="اكتب عن تجربتك في تنظيم الأحداث..."
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اكتب عن تجربتك في تنظيم الأحداث...' : 'Write about your event organization experience...'}
                         />
                       </div>
                       <div>
-                        <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                          هل لديك مهارة في التعامل والتواصل مع الضيوف والمتحدثين؟
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'هل لديك مهارة في التعامل والتواصل مع الضيوف والمتحدثين؟' : 'Do you have skills in dealing and communicating with guests and speakers?'}
                         </label>
                         <textarea
                           value={formData.logisticsCommunicationSkills}
                           onChange={(e) => handleInputChange('logisticsCommunicationSkills', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                          className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
                           style={{ borderColor: '#374151' }}
                           onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                           onBlur={(e) => e.target.style.borderColor = '#374151'}
-                          dir="rtl"
-                          placeholder="اكتب عن مهاراتك في التواصل..."
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اكتب عن مهاراتك في التواصل...' : 'Write about your communication skills...'}
                         />
                       </div>
                     </div>
@@ -1376,37 +1640,78 @@ function RegistrationFormContent() {
                 )}
 
                 {/* Stage Committee Questions */}
-                {(formData.firstChoice === 'المسابقات والمسرح' || formData.secondChoice === 'المسابقات والمسرح' || formData.thirdChoice === 'المسابقات والمسرح') && (
+                {(formData.firstChoice === 'المسابقات والمسرح' || formData.firstChoice === 'Competition and Stage' || 
+                  formData.secondChoice === 'المسابقات والمسرح' || formData.secondChoice === 'Competition and Stage' || 
+                  formData.thirdChoice === 'المسابقات والمسرح' || formData.thirdChoice === 'Competition and Stage') && (
                   <div className="bg-gradient-to-r from-red-900/20 to-pink-900/20 rounded-xl p-6 border border-red-500/30">
-                    <h3 className="text-xl font-bold text-red-400 mb-4 font-mokhtar text-right">
-                      أسئلة خاصة بلجنة المسابقات والمسرح
+                    <h3 className={`text-xl font-bold text-red-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة المسابقات والمسرح' : 'Competition and Stage Committee Specific Questions'}
                     </h3>
                     <div>
-                      <label className="block text-white text-lg font-semibold mb-3 font-mokhtar text-right">
-                        هل شاركت في إدارة الفرق خلال فعاليات أو التخطيط؟
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'هل شاركت في إدارة الفرق خلال فعاليات أو التخطيط؟' : 'Have you participated in team management during events or planning?'}
                       </label>
                       <textarea
                         value={formData.stageTeamManagement}
                         onChange={(e) => handleInputChange('stageTeamManagement', e.target.value)}
                         rows={3}
-                        className="w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical font-mokhtar text-right"
+                        className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
                         style={{ borderColor: '#374151' }}
                         onFocus={(e) => e.target.style.borderColor = '#ec0144'}
                         onBlur={(e) => e.target.style.borderColor = '#374151'}
-                        dir="rtl"
-                        placeholder="اكتب عن تجربتك في إدارة الفرق والتخطيط..."
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اكتب عن تجربتك في إدارة الفرق والتخطيط...' : 'Write about your team management and planning experience...'}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Exhibitions Committee Questions */}
+                {(formData.firstChoice === 'المعارض والفعاليات' || formData.firstChoice === 'Exhibitions and Activities' || 
+                  formData.secondChoice === 'المعارض والفعاليات' || formData.secondChoice === 'Exhibitions and Activities' || 
+                  formData.thirdChoice === 'المعارض والفعاليات' || formData.thirdChoice === 'Exhibitions and Activities') && (
+                  <div className="bg-gradient-to-r from-purple-900/20 to-indigo-900/20 rounded-xl p-6 border border-purple-500/30">
+                    <h3 className={`text-xl font-bold text-purple-400 mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة المعارض والفعاليات' : 'Exhibitions and Activities Committee Specific Questions'}
+                    </h3>
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'هل قد شاركت في هاكاثونات؟' : 'Have you participated in hackathons?'}
+                      </label>
+                      <textarea
+                        value={formData.hackathonParticipation}
+                        onChange={(e) => handleInputChange('hackathonParticipation', e.target.value)}
+                        rows={3}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-vertical ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        style={{ borderColor: '#374151' }}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اكتب عن تجربتك في المشاركة في الهاكاثونات...' : 'Write about your experience participating in hackathons...'}
                       />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex justify-center items-center mt-12 space-x-4 rtl:space-x-reverse">
+              <div className="flex flex-col sm:flex-row justify-center items-center mt-12 gap-4">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setCurrentPart(2)}
-                  className={`px-8 py-4 bg-gray-700 hover:bg-gray-600 text-white font-bold text-lg rounded-lg transition-all duration-300 ${
+                  className={`w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gray-700 hover:bg-gray-600 text-white font-bold text-lg rounded-lg transition-all duration-300 ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
@@ -1414,14 +1719,14 @@ function RegistrationFormContent() {
                 </motion.button>
 
                 <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handleSubmit}
-                    className={`px-8 py-4 gaming-gradient text-white font-bold text-xl rounded-lg transition-all duration-300 hover:shadow-lg ${
-                        language === 'ar' ? 'font-mokhtar mr-4' : 'font-sinter mr-4'
-                    }`}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleSubmit}
+                  className={`w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 gaming-gradient text-white font-bold text-lg sm:text-xl rounded-lg transition-all duration-300 hover:shadow-lg ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
                 >
-                    {language === 'ar' ? 'إرسال الطلب' : 'Submit Application'}
+                  {language === 'ar' ? 'إرسال الطلب' : 'Submit Application'}
                 </motion.button>
               </div>
             </motion.div>
