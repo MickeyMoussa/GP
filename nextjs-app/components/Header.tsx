@@ -176,9 +176,39 @@ const MobileMenu = ({
               })}
             </motion.div>
 
-            {/* Mobile Language Switcher */}
+            {/* Register Button for Mobile */}
             <motion.div
               className="w-full max-w-md mx-auto mt-6"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <motion.a
+                href="/Register"
+                className={`block w-full px-6 py-4 bg-gradient-to-r from-primary-pink to-accent-pink text-white text-center text-lg font-bold rounded-xl shadow-lg shadow-primary-pink/20 hover:shadow-xl hover:shadow-primary-pink/30 transition-all duration-300 border border-primary-pink/20 ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}
+                style={{
+                  background: 'linear-gradient(135deg, #ec0144 0%, #cb01b6 100%)'
+                }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => onClose()}
+              >
+                {language === 'ar' ? 'سجل الآن ' : ' Register Now'}
+                <motion.div
+                  className="inline-block ml-2 mr-2"
+                  animate={{ x: [0, 5, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                >
+                  →
+                </motion.div>
+              </motion.a>
+            </motion.div>
+
+            {/* Mobile Language Switcher */}
+            <motion.div
+              className="w-full max-w-md mx-auto mt-4"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
@@ -309,6 +339,24 @@ export default function Header() {
                 </Link>
               );
             })}
+            
+            {/* Register Button */}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Link 
+                href="/Register"
+                className={`px-4 py-2 bg-gradient-to-r from-primary-pink to-accent-pink text-white text-xs font-bold rounded-lg hover:shadow-lg hover:shadow-primary-pink/30 transition-all duration-300 border border-primary-pink/20 ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}
+                style={{
+                  background: 'linear-gradient(135deg, #ec0144 0%, #cb01b6 100%)'
+                }}
+              >
+                {language === 'ar' ? 'سجل الآن' : 'Register Now'}
+              </Link>
+            </motion.div>
             
             <LanguageSwitcher />
           </nav>
