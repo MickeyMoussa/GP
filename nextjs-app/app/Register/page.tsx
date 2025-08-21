@@ -118,9 +118,9 @@ const teamOptions = {
 const teamNameMapping = {
   ar: {
     'التقنية': 'التقنية',
-    'المعارض والفعاليات': 'المعارض والفعاليات',
+    'المعرض والفعاليات':'المعرض والفعاليات',
     'المسابقات والمسرح': 'المسابقات والمسرح',
-    'مكتب إدارة المشاريع': 'مكتب إدارة المشاريع',
+    'مكتب إدارة المشروع': 'مكتب إدارة المشروع',
     'العمليات واللوجستيات': 'العمليات واللوجستيات',
     'العلاقات العامة': 'العلاقات العامة',
     'التسويق والإعلام': 'التسويق والإعلام'
@@ -129,9 +129,9 @@ const teamNameMapping = {
     'Tech': 'Tech',
     'Exhibitions and Activities': 'Exhibitions and Activities',
     'Competition and Stage': 'Competition and Stage',
-    'PMO': 'PMO',
+    'Project Management Offic': 'Project Management Offic',
     'Operations and Logistics': 'Operations and Logistics',
-    'PR': 'PR',
+    'Public Relations': 'Public Relations',
     'Marketing and Media': 'Marketing and Media'
   }
 };
@@ -388,7 +388,7 @@ function RegistrationFormContent() {
     }
 
     // PMO committee questions
-    if (selectedTeams.some(team => team === 'مكتب إدارة المشاريع' || team === 'PMO')) {
+    if (selectedTeams.some(team => team === 'مكتب إدارة المشروع' || team === 'Project Management Office')) {
       if (!formData.pmoTeamManagement.trim()) {
         newErrors.pmoTeamManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
@@ -398,7 +398,7 @@ function RegistrationFormContent() {
     }
 
     // PR committee questions
-    if (selectedTeams.some(team => team === 'العلاقات العامة' || team === 'PR')) {
+    if (selectedTeams.some(team => team === 'العلاقات العامة' || team === 'Public Relations')) {
       if (!formData.prConnections.trim()) {
         newErrors.prConnections = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
@@ -422,7 +422,7 @@ function RegistrationFormContent() {
     }
 
     // Exhibitions committee questions
-    if (selectedTeams.some(team => team === 'المعارض والفعاليات' || team === 'Exhibitions and Activities')) {
+    if (selectedTeams.some(team => team === 'المعرض والفعاليات' || team === 'Exhibitions and Activities')) {
       if (!formData.hackathonParticipation.trim()) {
         newErrors.hackathonParticipation = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
@@ -1491,14 +1491,14 @@ function RegistrationFormContent() {
                 )}
 
                 {/* PMO Committee Questions */}
-                {(formData.firstChoice === 'مكتب إدارة المشاريع' || formData.firstChoice === 'PMO' || 
-                  formData.secondChoice === 'مكتب إدارة المشاريع' || formData.secondChoice === 'PMO' || 
-                  formData.thirdChoice === 'مكتب إدارة المشاريع' || formData.thirdChoice === 'PMO') && (
+                {(formData.firstChoice === 'مكتب إدارة المشروع' || formData.firstChoice === 'Project Management Office' || 
+                  formData.secondChoice === 'مكتب إدارة المشروع' || formData.secondChoice === 'Project Management Office' || 
+                  formData.thirdChoice === 'مكتب إدارة المشروع' || formData.thirdChoice === 'Project Management Office') && (
                   <div className="bg-gradient-to-r from-green-900/20 to-teal-900/20 rounded-xl p-6 border border-green-500/30">
                     <h3 className={`text-xl font-bold text-green-400 mb-4 ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}>
-                      {language === 'ar' ? 'أسئلة خاصة بلجنة إدارة المشاريع' : 'PMO Committee Specific Questions'}
+                      {language === 'ar' ? 'أسئلة خاصة بلجنة إدارة المشروع' : 'Project Management Office Committee Specific Questions'}
                     </h3>
                     <div className="space-y-6">
                       <div>
@@ -1546,9 +1546,9 @@ function RegistrationFormContent() {
                 )}
 
                 {/* PR Committee Questions */}
-                {(formData.firstChoice === 'العلاقات العامة' || formData.firstChoice === 'PR' || 
-                  formData.secondChoice === 'العلاقات العامة' || formData.secondChoice === 'PR' || 
-                  formData.thirdChoice === 'العلاقات العامة' || formData.thirdChoice === 'PR') && (
+                {(formData.firstChoice === 'العلاقات العامة' || formData.firstChoice === 'Public Relations' || 
+                  formData.secondChoice === 'العلاقات العامة' || formData.secondChoice === 'Public Relations' || 
+                  formData.thirdChoice === 'العلاقات العامة' || formData.thirdChoice === 'Public Relations') && (
                   <div className="bg-gradient-to-r from-yellow-900/20 to-orange-900/20 rounded-xl p-6 border border-yellow-500/30">
                     <h3 className={`text-xl font-bold text-yellow-400 mb-4 ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
@@ -1667,9 +1667,9 @@ function RegistrationFormContent() {
                 )}
 
                 {/* Exhibitions Committee Questions */}
-                {(formData.firstChoice === 'المعارض والفعاليات' || formData.firstChoice === 'Exhibitions and Activities' || 
-                  formData.secondChoice === 'المعارض والفعاليات' || formData.secondChoice === 'Exhibitions and Activities' || 
-                  formData.thirdChoice === 'المعارض والفعاليات' || formData.thirdChoice === 'Exhibitions and Activities') && (
+                {(formData.firstChoice === 'المعرض والفعاليات' || formData.firstChoice === 'Exhibitions and Activities' || 
+                  formData.secondChoice === 'المعرض والفعاليات' || formData.secondChoice === 'Exhibitions and Activities' || 
+                  formData.thirdChoice === 'المعرض والفعاليات' || formData.thirdChoice === 'Exhibitions and Activities') && (
                   <div className="bg-gradient-to-r from-purple-900/20 to-indigo-900/20 rounded-xl p-6 border border-purple-500/30">
                     <h3 className={`text-xl font-bold text-purple-400 mb-4 ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'

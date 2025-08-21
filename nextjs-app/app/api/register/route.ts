@@ -18,6 +18,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Handle CV file upload
+    let cvFileUrl = null;
+    const cvFile = formData.get('cvFile') as File | null;
+    
+    if (cvFile && cvFile.size > 0) {
+      try {
+        // Create a unique filename
+        const fileExtension = cvFile.name.split('.').pop();
+        const uniqueFileName = `${universityId}-${Date.now()}.${fileExtension}`;
+        
+        // Convert file to buffer
+        const arrayBuffer = await cvFile.arrayBuffer();
+        const fileBuffer = new Uint8Array(arrayBuffer);
+        
+        // Upload to Supabase Storage
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+        
+        const storageResponse = await fetch(`${supabaseUrl}/storage/v1/object/cv-files/${uniqueFileName}`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${supabaseKey}`,
+            'Content-Type': cvFile.type,
+          },
+          body: fileBuffer
+        });
+
+        if (storageResponse.ok) {
+          // Get the public URL for the uploaded file
+          cvFileUrl = `${supabaseUrl}/storage/v1/object/public/cv-files/${uniqueFileName}`;
+          console.log('CV file uploaded successfully:', cvFileUrl);
+        } else {
+          const storageError = await storageResponse.text();
+          console.error('File upload failed:', storageError);
+          // Continue with registration even if file upload fails
+        }
+      } catch (fileError) {
+        console.error('File upload error:', fileError);
+        // Continue with registration even if file upload fails
+      }
+    }
+
     // Prepare the registration data
     const registrationData = {
       first_name: firstName,
@@ -39,10 +81,10 @@ export async function POST(request: NextRequest) {
       third_choice: formData.get('thirdChoice') as string || '',
       third_choice_reason: formData.get('thirdChoiceReason') as string || '',
       current_team_status: formData.get('currentTeamStatus') as string || '',
-      event_name_and_role: formData.get('currentEventAndRole') as string || '', // New field for event name and role
+      event_name_and_role: formData.get('currentEventAndRole') as string || '',
       linkedin_profile: formData.get('linkedinProfile') as string || '',
       notes: formData.get('notes') as string || '',
-      cv_file_url: null, // Handle file upload separately if needed
+      cv_file_url: cvFileUrl, // Store the uploaded file URL
       // Committee-specific questions
       tech_interest_and_experience: formData.get('techInterestAndExperience') as string || '',
       marketing_tools: formData.get('marketingTools') as string || '',
@@ -53,7 +95,7 @@ export async function POST(request: NextRequest) {
       logistics_event_experience: formData.get('logisticsEventExperience') as string || '',
       logistics_communication_skills: formData.get('logisticsCommunicationSkills') as string || '',
       stage_team_management: formData.get('stageTeamManagement') as string || '',
-      hackathon_experience: formData.get('hackathonParticipation') as string || '', // New field for hackathon participation
+      hackathon_experience: formData.get('hackathonParticipation') as string || '',
     };
 
     // Use direct fetch to Supabase REST API instead of the client library
@@ -77,6 +119,18 @@ export async function POST(request: NextRequest) {
       
       // Handle specific errors
       if (response.status === 409 || errorData.includes('duplicate')) {
+        // Check which field caused the duplicate
+        if (errorData.includes('university_id')) {
+          return NextResponse.json(
+            { error: 'University ID already registered', field: 'universityId' },
+            { status: 409 }
+          );
+        } else if (errorData.includes('email')) {
+          return NextResponse.json(
+            { error: 'Email already registered', field: 'email' },
+            { status: 409 }
+          );
+        }
         return NextResponse.json(
           { error: 'University ID or email already registered' },
           { status: 409 }
@@ -94,6 +148,7 @@ export async function POST(request: NextRequest) {
       { 
         success: true,
         message: 'Registration submitted successfully',
+        cvUploaded: cvFileUrl ? true : false,
         timestamp: new Date().toISOString()
       },
       { status: 201 }
