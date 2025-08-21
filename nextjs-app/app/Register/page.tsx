@@ -77,7 +77,7 @@ const universityLevels = {
     'دراسات عليا'
   ],
   en: [
-    'oria',
+    'Oria',
     'Freshman',
     'Sophomore',
     'Junior', 
@@ -92,19 +92,13 @@ const genderOptions = {
   en: ['Male', 'Female']
 };
 
-// Availability options
-const availabilityOptions = {
-  ar: ['متاح', 'غير متاح', 'متاح جزئياً'],
-  en: ['Available', 'Not Available', 'Partially Available']
-};
-
 // Team options for dropdowns
 const teamOptions = {
   ar: [
     'التقنية',
-    'المعارض والفعاليات',
+    'المعرض والفعاليات',
     'المسابقات والمسرح',
-    'مكتب إدارة المشاريع',
+    'مكتب إدارة المشروع',
     'العمليات واللوجستيات',
     'العلاقات العامة',
     'التسويق والإعلام'
@@ -113,9 +107,9 @@ const teamOptions = {
     'Tech',
     'Exhibitions and Activities',
     'Competition and Stage',
-    'PMO',
+    'Project Management Office',
     'Operations and Logistics',
-    'PR',
+    'Public Relations',
     'Marketing and Media'
   ]
 };
