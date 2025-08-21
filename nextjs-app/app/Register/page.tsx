@@ -885,7 +885,7 @@ function RegistrationFormContent() {
                     </p>
                   )}
                   <p className={`text-gray-400 text-xs mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-                    {language === 'ar' ? 'مثال: 50 123 4567' : 'Example: 50 123 4567'}
+                    {language === 'ar' ? 'مثال: 7654 321 05' : 'Example: 50 123 4567'}
                   </p>
                 </div>
 
