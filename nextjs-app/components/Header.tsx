@@ -177,7 +177,7 @@ const MobileMenu = ({
             </motion.div>
 
             {/* Register Button for Mobile */}
-            <motion.div
+            {/* <motion.div
               className="w-full max-w-md mx-auto mt-6"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -204,7 +204,7 @@ const MobileMenu = ({
                   →
                 </motion.div>
               </motion.a>
-            </motion.div>
+            </motion.div> */}
 
             {/* Mobile Language Switcher */}
             <motion.div
@@ -341,7 +341,7 @@ export default function Header() {
             })}
             
             {/* Register Button */}
-            <motion.div
+            {/* <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -357,7 +357,7 @@ export default function Header() {
                 {language === 'ar' ? 'سجل الآن' : 'Register Now'}
               </Link>
             </motion.div>
-            
+             */}
             <LanguageSwitcher />
           </nav>
         </div>
