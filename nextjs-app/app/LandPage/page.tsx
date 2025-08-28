@@ -129,7 +129,7 @@ export default function LandingPage() {
       <meta name="google-site-verification" content="_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w" />
     </Head>
     <LanguageProvider>
-        <div className="min-h-screen relative text-white bg-subtle-glow">
+        <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-hidden">
           {/* SEO-friendly page structure with semantic HTML */}
           <header>
             <div className="fixed inset-0 bg-main-gradient z-0"></div>
@@ -137,35 +137,35 @@ export default function LandingPage() {
           </header>
 
           {/* Content */}
-          <div className="relative z-10">
+          <div className="relative z-10 w-full">
             <Header />
-            <main role="main">
+            <main role="main" className="w-full overflow-x-hidden">
               {/* Hero section with full height */}
-              <section id="hero" className="h-screen" aria-label="Hero Section">
+              <section id="hero" className="h-screen w-full" aria-label="Hero Section">
                 <Hero />
               </section>
 
               {/* Animated content sections that appear on scroll */}
               <div
-                className={`transition-all duration-1000 ${showContent
+                className={`transition-all duration-1000 w-full ${showContent
                     ? 'opacity-100 transform translate-y-0'
                     : 'opacity-0 transform translate-y-20'}`}
               >
-                <section id="about" aria-label="About Gaming+">
+                <section id="about" aria-label="About Gaming+" className="w-full overflow-x-hidden">
                   <About />
                 </section>
-                <section id="features" aria-label="Event Features">
+                <section id="features" aria-label="Event Features" className="w-full overflow-x-hidden">
                   <Features />
                 </section>
-                <section id="stats" aria-label="Gaming Statistics">
+                <section id="stats" aria-label="Gaming Statistics" className="w-full overflow-x-hidden">
                   <Stats />
                 </section>
-                <section id="cta" aria-label="Call to Action">
+                <section id="cta" aria-label="Call to Action" className="w-full overflow-x-hidden">
                   <CTA />
                 </section>
               </div>
             </main>
-            <footer>
+            <footer className="w-full overflow-x-hidden">
               <Footer />
             </footer>
             <ScrollToTop />

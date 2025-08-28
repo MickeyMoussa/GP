@@ -44,6 +44,22 @@ function TemplatePageContent() {
     if (!ctx) return;
 
     try {
+      // Ensure fonts are loaded before proceeding
+      await document.fonts.ready;
+      
+      // Load and check if PixelAE fonts are available
+      const pixelAEBold = new FontFace('PixelAE-Bold', 'url(/fonts/PixelAE-Bold.ttf)');
+      const pixelAERegular = new FontFace('PixelAE', 'url(/fonts/PixelAE-Regular.ttf)');
+      
+      try {
+        await pixelAEBold.load();
+        await pixelAERegular.load();
+        document.fonts.add(pixelAEBold);
+        document.fonts.add(pixelAERegular);
+      } catch (fontError) {
+        console.warn('Font loading failed, using fallback fonts:', fontError);
+      }
+      
       // Load the background image based on selected template language
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -82,10 +98,13 @@ function TemplatePageContent() {
       // Set text rendering properties
       ctx.textBaseline = 'middle';
       
+      // Wait a bit more to ensure fonts are fully ready
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Add main name text with PixelAE-Bold font, brand red color, and maximum size
       ctx.fillStyle = '#ec0144'; // Brand red color from identity
       const nameFontSize = 150; // Maximum size for bold appearance
-      ctx.font = `900 ${nameFontSize}px "PixelAE-Bold", "PixelAE", monospace`; // Use PixelAE-Bold font first
+      ctx.font = `900 ${nameFontSize}px "PixelAE-Bold", "PixelAE", Arial, monospace`; // Use PixelAE-Bold font first
       ctx.textAlign = 'center';
       ctx.shadowColor = '#000000'; // Black shadow for contrast
       ctx.shadowBlur = 10;
@@ -99,7 +118,7 @@ function TemplatePageContent() {
       if (arRole || enRole) {
         ctx.fillStyle = '#ec0144'; // Same brand red color for consistency
         const roleFontSize = 130; // Large size for roles
-        ctx.font = `400 ${roleFontSize}px "PixelAE", monospace`; // PixelAE font
+        ctx.font = `400 ${roleFontSize}px "PixelAE", Arial, monospace`; // PixelAE font
         ctx.shadowColor = '#000000'; // Black shadow for role text
         ctx.shadowBlur = 8;
         ctx.shadowOffsetX = 3;

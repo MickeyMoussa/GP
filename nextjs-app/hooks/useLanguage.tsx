@@ -85,12 +85,12 @@ export const translations: Translations = {  // Navigation
 
   // Hero Section
   'hero.title': {
-    ar: 'قيمنق وأكثر',
+    ar: 'قيمنق+',
     en: 'Gaming Plus'
   },
   'hero.subtitle': {
-    ar: '+KFUPM Gaming',
-    en: 'KFUPM Gaming+'
+    ar: 'هنا تلتقي الاساطير',
+    en: 'Where Legends Spawn'
   },
   'hero.description': {
     ar: 'الحدث الاحترافي الأبرز من نوعه في المملكة لتطوير مهارات صناعة وتطوير الألعاب',
