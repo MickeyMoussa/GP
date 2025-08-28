@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: 'https://gamingplus.gg/Templet',
+      url: 'https://gamingplus.gg/Welcoming',
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.5,

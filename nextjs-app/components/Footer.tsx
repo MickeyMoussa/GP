@@ -3,6 +3,7 @@ import { FaInstagram, FaLinkedin } from 'react-icons/fa';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 import { useSubsectionAnimation } from '../hooks/useSubsectionAnimation';
+import { motion } from 'framer-motion';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -70,14 +71,28 @@ export default function Footer() {
             className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'} opacity-0`}
           >
             <Link href="/" className="inline-block mb-6 group">
-              <img 
+              <motion.img 
                 src="/gaming-plus-kfupm-logo.png" 
                 alt="Gaming Plus KFUPM Logo" 
-                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(236,1,68,0.5)] transition-all duration-300 hover:scale-105"
+                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(236,1,68,0.5)] transition-all duration-300"
+                whileHover={{ 
+                  scale: 1.1,
+                  rotate: [0, -5, 5, -3, 3, 0],
+                  filter: "brightness(1.2) saturate(1.3)"
+                }}
+                transition={{ 
+                  type: 'spring', 
+                  stiffness: 300, 
+                  damping: 15,
+                  rotate: {
+                    duration: 0.6,
+                    ease: "easeInOut"
+                  }
+                }}
               />
             </Link>
             
-            <div className=" backdrop-blur-md border border-primary-pink/20 rounded-2xl p-6 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 hover:shadow-primary-pink/15 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}>
+            <div className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group" >
               <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
                 <h3 className={`text-2xl font-bold mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -183,14 +198,14 @@ export default function Footer() {
               </div>
             </div>
             
-            {/* Social Media with NEW hover colors */}
+            {/* Social Media with consistent card styling */}
             <div className="flex gap-4 justify-center md:justify-end mt-6">
               {socialLinks.map((social, index) => (
                 <a
                   key={index}
                   href={social.href}
-                  className="group flex items-center justify-center w-11 h-11 rounded-full border border-white/10 backdrop-blur-md shadow-lg hover:border-primary-pink/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-primary-pink/20 animate-bounce-in" 
-                  style={{ animationDelay: `${0.3 + index * 0.1}s`,background: 'linear-gradient(135deg, #161616, #161616)', animationFillMode: 'forwards', opacity: 0 }}
+                  className="group flex items-center justify-center w-11 h-11 rounded-full bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-lg hover:border-primary-pink/40 transition-all duration-300 relative overflow-hidden hover:scale-110 hover:-translate-y-1 hover:shadow-xl animate-bounce-in" 
+                  style={{ animationDelay: `${0.3 + index * 0.1}s`, animationFillMode: 'forwards', opacity: 0 }}
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -207,25 +222,25 @@ export default function Footer() {
             </div>
 
             {/* Email with NEW colors */}
-            <div className="mt-8 py-4 px-6 backdrop-blur-md border border-primary-pink/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-primary-pink/20 hover:-translate-y-1 hover:border-primary-pink/40 animate-rotate-in" style={{ animationDelay: '0.7s', animationFillMode: 'forwards', opacity: 0,background: 'linear-gradient(135deg, #161616, #161616)' }} > 
+            <div className="mt-8 py-4 px-6 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl transition-all duration-300 group relative overflow-hidden hover:shadow-primary-pink/20 hover:-translate-y-1 hover:border-primary-pink/40 animate-rotate-in" style={{ animationDelay: '0.7s', animationFillMode: 'forwards', opacity: 0 }} > 
               <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/2 to-primary-pink/5 opacity-0 group-hover:opacity-40 transition-all duration-300"></span>
               
               <div className="bg-primary-pink/15 p-2.5 rounded-full shadow-inner transform group-hover:scale-110 transition-all duration-300 border border-primary-pink/20 group-hover:border-primary-pink/30">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" className="text-white">
-                  <defs>
-                    <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#cb01b6" />
-                      <stop offset="100%" stopColor="#ec0144" />
-                    </linearGradient>
-                  </defs>
-                  <path 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth={1.5} 
-                    stroke="url(#emailGradient)"
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" 
-                  />
-                </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" className="text-white">
+                <defs>
+                <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#cb01b6" />
+                  <stop offset="100%" stopColor="#ec0144" />
+                </linearGradient>
+                </defs>
+                <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={1.5} 
+                stroke="url(#emailGradient)"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" 
+                />
+              </svg>
               </div>
               <a href="mailto:info@gamingplus.gg" className={`text-gray-300 hover:text-primary-pink transition-all duration-300 relative z-10 ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'

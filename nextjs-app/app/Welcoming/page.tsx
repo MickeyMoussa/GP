@@ -14,6 +14,7 @@ function TemplatePageContent() {
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [generatedImage, setGeneratedImage] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [templateLanguage, setTemplateLanguage] = useState<'ar' | 'en'>('ar'); // New state for template language
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Handle name and member selection from dropdown
@@ -43,7 +44,7 @@ function TemplatePageContent() {
     if (!ctx) return;
 
     try {
-      // Load the background image from the PNG file
+      // Load the background image based on selected template language
       const img = new Image();
       img.crossOrigin = "anonymous";
       
@@ -51,8 +52,8 @@ function TemplatePageContent() {
       await new Promise((resolve, reject) => {
         img.onload = resolve;
         img.onerror = reject;
-        // Use the PNG file from public folder
-        img.src = '/Gaming+-Welcoming-arabic-1.png';
+        // Use the appropriate PNG file based on template language selection
+        img.src = templateLanguage === 'ar' ? '/WelcomingArabic.png' : '/WelcomingEnglish.png';
       });
       
       // Set canvas size to match the original image dimensions
@@ -64,38 +65,57 @@ function TemplatePageContent() {
       
       // Calculate text positions based on image dimensions
       const centerX = canvas.width / 2;
-      const nameY = canvas.height / 2 - 370; // Position for name
-      const roleY = canvas.height / 2 + 100; // Moved down by 100px from center
+      const nameY = canvas.height / 2 - 450; // Position for name
+      const roleY = canvas.height / 2 + 300; // Moved down by 300px from center
       
-      // Add main name text
-      ctx.fillStyle = '#FFFFFF';
-      const nameFontSize = 72;
-      ctx.font = `bold ${nameFontSize}px "PixelAE", monospace`;
+      // Get the appropriate name and role based on template language
+      const displayName = templateLanguage === 'ar' 
+        ? `${selectedMember.Ar_First_Name || selectedMember.En_First_Name} ${selectedMember.Ar_Last_Name || selectedMember.En_Last_Name}`
+        : `${selectedMember.En_First_Name} ${selectedMember.En_Last_Name}`;
+      
+      // Show both Arabic and English roles in both versions
+      const arRole = selectedMember.Ar_Role;
+      const enRole = selectedMember.En_Role;
+      
+      console.log('Display Data:', { displayName, arRole, enRole, selectedMember }); // Debug log
+      
+      // Set text rendering properties
+      ctx.textBaseline = 'middle';
+      
+      // Add main name text with PixelAE-Bold font, brand red color, and maximum size
+      ctx.fillStyle = '#ec0144'; // Brand red color from identity
+      const nameFontSize = 150; // Maximum size for bold appearance
+      ctx.font = `900 ${nameFontSize}px "PixelAE-Bold", "PixelAE", monospace`; // Use PixelAE-Bold font first
       ctx.textAlign = 'center';
-      ctx.shadowColor = '#ec0144';
+      ctx.shadowColor = '#000000'; // Black shadow for contrast
       ctx.shadowBlur = 10;
-      ctx.shadowOffsetX = 2;
-      ctx.shadowOffsetY = 2;
-      ctx.fillText(name, centerX, nameY);
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 3;
+      
+      // Remove stroke - just fill text
+      ctx.fillText(displayName, centerX, nameY);
 
-      // Add role text in the middle of the image
-      if (selectedMember?.Role) {
-        ctx.fillStyle = '#21d083'; // Green color for role
-        const roleFontSize = 64; // Increased from 48
-        ctx.font = `bold ${roleFontSize}px "PixelAE", monospace`;
-        ctx.shadowColor = '#21d083';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 2;
+      // Add role text with PixelAE font and brand red color
+      if (arRole || enRole) {
+        ctx.fillStyle = '#ec0144'; // Same brand red color for consistency
+        const roleFontSize = 130; // Large size for roles
+        ctx.font = `400 ${roleFontSize}px "PixelAE", monospace`; // PixelAE font
+        ctx.shadowColor = '#000000'; // Black shadow for role text
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 3;
+        ctx.shadowOffsetY = 3;
         
-        // Display role on first line
-        ctx.fillText(selectedMember.Role, centerX, roleY - 40);
+        // Remove stroke - just fill text for roles
         
-        // Display committee on second line if available
-        if (selectedMember.Committee?.["Name"]) {
-          const committeeFontSize = 52; // Increased from 36
-          ctx.font = `bold ${committeeFontSize}px "PixelAE", monospace`;
-          ctx.fillText(`in the ${selectedMember.Committee["Name"]} Committee`, centerX, roleY + 40);
+        // Display Arabic role if available
+        if (arRole) {
+          ctx.fillText(arRole, centerX, roleY - 60);
+        }
+        
+        // Display English role if available  
+        if (enRole) {
+          const enRoleY = arRole ? roleY + 130 : roleY;
+          ctx.fillText(enRole, centerX, enRoleY);
         }
       }
 
@@ -185,14 +205,45 @@ function TemplatePageContent() {
           </p>
         </motion.div>
 
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-8 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
+            className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-8 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300 relative z-50"
           >
             <div className="mb-6">
+              {/* Template Language Selection */}
+              <div className="mb-6">
+                <label className={`block text-white text-lg font-semibold mb-3 ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}>
+                  {language === 'ar' ? 'اختر لغة القالب:' : 'Choose Template Language:'}
+                </label>
+                <div className="flex gap-4 justify-center">
+                  <button
+                    onClick={() => setTemplateLanguage('ar')}
+                    className={`px-6 py-3 rounded-lg font-bold transition-all duration-300 ${
+                      templateLanguage === 'ar'
+                        ? 'bg-primary-pink text-white'
+                        : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    } ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}
+                  >
+                    العربية
+                  </button>
+                  <button
+                    onClick={() => setTemplateLanguage('en')}
+                    className={`px-6 py-3 rounded-lg font-bold transition-all duration-300 ${
+                      templateLanguage === 'en'
+                        ? 'bg-primary-pink text-white'
+                        : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    } ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}
+                  >
+                    English
+                  </button>
+                </div>
+              </div>
+
               <label htmlFor="name" className={`block text-white text-lg font-semibold mb-3 ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}>
@@ -253,7 +304,7 @@ function TemplatePageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="mt-8 bg-gray-900/50 backdrop-blur-sm rounded-2xl p-8 border border-accent-green/20"
+              className="mt-8 bg-gray-900/50 backdrop-blur-sm rounded-2xl p-8 border border-accent-green/20 relative z-0"
             >
               <h3 className={`text-2xl font-bold text-accent-green mb-4 text-center ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'

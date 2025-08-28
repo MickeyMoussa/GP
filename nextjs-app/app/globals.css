@@ -9,6 +9,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "PixelAE";
+  src: url("/fonts/PixelAE-Bold.ttf") format("truetype");
+  font-weight: 900;               /* the heavy cut */
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Load Mokhtar font for Arabic */
 @font-face {
   font-family: 'Mokhtar';
@@ -217,7 +225,17 @@
   --content-blue: #03e0de;
   --content: #03e0de;
   --content-orange: #cb01b6;
+
+  /* Entrepreneurship Color Palette */
+  --entrepreneurship-green: #076653;
+  --entrepreneurship-cream: #fffdee;
+  --entrepreneurship-light-green: #e2fbce;
+  --entrepreneurship-dark-green: #06231d;
+  --entrepreneurship-gray: #272727;
+  --entrepreneurship-lime: #e2ef26;
+
 }
+
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -427,6 +445,31 @@
   color: var(--heritage-dark);
 }
 
+/* Entrepreneurship Color Utilities */
+.text-entrepreneurship-green {
+  color: var(--entrepreneurship-green);
+}
+
+.text-entrepreneurship-cream {
+  color: var(--entrepreneurship-cream);
+}
+
+.text-entrepreneurship-light-green {
+  color: var(--entrepreneurship-light-green);
+}
+
+.text-entrepreneurship-dark-green {
+  color: var(--entrepreneurship-dark-green);
+}
+
+.text-entrepreneurship-gray {
+  color: var(--entrepreneurship-gray);
+}
+
+.text-entrepreneurship-lime {
+  color: var(--entrepreneurship-lime);
+}
+
 /* Background color utilities */
 .bg-primary-pink {
   background-color: var(--primary-pink);
@@ -578,6 +621,31 @@
 
 .bg-heritage-dark {
   background-color: var(--heritage-dark);
+}
+
+/* Entrepreneurship Background Color Utilities */
+.bg-entrepreneurship-green {
+  background-color: var(--entrepreneurship-green);
+}
+
+.bg-entrepreneurship-cream {
+  background-color: var(--entrepreneurship-cream);
+}
+
+.bg-entrepreneurship-light-green {
+  background-color: var(--entrepreneurship-light-green);
+}
+
+.bg-entrepreneurship-dark-green {
+  background-color: var(--entrepreneurship-dark-green);
+}
+
+.bg-entrepreneurship-gray {
+  background-color: var(--entrepreneurship-gray);
+}
+
+.bg-entrepreneurship-lime {
+  background-color: var(--entrepreneurship-lime);
 }
 
 /* Border color utilities */

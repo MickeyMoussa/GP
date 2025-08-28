@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase, Member } from '../lib/supabase';
+import { Member } from '../lib/supabase';
 import { useTranslation } from '../hooks/useLanguage';
 
 interface SearchableDropdownProps {
@@ -22,71 +22,34 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Fetch members from Supabase
+  // Fetch members from API endpoint
   useEffect(() => {
     const fetchMembers = async () => {
-      console.log('Starting to fetch members...');
+      console.log('Starting to fetch members from API...');
       setLoading(true);
       setError(null);
       
       try {
-        console.log('Attempting to connect to GamingPlusMember table...');
+        const response = await fetch('/api/members');
         
-        // Use manual join approach (more reliable)
-        const result = await supabase
-          .from('GamingPlusMember')
-          .select(`
-            Member_Id, 
-            First_Name, 
-            Last_Name, 
-            Role,
-            "Committee ID"
-          `)
-          .order('First_Name', { ascending: true });
-
-        if (result.error) {
-          console.error('Supabase error:', result.error);
-          setError(`Database error: ${result.error.message}`);
-          setMembers([]);
-          return;
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
         }
 
-        // Fetch committee data separately
-        const committeeIds = [...new Set(result.data?.map(m => m["Committee ID"]).filter(Boolean))];
-        let committees: any[] = [];
+        const result = await response.json();
         
-        if (committeeIds.length > 0) {
-          const committeeResult = await supabase
-            .from('Committee')
-            .select('"Committe Id", Name')
-            .in('"Committe Id"', committeeIds);
-          
-          if (committeeResult.error) {
-            console.error('Committee fetch error:', committeeResult.error);
-            // Continue without committee data
-          } else {
-            committees = committeeResult.data || [];
-          }
+        if (!result.success) {
+          throw new Error(result.error || 'Failed to fetch members');
         }
 
-        // Combine the data with proper typing
-        const membersWithCommittees: Member[] = (result.data || []).map(member => ({
-          Member_Id: member.Member_Id,
-          First_Name: member.First_Name,
-          Last_Name: member.Last_Name,
-          Role: member.Role,
-          "Committee ID": member["Committee ID"],
-          Committee: committees.find(c => c["Committe Id"] === member["Committee ID"]) || null
-        }));
-
-        console.log('Successfully fetched members:', membersWithCommittees.length, 'records');
-        console.log('Sample data with committee:', JSON.stringify(membersWithCommittees.slice(0, 3), null, 2));
-        setMembers(membersWithCommittees);
+        console.log('Successfully fetched members:', result.count, 'records');
+        setMembers(result.data);
         setError(null);
 
       } catch (error: any) {
-        console.error('Network or other error:', error);
-        setError(`Connection error: ${error?.message || String(error)}`);
+        console.error('Error fetching members:', error);
+        setError(`Failed to load members: ${error?.message || String(error)}`);
         setMembers([]);
       } finally {
         setLoading(false);
@@ -99,16 +62,21 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
   // Filter members based on search term
   useEffect(() => {
     if (searchTerm) {
-      const filtered = members.filter(member =>
-        member.First_Name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (member.Role && member.Role.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (member.Last_Name && member.Last_Name.toLowerCase().includes(searchTerm.toLowerCase()))
-      );
+      const filtered = members.filter(member => {
+        // Get the appropriate name and role based on language
+        const firstName = language === 'ar' && member.Ar_First_Name ? member.Ar_First_Name : member.En_First_Name;
+        const lastName = language === 'ar' && member.Ar_Last_Name ? member.Ar_Last_Name : member.En_Last_Name;
+        const role = language === 'ar' && member.Ar_Role ? member.Ar_Role : member.En_Role;
+        
+        return firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (role && role.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (lastName && lastName.toLowerCase().includes(searchTerm.toLowerCase()));
+      });
       setFilteredMembers(filtered);
     } else {
       setFilteredMembers(members);
     }
-  }, [searchTerm, members]);
+  }, [searchTerm, members, language]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -123,7 +91,11 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
   }, []);
 
   const handleSelectMember = (m: Member) => {
-    const fullName = `${m.First_Name}${m.Last_Name ? ` ${m.Last_Name}` : ''}`;
+    // Get the appropriate name based on language
+    const firstName = language === 'ar' && m.Ar_First_Name ? m.Ar_First_Name : m.En_First_Name;
+    const lastName = language === 'ar' && m.Ar_Last_Name ? m.Ar_Last_Name : m.En_Last_Name;
+    const fullName = `${firstName}${lastName ? ` ${lastName}` : ''}`;
+    
     setSearchTerm(fullName);
     setSelectedMember(m);
     onChange(fullName);
@@ -135,7 +107,9 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
     setSearchTerm(v);
     // Check if the typed value matches any member
     const matchingMember = members.find(m => {
-      const fullName = `${m.First_Name}${m.Last_Name ? ` ${m.Last_Name}` : ''}`;
+      const firstName = language === 'ar' && m.Ar_First_Name ? m.Ar_First_Name : m.En_First_Name;
+      const lastName = language === 'ar' && m.Ar_Last_Name ? m.Ar_Last_Name : m.En_Last_Name;
+      const fullName = `${firstName}${lastName ? ` ${lastName}` : ''}`;
       return fullName === v;
     });
     setSelectedMember(matchingMember || null);
@@ -201,7 +175,7 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute z-50 w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+            className="absolute z-[200] w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto"
           >
             {loading ? (
               <div className="px-4 py-3 text-gray-400">
@@ -221,23 +195,30 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
                 <div className="px-4 py-2 text-xs text-gray-500 border-b border-gray-700">
                   {filteredMembers.length} {language === 'ar' ? 'عضو' : 'members'} found
                 </div>
-                {filteredMembers.map((member) => (
-                  <motion.div
-                    key={member.Member_Id}
-                    whileHover={{ backgroundColor: 'rgba(236, 1, 68, 0.1)' }}
-                    className="px-4 py-3 cursor-pointer text-white hover:bg-primary-pink/10 transition-colors duration-200"
-                    onClick={() => handleSelectMember(member)}
-                  >
-                    <div className={`${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
-                      <div className="font-semibold">
-                        {member.First_Name} {member.Last_Name && member.Last_Name}
+                {filteredMembers.map((member) => {
+                  // Get the appropriate name and role based on language
+                  const firstName = language === 'ar' && member.Ar_First_Name ? member.Ar_First_Name : member.En_First_Name;
+                  const lastName = language === 'ar' && member.Ar_Last_Name ? member.Ar_Last_Name : member.En_Last_Name;
+                  const role = language === 'ar' && member.Ar_Role ? member.Ar_Role : member.En_Role;
+                  
+                  return (
+                    <motion.div
+                      key={member.Member_Id}
+                      whileHover={{ backgroundColor: 'rgba(236, 1, 68, 0.1)' }}
+                      className="px-4 py-3 cursor-pointer text-white hover:bg-primary-pink/10 transition-colors duration-200"
+                      onClick={() => handleSelectMember(member)}
+                    >
+                      <div className={`${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
+                        <div className="font-semibold">
+                          {firstName} {lastName && lastName}
+                        </div>
+                        {role && (
+                          <div className="text-sm text-gray-400">{role}</div>
+                        )}
                       </div>
-                      {member.Role && (
-                        <div className="text-sm text-gray-400">{member.Role}</div>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </>
             ) : (
               <div className={`px-4 py-3 text-gray-400 ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>

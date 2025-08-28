@@ -42,7 +42,7 @@ export default function BackgroundParticles() {
           particles.current.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 6 + 3, // 3-9px particles
+          size: Math.random() * 12 + 9, // 9-21px particles
           speedX: (Math.random() - 0.5) * 0.3,
           speedY: (Math.random() - 0.5) * 0.3,
           opacity: baseOpacity,
@@ -60,9 +60,10 @@ export default function BackgroundParticles() {
         // Create gradient for each particle for glow effect
         const gradient = ctx.createRadialGradient(
           particle.x, particle.y, 0,
-          particle.x, particle.y, particle.size * 2
+          particle.x, particle.y, particle.size * 4
         );
         gradient.addColorStop(0, particle.color);
+        gradient.addColorStop(0.3, `rgba(255, 255, 255, ${particle.opacity * 0.5})`); // White layer
         gradient.addColorStop(1, 'rgba(236, 1, 68, 0)'); // NEW primary pink fade
         
         ctx.fillStyle = gradient;

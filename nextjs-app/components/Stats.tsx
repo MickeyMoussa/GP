@@ -105,9 +105,9 @@ const StatCard = ({
   return (
     <div
       ref={cardRef}
-      className=" backdrop-blur-md border border-primary-pink/20 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+      className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
     >
-      {icon && <div className="mb-4 flex justify-center">{icon}</div>}
+      {icon && <div className="mb-2 flex justify-center">{icon}</div>}
       <div className="relative stats-card-container">
         <StatNumber number={number} prefix={prefix} suffix={suffix} />
         <div className="stats-card-underline"></div>

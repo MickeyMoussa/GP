@@ -48,10 +48,10 @@ export default function About() {
         </div>
         
         <div className="grid md:grid-cols-2 gap-12">
-          {/* About KFUPM Gaming+ with NEW colors */}
+          {/* About KFUPM Gaming+ with exact registration card colors */}
           <div 
             ref={gamingPlusRef}
-            className=" backdrop-blur-md border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+            className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
           >
             <div className="flex justify-end mb-4">
               <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
@@ -72,13 +72,13 @@ export default function About() {
             </div>
           </div>
 
-          {/* KFUPM Gaming+ Vision with NEW colors */}
+          {/* KFUPM Gaming+ Vision with exact registration card colors */}
           <div 
             ref={visionRef}
-            className=" backdrop-blur-md border border-accent-cyan/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-accent-cyan/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+            className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
           >
             <div className="flex justify-end mb-4">
-              <FaQuoteRight className="text-accent-cyan text-3xl group-hover:scale-110 transition-transform duration-300" />
+              <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
             </div>
             <div className="stats-card-container text-right">
               <h3 className={`text-3xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight text-right ${
@@ -92,19 +92,19 @@ export default function About() {
               {t('about.visionDescription')}
             </p>
             <div className="flex justify-start">
-              <FaQuoteLeft className="text-accent-cyan text-3xl group-hover:scale-110 transition-transform duration-300" />
+              <FaQuoteLeft className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
             </div>
           </div>
         </div>
 
-        {/* Why Gaming+ Section with NEW colors */}
+        {/* Why Gaming+ Section with exact registration card colors */}
         <div 
           ref={whyGamingRef}
           id="why-gaming"
-          className="mt-16 backdrop-blur-md border border-accent-green/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-accent-green/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
         >
           <div className="flex justify-end mb-4">
-            <FaQuoteRight className="text-accent-green text-3xl group-hover:scale-110 transition-transform duration-300" />
+            <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
           </div>
           
           <div className="stats-card-container text-right">
@@ -165,18 +165,18 @@ export default function About() {
           </div>
           
           <div className="flex justify-start mt-4">
-            <FaQuoteLeft className="text-accent-green text-3xl group-hover:scale-110 transition-transform duration-300" />
+            <FaQuoteLeft className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
           </div>
         </div>
 
-        {/* Why KFUPM Section with NEW colors */}
+        {/* Why KFUPM Section with exact registration card colors */}
         <div 
           ref={whyKFUPMRef}
           id='why-KFUPM'
-          className="mt-16  backdrop-blur-md border border-secondary-purple/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-secondary-purple/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
         >
           <div className="flex justify-end mb-4">
-            <FaQuoteRight className="text-secondary-purple text-3xl group-hover:scale-110 transition-transform duration-300" />
+            <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
           </div>
           
           <div className="stats-card-container text-right">
@@ -233,17 +233,16 @@ export default function About() {
           </div>
           
           <div className="flex justify-start mt-4">
-            <FaQuoteLeft className="text-secondary-purple text-3xl group-hover:scale-110 transition-transform duration-300" />
+            <FaQuoteLeft className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
           </div>
         </div>
         
-        {/* Event Goals Section with NEW colors */}
+        {/* Event Goals Section with exact registration card colors */}
         <div 
           ref={eventGoalsRef}
           id='event-goals'
-          className="mt-16 backdrop-blur-md border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
         >
-          {/* ...existing quote and title structure with updated colors... */}
           <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
           </div>

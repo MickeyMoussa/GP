@@ -9,13 +9,15 @@ const FeatureCard = ({
   title, 
   description, 
   icon, 
-  color, 
+  color,
+  titleColor,
   animationType = 'fade-in-up'
 }: { 
   title: string; 
   description: string; 
   icon: React.ReactNode; 
   color: string; 
+  titleColor?: string;
   animationType?: string;
 }) => {
   const { language } = useTranslation();
@@ -24,16 +26,16 @@ const FeatureCard = ({
   return (
     <div 
       ref={cardRef}
-      className=" backdrop-blur-md border border-primary-pink/15 rounded-2xl p-6 flex flex-col items-center md:items-start shadow-lg hover:shadow-xl hover:border-primary-pink/30 transition-all duration-300 opacity-0 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+      className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 flex flex-col items-center md:items-start shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
     >
       <div className={`w-16 h-16 ${color} rounded-full flex items-center justify-center shadow-md shadow-black/20 group-hover:scale-110 transition-transform duration-300`}>
         {icon}
       </div>
       <div className="w-full">
         <div className="stats-card-container text-center md:text-right">
-            <h3 className={`text-2xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] via-[#cb01b6] to-[#ec0144] px-4 py-2 leading-tight ${
+            <h3 className={`text-2xl font-bold mb-2 px-4 py-2 leading-tight ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-            }`}>{title}</h3>
+            }`} style={{ color: titleColor || '#cb01b6' }}>{title}</h3>
           <div className="stats-card-underline"></div>
         </div>
         <p className={`text-gray-300 text-center md:text-right mt-3 group-hover:text-primary-pink transition-colors duration-300 ${
@@ -53,48 +55,54 @@ export default function Features() {
     {
       title: t('features.gameDev.title'),
       description: t('features.gameDev.description'),
-      icon: <FaGamepad size={28} className="text-gamedev-blue" />,
+      icon: <FaGamepad size={28} className="text-[#cefe1c]" />,
       color: "bg-gamedev-blue/20 border-gamedev-blue/30",
+      titleColor: "#4f9eff",
       id: "game-dev",
       animationType: "slide-in-left"
     },
     {      
       title: t('features.esports.title'),
       description: t('features.esports.description'),
-      icon: <FaTrophy size={28} className="text-esports-purple" />,
+      icon: <FaTrophy size={28} className="text-[#d3fc72]" />,
       color: "bg-esports-purple/20 border-esports-purple/30",
+      titleColor: "#9945ff",
       id: "esports",
       animationType: "bounce-in"
     },
     {
       title: t('features.contentCreation.title'),
       description: t('features.contentCreation.description'),
-      icon: <FaVideo size={28} className="text-content-creator-red" />,
+      icon: <FaVideo size={28} className="text-[#f0ebe5]" />,
       color: "bg-content-creator-red/20 border-content-creator-red/30",
+      titleColor: "#ff4444",
       id: "content",
       animationType: "slide-in-right"
     },
     {
       title: t('features.research.title'),
       description: t('features.research.description'),
-      icon: <FaLightbulb size={28} className="text-research-purple" />,
+      icon: <FaLightbulb size={28} className="text-[#0073ff]" />,
       color: "bg-research-purple/20 border-research-purple/30",
+      titleColor: "#b19cd9",
       id: "research",
       animationType: "rotate-in"
     },
     {
       title: t('features.heritage.title'),
       description: t('features.heritage.description'),
-      icon: <FaLandmark size={28} className="text-heritage-tan" />,
+      icon: <FaLandmark size={28} className="text-[#f3efdc]" />,
       color: "bg-heritage-tan/20 border-heritage-tan/30",
+      titleColor: "#d2b48c",
       id: "heritage",
       animationType: "fade-in-scale"
     },
     {
       title: t('features.entrepreneurship.title'),
       description: t('features.entrepreneurship.description'),
-      icon: <FaChartLine size={28} className="text-secondary-purple" />,
-      color: "bg-secondary-purple/20 border-secondary-purple/30",
+      icon: <FaChartLine size={28} className="text-[#e2ef26]" />,
+      color: "bg-entrepreneurship-green/20 border-entrepreneurship-green/30",
+      titleColor: "#00b894",
       id: "entrepreneurship",
       animationType: "slide-in-left"
     }
@@ -140,6 +148,7 @@ export default function Features() {
                 icon={feature.icon}
                 color={feature.color}
                 animationType={feature.animationType}
+                titleColor={feature.titleColor}
               />
             </div>
           ))}

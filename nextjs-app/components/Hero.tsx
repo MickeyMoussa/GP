@@ -1,6 +1,7 @@
 "use client";
 
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
@@ -94,15 +95,33 @@ export default function Hero() {
             <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-lg aspect-square animate-float">
               {/* Background with NEW gradient colors */}
               <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
-              <div className="relative backdrop-blur-sm border border-primary-pink/15 rounded-2xl p-4 sm:p-6 md:p-8 w-full h-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-300" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}>
-                <Image 
-                  src="/Secondary logo.png" 
-                  alt="Gaming Plus KFUPM" 
-                  width={400}
-                  height={400}
-                  className="object-contain w-full h-full"
-                  priority
-                />
+              <div className="relative backdrop-blur-sm border border-primary-pink/15 rounded-2xl p-4 sm:p-6 md:p-8 w-full h-full flex items-center justify-center shadow-lg transition-transform duration-300 group" style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}>
+                <motion.div
+                  whileHover={{ 
+                    scale: 1.05,
+                    rotate: [0, -2, 2, -1, 1, 0],
+                    filter: "brightness(1.1) saturate(1.2)"
+                  }}
+                  transition={{ 
+                    type: 'spring', 
+                    stiffness: 400, 
+                    damping: 20,
+                    rotate: {
+                      duration: 0.8,
+                      ease: "easeInOut"
+                    }
+                  }}
+                  className="w-full h-full"
+                >
+                  <Image 
+                    src="/Secondary logo.png" 
+                    alt="Gaming Plus KFUPM" 
+                    width={400}
+                    height={400}
+                    className="object-contain w-full h-full hover:drop-shadow-[0_0_20px_rgba(236,1,68,0.4)] transition-all duration-500"
+                    priority
+                  />
+                </motion.div>
               </div>
             </div>
           </div>
