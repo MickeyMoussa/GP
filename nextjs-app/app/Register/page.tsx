@@ -692,8 +692,255 @@ function RegistrationFormContent() {
                   )}
                 </div>
 
-                {/* ...existing form fields... */}
+                {/* Last Name */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'اسمك الأخير *' : 'Last Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.lastName}
+                    onChange={(e) => handleInputChange('lastName', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.lastName ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.lastName ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'أدخل اسمك الأخير' : 'Enter your last name'}
+                  />
+                  {errors.lastName && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.lastName}
+                    </p>
+                  )}
+                </div>
 
+                {/* University Level */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'المستوى الجامعي *' : 'University Level *'}
+                  </label>
+                  <select
+                    value={formData.universityLevel}
+                    onChange={(e) => handleInputChange('universityLevel', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.universityLevel ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.universityLevel ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                  >
+                    <option value="">
+                      {language === 'ar' ? 'اختر المستوى الجامعي' : 'Select University Level'}
+                    </option>
+                    {universityLevels[language].map((level, index) => (
+                      <option key={index} value={level}>
+                        {level}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.universityLevel && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.universityLevel}
+                    </p>
+                  )}
+                </div>
+
+                {/* Gender */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'الجنس *' : 'Gender *'}
+                  </label>
+                  <select
+                    value={formData.gender}
+                    onChange={(e) => handleInputChange('gender', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.gender ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.gender ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                  >
+                    <option value="">
+                      {language === 'ar' ? 'اختر الجنس' : 'Select Gender'}
+                    </option>
+                    {genderOptions[language].map((gender, index) => (
+                      <option key={index} value={gender}>
+                        {gender}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.gender && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.gender}
+                    </p>
+                  )}
+                </div>
+
+                {/* University ID */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'الرقم الجامعي *' : 'University ID *'}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.universityId}
+                    onChange={(e) => handleInputChange('universityId', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.universityId ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.universityId ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'أدخل الرقم الجامعي (9 أرقام)' : 'Enter University ID (9 digits)'}
+                    maxLength={9}
+                  />
+                  {errors.universityId && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.universityId}
+                    </p>
+                  )}
+                </div>
+
+                {/* Major */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'التخصص *' : 'Major *'}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.major}
+                    onChange={(e) => handleInputChange('major', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.major ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.major ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'أدخل تخصصك' : 'Enter your major'}
+                  />
+                  {errors.major && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.major}
+                    </p>
+                  )}
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'الإيميل *' : 'Email *'}
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.email ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.email ? '#ef4444' : '#374151'}
+                    dir="ltr"
+                    placeholder={language === 'ar' ? 'أدخل الإيميل' : 'Enter your email'}
+                  />
+                  {errors.email && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                {/* Phone Number */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'رقم الجوال *' : 'Phone Number *'}
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      value={formData.countryCode}
+                      onChange={(e) => handleInputChange('countryCode', e.target.value)}
+                      className={`px-3 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                      }`}
+                      style={{ minWidth: '120px' }}
+                      onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                      onBlur={(e) => e.target.style.borderColor = '#374151'}
+                    >
+                      {countryCodes.map((country) => (
+                        <option key={country.code} value={country.code}>
+                          {country.flag} {country.code}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="tel"
+                      value={formData.phoneNumber}
+                      onChange={(e) => handleInputChange('phoneNumber', e.target.value)}
+                      className={`flex-1 px-4 py-3 bg-gray-800/70 border ${
+                        errors.phoneNumber ? 'border-red-500' : 'border-gray-700'
+                      } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}
+                      onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                      onBlur={(e) => e.target.style.borderColor = errors.phoneNumber ? '#ef4444' : '#374151'}
+                      dir="ltr"
+                      placeholder={language === 'ar' ? 'رقم الجوال' : 'Phone number'}
+                    />
+                  </div>
+                  {errors.phoneNumber && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.phoneNumber}
+                    </p>
+                  )}
+                </div>
+
+                {/* Availability for BBBG 2.5.1 */}
+                <div className="md:col-span-2">
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'هل أنت متفرغ للمشاركة في 2.5.1؟' : 'Are you available to participate in 2.5.1?'}
+                  </label>
+                  <textarea
+                    value={formData.availability251}
+                    onChange={(e) => handleInputChange('availability251', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    rows={3}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'أدخل مدى توفرك للمشاركة' : 'Enter your availability'}
+                  />
+                </div>
               </div>
 
               <div className="flex justify-center mt-12">
@@ -712,7 +959,854 @@ function RegistrationFormContent() {
             </motion.div>
           )}
 
-          {/* ...existing Part 2 and Part 3 components... */}
+          {/* Part 2: Survey Introduction */}
+          {currentPart === 2 && (
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-12 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
+            >
+              <h2 className={`text-3xl font-bold text-white mb-12 text-center ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}>
+                {language === 'ar' ? 'الجزء الثاني: مقدمة الاستبيان' : 'Part Two: Survey Introduction'}
+              </h2>
+
+              <div className="space-y-8">
+                {/* Gaming Relation */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'ما علاقتك بالألعاب؟ *' : 'What is your relationship with gaming? *'}
+                  </label>
+                  <textarea
+                    value={formData.gamingRelation}
+                    onChange={(e) => handleInputChange('gamingRelation', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.gamingRelation ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    rows={4}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.gamingRelation ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'اشرح علاقتك بالألعاب وتجربتك معها' : 'Explain your relationship with gaming and your experience'}
+                  />
+                  {errors.gamingRelation && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.gamingRelation}
+                    </p>
+                  )}
+                </div>
+
+                {/* Gaming Events Attendance */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'هل حضرت أحداث ألعاب من قبل؟ *' : 'Have you attended gaming events before? *'}
+                  </label>
+                  <textarea
+                    value={formData.attendedGamingEvents}
+                    onChange={(e) => handleInputChange('attendedGamingEvents', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.attendedGamingEvents ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    rows={4}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.attendedGamingEvents ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'اشرح تجربتك في حضور أحداث الألعاب، أو اكتب "لا" إذا لم تحضر من قبل' : 'Describe your experience attending gaming events, or write "No" if you haven\'t attended before'}
+                  />
+                  {errors.attendedGamingEvents && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.attendedGamingEvents}
+                    </p>
+                  )}
+                </div>
+
+                {/* LinkedIn Profile */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'رابط ملفك الشخصي على LinkedIn' : 'LinkedIn Profile URL'}
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.linkedinProfile}
+                    onChange={(e) => handleInputChange('linkedinProfile', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = '#374151'}
+                    dir="ltr"
+                    placeholder={language === 'ar' ? 'https://linkedin.com/in/username' : 'https://linkedin.com/in/username'}
+                  />
+                </div>
+
+                {/* CV File Upload */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'رفع السيرة الذاتية (PDF)' : 'Upload CV (PDF)'}
+                  </label>
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-pink file:text-white hover:file:bg-primary-pink/80 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = '#374151'}
+                  />
+                  <p className={`text-gray-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                    {language === 'ar' ? 'الحد الأقصى: 5MB' : 'Max size: 5MB'}
+                  </p>
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}
+                  </label>
+                  <textarea
+                    value={formData.notes}
+                    onChange={(e) => handleInputChange('notes', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    rows={4}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    placeholder={language === 'ar' ? 'أي ملاحظات إضافية تود إضافتها' : 'Any additional notes you would like to add'}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-between mt-12">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setCurrentPart(1)}
+                  className={`px-8 py-4 bg-gray-700 text-white font-bold text-lg rounded-lg transition-all duration-300 hover:bg-gray-600 ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  {language === 'ar' ? 'العودة للجزء الأول' : 'Back to Part One'}
+                </motion.button>
+                
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setCurrentPart(3)}
+                  className={`px-8 py-4 gaming-gradient text-white font-bold text-lg rounded-lg transition-all duration-300 hover:shadow-lg ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  {language === 'ar' ? 'المتابعة للجزء الثالث' : 'Continue to Part Three'}
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Part 3: Survey */}
+          {currentPart === 3 && (
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-12 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
+            >
+              <h2 className={`text-3xl font-bold text-white mb-12 text-center ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}>
+                {language === 'ar' ? 'الجزء الثالث: الاستبيان' : 'Part Three: Survey'}
+              </h2>
+
+              <div className="space-y-8">
+                {/* Team Preferences Section */}
+                <div className="border-b border-gray-700 pb-8">
+                  <h3 className={`text-2xl font-bold text-white mb-6 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'أفضلياتك للفرق' : 'Team Preferences'}
+                  </h3>
+
+                  {/* First Choice */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'الرغبة الأولى *' : 'First Choice *'}
+                      </label>
+                      <select
+                        value={formData.firstChoice}
+                        onChange={(e) => handleInputChange('firstChoice', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.firstChoice ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.firstChoice ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                      >
+                        <option value="">
+                          {language === 'ar' ? 'اختر الفريق' : 'Select Team'}
+                        </option>
+                        {getAvailableTeams('first').map((team, index) => (
+                          <option key={index} value={team}>
+                            {team}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.firstChoice && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.firstChoice}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 
+                          (formData.firstChoice ? `لماذا اخترت فريق ${formData.firstChoice}؟ *` : 'سبب الاختيار *') :
+                          (formData.firstChoice ? `Why did you choose ${formData.firstChoice}? *` : 'Reason for choice *')
+                        }
+                      </label>
+                      <textarea
+                        value={formData.firstChoiceReason}
+                        onChange={(e) => handleInputChange('firstChoiceReason', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.firstChoiceReason ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={3}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.firstChoiceReason ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح سبب اختيارك لهذا الفريق' : 'Explain why you chose this team'}
+                      />
+                      {errors.firstChoiceReason && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.firstChoiceReason}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Second Choice */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'الرغبة الثانية *' : 'Second Choice *'}
+                      </label>
+                      <select
+                        value={formData.secondChoice}
+                        onChange={(e) => handleInputChange('secondChoice', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.secondChoice ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.secondChoice ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                      >
+                        <option value="">
+                          {language === 'ar' ? 'اختر الفريق' : 'Select Team'}
+                        </option>
+                        {getAvailableTeams('second').map((team, index) => (
+                          <option key={index} value={team}>
+                            {team}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.secondChoice && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.secondChoice}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 
+                          (formData.secondChoice ? `لماذا اخترت فريق ${formData.secondChoice}؟ *` : 'سبب الاختيار *') :
+                          (formData.secondChoice ? `Why did you choose ${formData.secondChoice}? *` : 'Reason for choice *')
+                        }
+                      </label>
+                      <textarea
+                        value={formData.secondChoiceReason}
+                        onChange={(e) => handleInputChange('secondChoiceReason', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.secondChoiceReason ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={3}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.secondChoiceReason ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح سبب اختيارك لهذا الفريق' : 'Explain why you chose this team'}
+                      />
+                      {errors.secondChoiceReason && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.secondChoiceReason}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Third Choice */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'الرغبة الثالثة *' : 'Third Choice *'}
+                      </label>
+                      <select
+                        value={formData.thirdChoice}
+                        onChange={(e) => handleInputChange('thirdChoice', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.thirdChoice ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.thirdChoice ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                      >
+                        <option value="">
+                          {language === 'ar' ? 'اختر الفريق' : 'Select Team'}
+                        </option>
+                        {getAvailableTeams('third').map((team, index) => (
+                          <option key={index} value={team}>
+                            {team}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.thirdChoice && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.thirdChoice}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 
+                          (formData.thirdChoice ? `لماذا اخترت فريق ${formData.thirdChoice}؟ *` : 'سبب الاختيار *') :
+                          (formData.thirdChoice ? `Why did you choose ${formData.thirdChoice}? *` : 'Reason for choice *')
+                        }
+                      </label>
+                      <textarea
+                        value={formData.thirdChoiceReason}
+                        onChange={(e) => handleInputChange('thirdChoiceReason', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.thirdChoiceReason ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={3}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.thirdChoiceReason ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح سبب اختيارك لهذا الفريق' : 'Explain why you chose this team'}
+                      />
+                      {errors.thirdChoiceReason && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.thirdChoiceReason}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Current Team Status */}
+                <div>
+                  <label className={`block text-white text-lg font-semibold mb-3 ${
+                    language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                  }`}>
+                    {language === 'ar' ? 'هل أنت عضو في أي فريق حالياً؟ *' : 'Are you currently a member of any team? *'}
+                  </label>
+                  <select
+                    value={formData.currentTeamStatus}
+                    onChange={(e) => handleInputChange('currentTeamStatus', e.target.value)}
+                    className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                      errors.currentTeamStatus ? 'border-red-500' : 'border-gray-700'
+                    } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}
+                    onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                    onBlur={(e) => e.target.style.borderColor = errors.currentTeamStatus ? '#ef4444' : '#374151'}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                  >
+                    <option value="">
+                      {language === 'ar' ? 'اختر' : 'Select'}
+                    </option>
+                    {currentTeamOptions[language].map((option, index) => (
+                      <option key={index} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.currentTeamStatus && (
+                    <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                      {errors.currentTeamStatus}
+                    </p>
+                  )}
+                </div>
+
+                {/* Follow-up question if user is currently in a team */}
+                {((formData.currentTeamStatus === 'نعم' && language === 'ar') || 
+                  (formData.currentTeamStatus === 'Yes' && language === 'en')) && (
+                  <div>
+                    <label className={`block text-white text-lg font-semibold mb-3 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'ما هو الحدث ودورك فيه؟ *' : 'What is the event and your role in it? *'}
+                    </label>
+                    <textarea
+                      value={formData.currentEventAndRole}
+                      onChange={(e) => handleInputChange('currentEventAndRole', e.target.value)}
+                      className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                        errors.currentEventAndRole ? 'border-red-500' : 'border-gray-700'
+                      } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}
+                      rows={3}
+                      onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                      onBlur={(e) => e.target.style.borderColor = errors.currentEventAndRole ? '#ef4444' : '#374151'}
+                      dir={language === 'ar' ? 'rtl' : 'ltr'}
+                      placeholder={language === 'ar' ? 'اشرح الحدث ودورك فيه' : 'Explain the event and your role in it'}
+                    />
+                    {errors.currentEventAndRole && (
+                      <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                        {errors.currentEventAndRole}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Committee-specific questions */}
+                {/* Tech Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'التقنية' || team === 'Tech'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة فريق التقنية' : 'Tech Team Questions'}
+                    </h3>
+                    
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'ما اهتمامك وخبرتك في التقنية؟ *' : 'What is your interest and experience in technology? *'}
+                      </label>
+                      <textarea
+                        value={formData.techInterestAndExperience}
+                        onChange={(e) => handleInputChange('techInterestAndExperience', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.techInterestAndExperience ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={4}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.techInterestAndExperience ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح اهتمامك وخبرتك في المجال التقني' : 'Explain your interest and experience in technology'}
+                      />
+                      {errors.techInterestAndExperience && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.techInterestAndExperience}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Marketing Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'التسويق والإعلام' || team === 'Marketing and Media'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة فريق التسويق والإعلام' : 'Marketing and Media Team Questions'}
+                    </h3>
+                    
+                    <div className="space-y-6">
+                      <div>
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'ما الأدوات التسويقية التي تجيد استخدامها؟ *' : 'What marketing tools are you proficient in? *'}
+                        </label>
+                        <textarea
+                          value={formData.marketingTools}
+                          onChange={(e) => handleInputChange('marketingTools', e.target.value)}
+                          className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                            errors.marketingTools ? 'border-red-500' : 'border-gray-700'
+                          } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
+                          rows={3}
+                          onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                          onBlur={(e) => e.target.style.borderColor = errors.marketingTools ? '#ef4444' : '#374151'}
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'مثل: وسائل التواصل الاجتماعي، التصميم، إلخ' : 'e.g., Social media, design, etc.'}
+                        />
+                        {errors.marketingTools && (
+                          <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                            {errors.marketingTools}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'ما خبرتك في إنشاء المحتوى؟ *' : 'What is your experience in content creation? *'}
+                        </label>
+                        <textarea
+                          value={formData.contentCreationExperience}
+                          onChange={(e) => handleInputChange('contentCreationExperience', e.target.value)}
+                          className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                            errors.contentCreationExperience ? 'border-red-500' : 'border-gray-700'
+                          } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
+                          rows={3}
+                          onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                          onBlur={(e) => e.target.style.borderColor = errors.contentCreationExperience ? '#ef4444' : '#374151'}
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اشرح خبرتك في إنشاء المحتوى' : 'Explain your content creation experience'}
+                        />
+                        {errors.contentCreationExperience && (
+                          <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                            {errors.contentCreationExperience}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* PMO Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'مكتب إدارة المشروع' || team === 'Project Management Office'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة مكتب إدارة المشروع' : 'Project Management Office Questions'}
+                    </h3>
+                    
+                    <div className="space-y-6">
+                      <div>
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'ما خبرتك في إدارة الفرق؟ *' : 'What is your experience in team management? *'}
+                        </label>
+                        <textarea
+                          value={formData.pmoTeamManagement}
+                          onChange={(e) => handleInputChange('pmoTeamManagement', e.target.value)}
+                          className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                            errors.pmoTeamManagement ? 'border-red-500' : 'border-gray-700'
+                          } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
+                          rows={3}
+                          onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                          onBlur={(e) => e.target.style.borderColor = errors.pmoTeamManagement ? '#ef4444' : '#374151'}
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اشرح خبرتك في إدارة الفرق' : 'Explain your team management experience'}
+                        />
+                        {errors.pmoTeamManagement && (
+                          <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                            {errors.pmoTeamManagement}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'ما خبرتك في الإدارة المالية؟ *' : 'What is your experience in financial management? *'}
+                        </label>
+                        <textarea
+                          value={formData.pmoFinancialManagement}
+                          onChange={(e) => handleInputChange('pmoFinancialManagement', e.target.value)}
+                          className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                            errors.pmoFinancialManagement ? 'border-red-500' : 'border-gray-700'
+                          } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
+                          rows={3}
+                          onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                          onBlur={(e) => e.target.style.borderColor = errors.pmoFinancialManagement ? '#ef4444' : '#374151'}
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اشرح خبرتك في الإدارة المالية' : 'Explain your financial management experience'}
+                        />
+                        {errors.pmoFinancialManagement && (
+                          <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                            {errors.pmoFinancialManagement}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* PR Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'العلاقات العامة' || team === 'Public Relations'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة فريق العلاقات العامة' : 'Public Relations Team Questions'}
+                    </h3>
+                    
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'ما هي علاقاتك وشبكة معارفك؟ *' : 'What are your connections and network? *'}
+                      </label>
+                      <textarea
+                        value={formData.prConnections}
+                        onChange={(e) => handleInputChange('prConnections', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.prConnections ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={3}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.prConnections ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح شبكة علاقاتك ومعارفك' : 'Explain your connections and network'}
+                      />
+                      {errors.prConnections && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.prConnections}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Logistics Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'العمليات واللوجستيات' || team === 'Operations and Logistics'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة فريق العمليات واللوجستيات' : 'Operations and Logistics Team Questions'}
+                    </h3>
+                    
+                    <div className="space-y-6">
+                      <div>
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'ما خبرتك في تنظيم الفعاليات؟ *' : 'What is your experience in event organization? *'}
+                        </label>
+                        <textarea
+                          value={formData.logisticsEventExperience}
+                          onChange={(e) => handleInputChange('logisticsEventExperience', e.target.value)}
+                          className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                            errors.logisticsEventExperience ? 'border-red-500' : 'border-gray-700'
+                          } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
+                          rows={3}
+                          onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                          onBlur={(e) => e.target.style.borderColor = errors.logisticsEventExperience ? '#ef4444' : '#374151'}
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'اشرح خبرتك في تنظيم الفعاليات' : 'Explain your event organization experience'}
+                        />
+                        {errors.logisticsEventExperience && (
+                          <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                            {errors.logisticsEventExperience}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className={`block text-white text-lg font-semibold mb-3 ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}>
+                          {language === 'ar' ? 'كيف تقيم مهارات التواصل لديك؟ *' : 'How would you rate your communication skills? *'}
+                        </label>
+                        <textarea
+                          value={formData.logisticsCommunicationSkills}
+                          onChange={(e) => handleInputChange('logisticsCommunicationSkills', e.target.value)}
+                          className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                            errors.logisticsCommunicationSkills ? 'border-red-500' : 'border-gray-700'
+                          } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                            language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                          }`}
+                          rows={3}
+                          onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                          onBlur={(e) => e.target.style.borderColor = errors.logisticsCommunicationSkills ? '#ef4444' : '#374151'}
+                          dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          placeholder={language === 'ar' ? 'قيم مهاراتك في التواصل' : 'Rate your communication skills'}
+                        />
+                        {errors.logisticsCommunicationSkills && (
+                          <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                            {errors.logisticsCommunicationSkills}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Stage Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'المسابقات والمسرح' || team === 'Competition and Stage'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة فريق المسابقات والمسرح' : 'Competition and Stage Team Questions'}
+                    </h3>
+                    
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'ما خبرتك في إدارة الفرق؟ *' : 'What is your experience in team management? *'}
+                      </label>
+                      <textarea
+                        value={formData.stageTeamManagement}
+                        onChange={(e) => handleInputChange('stageTeamManagement', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.stageTeamManagement ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={3}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.stageTeamManagement ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح خبرتك في إدارة الفرق' : 'Explain your team management experience'}
+                      />
+                      {errors.stageTeamManagement && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.stageTeamManagement}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Exhibitions Committee Questions */}
+                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                  team === 'المعرض والفعاليات' || team === 'Exhibitions and Activities'
+                ) && (
+                  <div className="border-t border-gray-700 pt-8">
+                    <h3 className={`text-xl font-bold text-white mb-4 ${
+                      language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                    }`}>
+                      {language === 'ar' ? 'أسئلة فريق المعرض والفعاليات' : 'Exhibitions and Activities Team Questions'}
+                    </h3>
+                    
+                    <div>
+                      <label className={`block text-white text-lg font-semibold mb-3 ${
+                        language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                      }`}>
+                        {language === 'ar' ? 'ما خبرتك في المشاركة في الهاكاثون؟ *' : 'What is your experience in hackathon participation? *'}
+                      </label>
+                      <textarea
+                        value={formData.hackathonParticipation}
+                        onChange={(e) => handleInputChange('hackathonParticipation', e.target.value)}
+                        className={`w-full px-4 py-3 bg-gray-800/70 border ${
+                          errors.hackathonParticipation ? 'border-red-500' : 'border-gray-700'
+                        } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
+                          language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
+                        }`}
+                        rows={3}
+                        onFocus={(e) => e.target.style.borderColor = '#ec0144'}
+                        onBlur={(e) => e.target.style.borderColor = errors.hackathonParticipation ? '#ef4444' : '#374151'}
+                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                        placeholder={language === 'ar' ? 'اشرح خبرتك في المشاركة في الهاكاثون' : 'Explain your hackathon participation experience'}
+                      />
+                      {errors.hackathonParticipation && (
+                        <p className={`text-red-400 text-sm mt-1 ${language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                          {errors.hackathonParticipation}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-between mt-12">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setCurrentPart(2)}
+                  className={`px-8 py-4 bg-gray-700 text-white font-bold text-lg rounded-lg transition-all duration-300 hover:bg-gray-600 ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  {language === 'ar' ? 'العودة للجزء الثاني' : 'Back to Part Two'}
+                </motion.button>
+                
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleSubmit}
+                  data-submit-button
+                  className={`px-12 py-5 gaming-gradient text-white font-bold text-xl rounded-lg transition-all duration-300 hover:shadow-lg ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  {language === 'ar' ? 'إرسال الطلب' : 'Submit Application'}
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
         </div>
       </div>
     </div>
