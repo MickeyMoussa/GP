@@ -173,7 +173,7 @@ function RegistrationFormContent() {
   const router = useRouter();
   
   // Registration status - set to true to close registration
-  const isRegistrationClosed = false;
+  const isRegistrationClosed = true;
 
   // Redirect to registration closed page if registration is closed
   useEffect(() => {
