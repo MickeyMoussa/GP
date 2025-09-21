@@ -1,6 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import Head from 'next/head';
+import Script from 'next/script';
+
 import Header from '../../components/Header';
 import Hero from '../../components/Hero';
 import Features from '../../components/Features';
@@ -10,167 +13,165 @@ import CTA from '../../components/CTA';
 import Footer from '../../components/Footer';
 import ScrollToTop from '../../components/ScrollToTop';
 import BackgroundParticles from '../../components/BackgroundParticles';
-import { LanguageProvider } from '../../hooks/useLanguage';
-import Head from 'next/head';
 
-
+import FlipCountdown from '../../components/FlipCountdown';
+import { useTranslation, translations } from '../../hooks/useLanguage';
 
 export default function LandingPage() {
-  const [scrollPosition, setScrollPosition] = useState(0);
   const [showContent, setShowContent] = useState(false);
-  const heroHeight = 100; // 100vh
+  const { t, language } = useTranslation(); // "ar" | "en" from your toggle
 
-  // Handle scroll position and show content after hero section
+  // Reveal content after passing hero
   useEffect(() => {
-    const handleScroll = () => {
-      const position = window.scrollY;
-      setScrollPosition(position);
-      
-      // If scrolled past hero section (minus some threshold to trigger earlier)
-      if (position > window.innerHeight * 0.7) {
-        setShowContent(true);
-      }
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.7) setShowContent(true);
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Smooth scrolling for anchor links
+  // Smooth in-page anchors
   useEffect(() => {
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchorLink = target.closest('a');
-      
-      if (!anchorLink) return;
-      
-      const href = anchorLink.getAttribute('href');
-      if (!href?.startsWith('#')) return;
-      
+    const onAnchorClick = (e: any) => {
+      const el = (e.target as HTMLElement).closest('a');
+      if (!el) return;
+      const href = el.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
       e.preventDefault();
-      const targetElement = document.querySelector(href);
-      if (!targetElement) {
-        console.warn(`Target element not found for ${href}`);
-        return;
-      }
-      
-      // Get the offset position of the target element
-      const offsetTop = targetElement.getBoundingClientRect().top + window.scrollY;
-        // Scroll with a fixed offset to account for fixed header
-      window.scrollTo({
-        top: offsetTop - 50, // Reduced to account for smaller navbar
-        behavior: 'smooth'
-      });
-      
-      // If clicking to view content, ensure it's visible
-      if (href !== '#hero') {
-        setShowContent(true);
-      }
+      const target = document.querySelector(href);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top - 50, behavior: 'smooth' });
+      if (href !== '#hero') setShowContent(true);
     };
-    
-    document.addEventListener('click', handleAnchorClick);
-    return () => document.removeEventListener('click', handleAnchorClick);  }, []);
-
-  // Add structured data for the event
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.text = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Event",
-      "name": "Gaming+",
-      "description": "الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية",
-      "startDate": "2025-12-01T09:00:00+03:00",
-      "endDate": "2025-12-03T18:00:00+03:00",
-      "eventStatus": "https://schema.org/EventScheduled",
-      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-      "location": {
-        "@type": "Place",
-        "name": "جامعة الملك فهد للبترول والمعادن",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "KFUPM",
-          "addressLocality": "الظهران",
-          "addressRegion": "المنطقة الشرقية",
-          "postalCode": "31261",
-          "addressCountry": "SA"
-        }
-      },
-      "image": [
-        "https://gamingplus.gg/gaming-plus-kfupm-logo-bg.png"
-      ],
-      "organizer": {
-        "@type": "Organization",
-        "name": "Gaming+ KFUPM",
-        "url": "https://gamingplus.gg"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "SAR",
-        "availability": "https://schema.org/InStock",
-        "url": "https://gamingplus.gg/LandPage"
-      }
-    });
-    document.head.appendChild(script);
-    
-    return () => {
-      document.head.removeChild(script);
-    };
+    document.addEventListener('click', onAnchorClick);
+    return () => document.removeEventListener('click', onAnchorClick);
   }, []);
 
   return (
-    <><Head>
-      <title>Gaming+ - Landing Page</title>
-      <meta
-        name='description'
-        content='انضم إلى Gaming+ - اكتشف البطولات، ورش العمل، والمؤتمرات في صناعة الألعاب الإلكترونية.' />
-      <link rel='canonical' href='https://gamingplus.gg/LandPage' />
-      <meta name="google-site-verification" content="_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w" />
-    </Head>
-    <LanguageProvider>
-        <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-hidden">
-          {/* SEO-friendly page structure with semantic HTML */}
-          <header>
-            <div className="fixed inset-0 bg-main-gradient z-0"></div>
-            <BackgroundParticles />
-          </header>
+    <>
+      <Head>
+        <title>Gaming+ - Landing Page</title>
+        <meta
+          name="description"
+          content="انضم إلى Gaming+ - اكتشف البطولات، ورش العمل، والمؤتمرات في صناعة الألعاب الإلكترونية."
+        />
+        <link rel="canonical" href="https://gamingplus.gg/LandPage" />
+        <meta name="google-site-verification" content="_HAgSjl-gFJy7c_SbQhH-zZfjBZ3eKO5YHq2hcWkQ2w" />
+      </Head>
 
-          {/* Content */}
-          <div className="relative z-10 w-full">
-            <Header />
-            <main role="main" className="w-full overflow-x-hidden">
-              {/* Hero section with full height */}
-              <section id="hero" className="h-screen w-full" aria-label="Hero Section">
-                <Hero />
+      {/* JSON-LD with Next <Script> (no TS cleanup issues) */}
+      <Script id="event-jsonld" type="application/ld+json" strategy="afterInteractive">
+        {JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Event',
+          name: 'Gaming+',
+          description:
+            'الحدث الاحترافي الأول من نوعه للألعاب الإلكترونية في المملكة العربية السعودية',
+          startDate: '2025-12-01T09:00:00+03:00',
+          endDate: '2025-12-03T18:00:00+03:00',
+          eventStatus: 'https://schema.org/EventScheduled',
+          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          location: {
+            '@type': 'Place',
+            name: 'جامعة الملك فهد للبترول والمعادن',
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: 'KFUPM',
+              addressLocality: 'الظهران',
+              addressRegion: 'المنطقة الشرقية',
+              postalCode: '31261',
+              addressCountry: 'SA',
+            },
+          },
+          image: ['https://gamingplus.gg/gaming-plus-kfupm-logo-bg.png'],
+          organizer: { '@type': 'Organization', name: 'Gaming+ KFUPM', url: 'https://gamingplus.gg' },
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'SAR',
+            availability: 'https://schema.org/InStock',
+            url: 'https://gamingplus.gg/LandPage',
+          },
+        })}
+      </Script>
+
+      <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-hidden">
+        <header>
+          <div className="fixed inset-0 bg-main-gradient z-0" />
+          <BackgroundParticles />
+        </header>
+
+        <div className="relative z-10 w-full">
+          <Header />
+
+          <main role="main" className="w-full overflow-x-hidden">
+            {/* Hero */}
+            <section id="hero" className="h-screen w-full" aria-label="Hero Section">
+              <Hero />
+            </section>
+
+            {/* Countdown between Hero and About */}
+            <section
+              id="event-countdown"
+              className="w-full py-14 px-4 flex flex-col items-center"
+              aria-label="Countdown"
+              translate="no"
+            >
+              <h2 className="text-3xl md:text-4xl font-extrabold mb-8 gradient-title">
+                {t('countdown.title')}
+              </h2>
+
+              <FlipCountdown
+                size="sm"
+                lang={language}
+                target={new Date('2026-01-28T00:00:00+03:00')}
+                labels={{
+                  ar: {
+                    days: translations['countdown.days'].ar,
+                    hours: translations['countdown.hours'].ar,
+                    minutes: translations['countdown.mins'].ar,
+                  },
+                  en: {
+                    days: translations['countdown.days'].en,
+                    hours: translations['countdown.hours'].en,
+                    minutes: translations['countdown.mins'].en,
+                  },
+                }}
+              />
+            </section>
+
+            {/* Sections that fade in after scroll */}
+            <div
+              className={`transition-all duration-1000 w-full ${
+                showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'
+              }`}
+            >
+              <section id="about" aria-label="About Gaming+" className="w-full overflow-x-hidden">
+                <About />
               </section>
 
-              {/* Animated content sections that appear on scroll */}
-              <div
-                className={`transition-all duration-1000 w-full ${showContent
-                    ? 'opacity-100 transform translate-y-0'
-                    : 'opacity-0 transform translate-y-20'}`}
-              >
-                <section id="about" aria-label="About Gaming+" className="w-full overflow-x-hidden">
-                  <About />
-                </section>
-                <section id="features" aria-label="Event Features" className="w-full overflow-x-hidden">
-                  <Features />
-                </section>
-                <section id="stats" aria-label="Gaming Statistics" className="w-full overflow-x-hidden">
-                  <Stats />
-                </section>
-                <section id="cta" aria-label="Call to Action" className="w-full overflow-x-hidden">
-                  <CTA />
-                </section>
-              </div>
-            </main>
-            <footer className="w-full overflow-x-hidden">
-              <Footer />
-            </footer>
-            <ScrollToTop />
-          </div>
+              <section id="features" aria-label="Event Features" className="w-full overflow-x-hidden">
+                <Features />
+              </section>
+
+              <section id="stats" aria-label="Gaming Statistics" className="w-full overflow-x-hidden">
+                <Stats />
+              </section>
+
+              <section id="cta" aria-label="Call to Action" className="w-full overflow-x-hidden">
+                <CTA />
+              </section>
+            </div>
+          </main>
+
+          <footer className="w-full overflow-x-hidden">
+            <Footer />
+          </footer>
+
+          <ScrollToTop />
         </div>
-      </LanguageProvider></>
+      </div>
+    </>
   );
 }

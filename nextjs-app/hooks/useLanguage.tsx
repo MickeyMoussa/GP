@@ -27,6 +27,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     localStorage.setItem('language', language);
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = language;
+    document.documentElement.setAttribute('translate', 'no');
   }, [language]);
 
   return (
@@ -443,6 +444,12 @@ export const translations: Translations = {  // Navigation
     ar: 'الحدث الاحترافي الأول من نوعه في المملكة',
     en: 'The first professional event of its kind in the Kingdom'
   },
+
+  // Countdown
+  'countdown.title': { ar: 'العد التنازلي للحدث', en: 'Event Countdown' },
+  'countdown.days':  { ar: 'يوم',                 en: 'Day' },
+  'countdown.hours': { ar: 'ساعه',                en: 'Hour' },
+  'countdown.mins':  { ar: 'دقيقة',               en: 'Minute' },
 
   // ...existing code...
 };
