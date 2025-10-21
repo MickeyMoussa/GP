@@ -177,34 +177,27 @@ const MobileMenu = ({
             </motion.div>
 
             {/* Register Button for Mobile */}
-            {/* <motion.div
+            <motion.div
               className="w-full max-w-md mx-auto mt-6"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
             >
-              <motion.a
-                href="/Register"
-                className={`block w-full px-6 py-4 bg-gradient-to-r from-primary-pink to-accent-pink text-white text-center text-lg font-bold rounded-xl shadow-lg shadow-primary-pink/20 hover:shadow-xl hover:shadow-primary-pink/30 transition-all duration-300 border border-primary-pink/20 ${
-                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                }`}
-                style={{
-                  background: 'linear-gradient(135deg, #ec0144 0%, #cb01b6 100%)'
-                }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => onClose()}
-              >
-                {language === 'ar' ? 'سجل الآن ' : ' Register Now'}
-                <motion.div
-                  className="inline-block ml-2 mr-2"
-                  animate={{ x: [0, 5, 0] }}
-                  transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Link
+                  href="/sheJamRegistration"
+                  onClick={() => onClose()}
+                  className={`block w-full px-6 py-4 text-white text-center text-lg font-bold rounded-2xl shadow-lg shadow-primary-pink/25 transition-all duration-300 ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                  style={{
+                    background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)'
+                  }}
                 >
-                  →
-                </motion.div>
-              </motion.a>
-            </motion.div> */}
+                  {language === 'ar' ? 'تسجيل' : 'Register'}
+                </Link>
+              </motion.div>
+            </motion.div>
 
             {/* Mobile Language Switcher */}
             <motion.div
@@ -341,23 +334,22 @@ export default function Header() {
             })}
             
             {/* Register Button */}
-            {/* <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <motion.div
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.97 }}
             >
-              <Link 
-                href="/Register"
-                className={`px-4 py-2 bg-gradient-to-r from-primary-pink to-accent-pink text-white text-xs font-bold rounded-lg hover:shadow-lg hover:shadow-primary-pink/30 transition-all duration-300 border border-primary-pink/20 ${
+              <Link
+                href="/sheJamRegistration"
+                className={`px-5 py-2 rounded-full text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-pink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}
                 style={{
-                  background: 'linear-gradient(135deg, #ec0144 0%, #cb01b6 100%)'
+                  background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)'
                 }}
               >
-                {language === 'ar' ? 'سجل الآن' : 'Register Now'}
+                {language === 'ar' ? 'تسجيل' : 'Register'}
               </Link>
             </motion.div>
-             */}
             <LanguageSwitcher />
           </nav>
         </div>
