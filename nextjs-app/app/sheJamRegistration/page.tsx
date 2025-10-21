@@ -9,19 +9,17 @@ import { useTranslation } from '../../hooks/useLanguage';
 type LanguageKey = 'ar' | 'en';
 
 interface FormState {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   email: string;
+  mobileNumber: string;
   city: string;
-  fieldOfStudy: string;
-  university: string;
+  specialty: string;
+  isUniStudent: string;
+  universityName: string;
   hasTeam: string;
   teamName: string;
-  idNumber: string;
   age: string;
-  countryCode: string;
-  phoneNumber: string;
-  accessibilityNeeds: string;
+  additionalInfo: string;
   termsAccepted: boolean;
 }
 
@@ -31,19 +29,17 @@ interface SubmissionStatus {
 }
 
 const initialState: FormState = {
-  firstName: '',
-  lastName: '',
+  fullName: '',
   email: '',
+  mobileNumber: '',
   city: '',
-  fieldOfStudy: '',
-  university: '',
+  specialty: '',
+  isUniStudent: '',
+  universityName: '',
   hasTeam: '',
   teamName: '',
-  idNumber: '',
   age: '',
-  countryCode: '+966',
-  phoneNumber: '',
-  accessibilityNeeds: '',
+  additionalInfo: '',
   termsAccepted: false,
 };
 
@@ -66,21 +62,19 @@ export default function SheJamRegistrationPage() {
         ar: 'املأ البيانات التالية للإنضمام إلى SheJam',
         en: 'Fill in the information below to join SheJam',
       },
-      firstName: { ar: 'الاسم الأول', en: 'First name' },
-      lastName: { ar: 'الاسم الأخير', en: 'Last name' },
+      fullName: { ar: 'الاسم الكامل', en: 'Full name' },
       email: { ar: 'البريد الإلكتروني', en: 'Email address' },
+      mobileNumber: { ar: 'رقم الجوال', en: 'Mobile number' },
       city: { ar: 'المدينة', en: 'City' },
-      fieldOfStudy: { ar: 'مجال الدراسة أو التخصص', en: 'Your field' },
-      university: { ar: 'الجامعة', en: 'University' },
+      specialty: { ar: 'ايش مجالك؟', en: 'Specialty' },
+      isUniStudent: { ar: 'هل أنت طالب جامعي؟', en: 'Are you a university student?' },
+      universityName: { ar: 'اسم الجامعة', en: 'University name' },
       hasTeam: { ar: 'هل لديك فريق؟', en: 'Do you have a team?' },
       teamName: { ar: 'اسم الفريق', en: 'Team name' },
-      idNumber: { ar: 'رقم الهوية', en: 'ID number' },
       age: { ar: 'العمر', en: 'Age' },
-      countryCode: { ar: 'رمز الدولة', en: 'Country code' },
-      phoneNumber: { ar: 'رقم الهاتف (اختياري)', en: 'Phone number (optional)' },
-      accessibilityNeeds: {
-        ar: 'هل لديك احتياجات خاصة أو متطلبات إضافية؟ (اختياري)',
-        en: 'Do you have any accessibility needs or special requirements? (optional)',
+      additionalInfo: {
+        ar: 'معلومات إضافية (اختياري)',
+        en: 'Additional information (optional)',
       },
       terms: {
         ar: 'أوافق على شروط وأحكام / سياسة الخصوصية للحدث.',
@@ -90,10 +84,6 @@ export default function SheJamRegistrationPage() {
       yes: { ar: 'نعم', en: 'Yes' },
       no: { ar: 'لا', en: 'No' },
       required: { ar: 'هذا الحقل مطلوب', en: 'This field is required' },
-      idValidation: {
-        ar: 'يرجى إدخال رقم هوية صحيح مكون من 10 أرقام.',
-        en: 'Please provide a valid 10-digit ID number.',
-      },
       ageValidation: {
         ar: 'يرجى إدخال عمر صالح.',
         en: 'Please enter a valid age.',
@@ -129,14 +119,12 @@ export default function SheJamRegistrationPage() {
     const newErrors: Partial<Record<keyof FormState, string>> = {};
 
     const requiredFields: Array<keyof FormState> = [
-      'firstName',
-      'lastName',
+      'fullName',
       'email',
+      'mobileNumber',
       'city',
-      'fieldOfStudy',
-      'university',
-      'hasTeam',
-      'idNumber',
+      'specialty',
+      'isUniStudent',
       'age',
     ];
 
@@ -149,11 +137,6 @@ export default function SheJamRegistrationPage() {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (formData.email && !emailPattern.test(formData.email)) {
       newErrors.email = labels.emailValidation[language as LanguageKey];
-    }
-
-    const idPattern = /^\d{10}$/;
-    if (formData.idNumber && !idPattern.test(formData.idNumber)) {
-      newErrors.idNumber = labels.idValidation[language as LanguageKey];
     }
 
     const ageValue = Number(formData.age);
@@ -177,19 +160,17 @@ export default function SheJamRegistrationPage() {
     setStatus(null);
 
     const payload = {
-      first_name: formData.firstName.trim(),
-      last_name: formData.lastName.trim(),
+      full_name: formData.fullName.trim(),
       email: formData.email.trim().toLowerCase(),
+      mobile_number: formData.mobileNumber.trim(),
       city: formData.city.trim(),
-      field_of_study: formData.fieldOfStudy.trim(),
-      university: formData.university.trim(),
+      specialty: formData.specialty.trim(),
+      is_uni_student: formData.isUniStudent === 'yes',
+      university_name: formData.universityName.trim() || null,
       has_team: formData.hasTeam === 'yes',
       team_name: formData.teamName.trim() || null,
-      id_number: formData.idNumber.trim(),
       age: Number(formData.age),
-      country_code: formData.countryCode,
-      phone_number: formData.phoneNumber.trim() || null,
-      accessibility_needs: formData.accessibilityNeeds.trim() || null,
+      additional_info: formData.additionalInfo.trim() || null,
       language_preference: language,
       terms_accepted: formData.termsAccepted,
     };
@@ -247,26 +228,15 @@ export default function SheJamRegistrationPage() {
             dir={formDirection}
             className="bg-black/50 rounded-3xl backdrop-blur-md border border-white/10 shadow-2xl shadow-primary-pink/10 p-6 sm:p-10 space-y-6 sm:space-y-8"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <FormField
-                id="firstName"
-                label={labels.firstName[language as LanguageKey]}
-                value={formData.firstName}
-                onChange={(value) => handleChange('firstName', value)}
-                inputMode="text"
-                error={errors.firstName}
-                language={language as LanguageKey}
-              />
-              <FormField
-                id="lastName"
-                label={labels.lastName[language as LanguageKey]}
-                value={formData.lastName}
-                onChange={(value) => handleChange('lastName', value)}
-                inputMode="text"
-                error={errors.lastName}
-                language={language as LanguageKey}
-              />
-            </div>
+            <FormField
+              id="fullName"
+              label={labels.fullName[language as LanguageKey]}
+              value={formData.fullName}
+              onChange={(value) => handleChange('fullName', value)}
+              inputMode="text"
+              error={errors.fullName}
+              language={language as LanguageKey}
+            />
 
             <FormField
               id="email"
@@ -278,107 +248,97 @@ export default function SheJamRegistrationPage() {
               language={language as LanguageKey}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <FormField
-                id="city"
-                label={labels.city[language as LanguageKey]}
-                value={formData.city}
-                onChange={(value) => handleChange('city', value)}
-                inputMode="text"
-                error={errors.city}
-                language={language as LanguageKey}
-              />
-              <FormField
-                id="fieldOfStudy"
-                label={labels.fieldOfStudy[language as LanguageKey]}
-                value={formData.fieldOfStudy}
-                onChange={(value) => handleChange('fieldOfStudy', value)}
-                inputMode="text"
-                error={errors.fieldOfStudy}
-                language={language as LanguageKey}
-              />
-            </div>
-
             <FormField
-              id="university"
-              label={labels.university[language as LanguageKey]}
-              value={formData.university}
-              onChange={(value) => handleChange('university', value)}
-              inputMode="text"
-              error={errors.university}
+              id="mobileNumber"
+              label={labels.mobileNumber[language as LanguageKey]}
+              value={formData.mobileNumber}
+              onChange={(value) => handleChange('mobileNumber', value)}
+              inputMode="tel"
+              error={errors.mobileNumber}
               language={language as LanguageKey}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <SelectField
-                id="hasTeam"
-                label={labels.hasTeam[language as LanguageKey]}
-                value={formData.hasTeam}
-                onChange={(value) => handleChange('hasTeam', value)}
-                options={[
-                  { label: labels.yes[language as LanguageKey], value: 'yes' },
-                  { label: labels.no[language as LanguageKey], value: 'no' },
-                ]}
-                error={errors.hasTeam}
-                language={language as LanguageKey}
-              />
-              <FormField
-                id="teamName"
-                label={labels.teamName[language as LanguageKey]}
-                value={formData.teamName}
-                onChange={(value) => handleChange('teamName', value)}
-                inputMode="text"
-                disabled={formData.hasTeam !== 'yes'}
-                language={language as LanguageKey}
-              />
-            </div>
+            <FormField
+              id="city"
+              label={labels.city[language as LanguageKey]}
+              value={formData.city}
+              onChange={(value) => handleChange('city', value)}
+              inputMode="text"
+              error={errors.city}
+              language={language as LanguageKey}
+            />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <FormField
-                id="idNumber"
-                label={labels.idNumber[language as LanguageKey]}
-                value={formData.idNumber}
-                onChange={(value) => handleChange('idNumber', value)}
-                inputMode="numeric"
-                error={errors.idNumber}
-                language={language as LanguageKey}
-              />
-              <FormField
-                id="age"
-                label={labels.age[language as LanguageKey]}
-                value={formData.age}
-                onChange={(value) => handleChange('age', value)}
-                inputMode="numeric"
-                error={errors.age}
-                language={language as LanguageKey}
-              />
-            </div>
+            <FormField
+              id="specialty"
+              label={labels.specialty[language as LanguageKey]}
+              value={formData.specialty}
+              onChange={(value) => handleChange('specialty', value)}
+              inputMode="text"
+              error={errors.specialty}
+              language={language as LanguageKey}
+            />
 
-            <div className="grid grid-cols-[auto,1fr] gap-4 items-center">
-              <SelectField
-                id="countryCode"
-                label={labels.countryCode[language as LanguageKey]}
-                value={formData.countryCode}
-                onChange={(value) => handleChange('countryCode', value)}
-                options={countryCodes.map((code) => ({ value: code, label: code }))}
-                hideLabel
-                language={language as LanguageKey}
-              />
-              <FormField
-                id="phoneNumber"
-                label={labels.phoneNumber[language as LanguageKey]}
-                value={formData.phoneNumber}
-                onChange={(value) => handleChange('phoneNumber', value)}
-                inputMode="tel"
-                language={language as LanguageKey}
-              />
-            </div>
+            <SelectField
+              id="isUniStudent"
+              label={labels.isUniStudent[language as LanguageKey]}
+              value={formData.isUniStudent}
+              onChange={(value) => handleChange('isUniStudent', value)}
+              options={[
+                { label: labels.yes[language as LanguageKey], value: 'yes' },
+                { label: labels.no[language as LanguageKey], value: 'no' },
+              ]}
+              error={errors.isUniStudent}
+              language={language as LanguageKey}
+            />
+
+            <FormField
+              id="universityName"
+              label={labels.universityName[language as LanguageKey]}
+              value={formData.universityName}
+              onChange={(value) => handleChange('universityName', value)}
+              inputMode="text"
+              disabled={formData.isUniStudent !== 'yes'}
+              language={language as LanguageKey}
+            />
+
+            <SelectField
+              id="hasTeam"
+              label={labels.hasTeam[language as LanguageKey]}
+              value={formData.hasTeam}
+              onChange={(value) => handleChange('hasTeam', value)}
+              options={[
+                { label: labels.yes[language as LanguageKey], value: 'yes' },
+                { label: labels.no[language as LanguageKey], value: 'no' },
+              ]}
+              error={errors.hasTeam}
+              language={language as LanguageKey}
+            />
+
+            <FormField
+              id="teamName"
+              label={labels.teamName[language as LanguageKey]}
+              value={formData.teamName}
+              onChange={(value) => handleChange('teamName', value)}
+              inputMode="text"
+              disabled={formData.hasTeam !== 'yes'}
+              language={language as LanguageKey}
+            />
+
+            <FormField
+              id="age"
+              label={labels.age[language as LanguageKey]}
+              value={formData.age}
+              onChange={(value) => handleChange('age', value)}
+              inputMode="numeric"
+              error={errors.age}
+              language={language as LanguageKey}
+            />
 
             <TextAreaField
-              id="accessibilityNeeds"
-              label={labels.accessibilityNeeds[language as LanguageKey]}
-              value={formData.accessibilityNeeds}
-              onChange={(value) => handleChange('accessibilityNeeds', value)}
+              id="additionalInfo"
+              label={labels.additionalInfo[language as LanguageKey]}
+              value={formData.additionalInfo}
+              onChange={(value) => handleChange('additionalInfo', value)}
               language={language as LanguageKey}
             />
 

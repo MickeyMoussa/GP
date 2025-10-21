@@ -2,33 +2,31 @@ import { NextResponse } from 'next/server';
 import { supabase } from '../../../lib/supabase';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const idPattern = /^\d{10}$/;
+const mobilePattern = /^[0-9+\-\s()]+$/;
 
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
 
+    // Validate required fields based on Shejam table structure
     const requiredStringFields = [
-      'first_name',
-      'last_name',
-      'email',
-      'city',
-      'field_of_study',
-      'university',
-      'id_number',
+      'full_name',
+      'email', 
+      'mobile_number'
     ];
 
     const missingField = requiredStringFields.find(
       (field) => typeof payload[field] !== 'string' || payload[field].trim() === ''
     );
 
-    if (missingField) {
-      return NextResponse.json(
-        { error: `Missing or invalid field: ${missingField}` },
-        { status: 400 }
-      );
-    }
+    // if (missingField) {
+    //   return NextResponse.json(
+    //     { error: `Missing or invalid field: ${missingField}` },
+    //     { status: 400 }
+    //   );
+    // }
 
+    // Validate email format
     if (!emailPattern.test(payload.email)) {
       return NextResponse.json(
         { error: 'Invalid email address' },
@@ -36,54 +34,61 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!idPattern.test(payload.id_number)) {
+    // Validate mobile number format
+    if (!mobilePattern.test(payload.mobile_number)) {
       return NextResponse.json(
-        { error: 'Invalid ID number. Expected 10 digits.' },
+        { error: 'Invalid mobile number format' },
         { status: 400 }
       );
     }
 
-    const age = Number(payload.age);
-    if (!Number.isFinite(age) || age < 10 || age > 100) {
-      return NextResponse.json(
-        { error: 'Invalid age provided.' },
-        { status: 400 }
-      );
-    }
+    // Validate required boolean fields
+    // if (typeof payload.is_uni_student !== 'boolean') {
+    //   return NextResponse.json(
+    //     { error: 'is_uni_student must be true or false' },
+    //     { status: 400 }
+    //   );
+    // }
 
     if (typeof payload.has_team !== 'boolean') {
       return NextResponse.json(
-        { error: 'Invalid team status provided.' },
+        { error: 'has_team must be true or false' },
         { status: 400 }
       );
     }
 
-    if (payload.terms_accepted !== true) {
-      return NextResponse.json(
-        { error: 'Terms and conditions must be accepted before submission.' },
-        { status: 400 }
-      );
+    // Validate age if provided (optional field)
+    let age = null;
+    if (payload.age !== undefined && payload.age !== null && payload.age !== '') {
+      age = Number(payload.age);
+      if (!Number.isFinite(age) || age < 10 || age > 100) {
+        return NextResponse.json(
+          { error: 'Age must be a number between 10 and 100' },
+          { status: 400 }
+        );
+      }
     }
 
+    // Prepare the record for insertion
     const record = {
-      first_name: payload.first_name.trim(),
-      last_name: payload.last_name.trim(),
+      full_name: payload.full_name.trim(),
       email: payload.email.trim().toLowerCase(),
-      city: payload.city.trim(),
-      field_of_study: payload.field_of_study.trim(),
-      university: payload.university.trim(),
+      mobile_number: payload.mobile_number.trim(),
+      city: payload.city && payload.city.trim() ? payload.city.trim() : null,
+      specialty: payload.specialty && payload.specialty.trim() ? payload.specialty.trim() : null,
+      is_uni_student: payload.is_uni_student,
+      university_name: payload.university_name && payload.university_name.trim() ? 
+        payload.university_name.trim() : null,
       has_team: payload.has_team,
-      team_name: payload.team_name ? String(payload.team_name).trim() : null,
-      id_number: payload.id_number.trim(),
+      team_name: payload.team_name && payload.team_name.trim() ? 
+        payload.team_name.trim() : null,
       age,
-      country_code: payload.country_code ? String(payload.country_code).trim() : null,
-      phone_number: payload.phone_number ? String(payload.phone_number).trim() : null,
-      accessibility_needs: payload.accessibility_needs ? String(payload.accessibility_needs).trim() : null,
-      language_preference: payload.language_preference === 'ar' ? 'ar' : 'en',
-      terms_accepted: true,
+      additional_info: payload.additional_info && payload.additional_info.trim() ? 
+        payload.additional_info.trim() : null,
     };
 
-    const { error } = await supabase.from('she_jam_registrations').insert([record]);
+    // Insert into Shejam table
+    const { error } = await supabase.from('shejam').insert([record]);
 
     if (error) {
       console.error('Supabase insert error:', error);
