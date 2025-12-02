@@ -1,0 +1,95 @@
+/* Reusable plus mark that matches the Gaming+ gradient mark */
+.plus-mark {
+  --plus-size: 64px;
+  --plus-color-1: #ec0144;
+  --plus-color-2: #cb01b6;
+  position: relative;
+  display: inline-block;
+  width: var(--plus-size);
+  height: var(--plus-size);
+  background: linear-gradient(135deg, var(--plus-color-1) 0%, var(--plus-color-2) 60%, var(--plus-color-1) 100%);
+  clip-path: polygon(
+    38% 0%,
+    62% 0%,
+    62% 38%,
+    100% 38%,
+    100% 62%,
+    62% 62%,
+    62% 100%,
+    38% 100%,
+    38% 62%,
+    0% 62%,
+    0% 38%,
+    38% 38%
+  );
+  box-shadow:
+    0 10px 24px rgba(236, 1, 68, 0.28),
+    0 0 24px rgba(203, 1, 182, 0.32);
+}
+
+.plus-mark::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.25), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 60%);
+  clip-path: inherit;
+  mix-blend-mode: screen;
+  opacity: 0.8;
+}
+
+.plus-mark::after {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  background: linear-gradient(135deg, rgba(236, 1, 68, 0.24), rgba(203, 1, 182, 0.24));
+  filter: blur(18px);
+  z-index: -1;
+}
+
+/* Utility for floating background usage */
+.plus-particle {
+  position: absolute;
+  opacity: 0.32;
+  animation:
+    plus-float var(--float-duration, 16s) linear infinite,
+    plus-flicker 3.6s ease-in-out infinite alternate;
+  animation-delay: var(--float-delay, 0s);
+  transform-origin: center;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes plus-float {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(18deg);
+  }
+}
+
+@keyframes plus-flicker {
+  0% {
+    filter: drop-shadow(0 0 8px rgba(236, 1, 68, 0.18));
+    opacity: 0.28;
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(203, 1, 182, 0.32));
+    opacity: 0.48;
+  }
+  100% {
+    filter: drop-shadow(0 0 10px rgba(236, 1, 68, 0.2));
+    opacity: 0.32;
+  }
+}
+
+/* When using the SVG asset instead of CSS clip-path */
+.plus-image {
+  --plus-size: 48px;
+  --plus-aspect: 1.038; /* matches 645.96 / 622.5 from plus.svg */
+  display: inline-block;
+  height: var(--plus-size);
+  width: calc(var(--plus-size) * var(--plus-aspect));
+  background: url('/plus.svg') center/contain no-repeat;
+}
