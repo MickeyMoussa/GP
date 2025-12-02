@@ -17,6 +17,7 @@ export const useNavigation = () => {
     { title: t('nav.eventGoals'), href: "#event-goals", id: "event-goals" },
     { title: t('nav.tracks'), href: "#game-dev", id: "game-dev" },
     { title: t('nav.contact'), href: "#contact", id: "contact" },
+    { title: t('nav.sponsors'), href: "#sponsors", id: "sponsors" },
   ];
   
   // Enhanced scroll event handler to update progress and active section

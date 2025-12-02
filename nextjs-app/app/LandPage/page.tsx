@@ -9,6 +9,7 @@ import Hero from '../../components/Hero';
 import Features from '../../components/Features';
 import About from '../../components/About';
 import Stats from '../../components/Stats';
+import Sponsors from '../../components/Sponsors';
 import CTA from '../../components/CTA';
 import Footer from '../../components/Footer';
 import ScrollToTop from '../../components/ScrollToTop';
@@ -157,6 +158,10 @@ export default function LandingPage() {
 
               <section id="stats" aria-label="Gaming Statistics" className="w-full overflow-x-hidden">
                 <Stats />
+              </section>
+
+              <section id="sponsors" aria-label="Sponsors Section">
+              <Sponsors />
               </section>
 
               <section id="cta" aria-label="Call to Action" className="w-full overflow-x-hidden">
