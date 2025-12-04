@@ -83,6 +83,9 @@ export const translations: Translations = {  // Navigation
     ar: 'تواصل',
     en: 'Contact'
   },
+  'nav.sponsors': { 
+    ar: 'الرعاة والشركاء', 
+    en: 'Sponsors' },
 
   // Hero Section
   'hero.title': {
@@ -352,6 +355,18 @@ export const translations: Translations = {  // Navigation
     ar: 'زوار الموقع الإلكتروني',
     en: 'Website Visitors'
   },
+
+  // Sponsore Section 
+  'sponsors.title': { ar: 'الرعاة والشركاء', en: 'Partners' },
+  'sponsors.main': { ar: 'الراعي الرئيسي', en: 'Main Sponsorship' },
+  'sponsors.strategic': { ar: 'الراعي الاستراتيجي', en: 'Strategic Sponsorship' },
+  'sponsors.platinum': { ar: 'الرعاية البلاتينية', en: 'Platinum Sponsorship' },
+  'sponsors.gold': { ar: 'الرعاية الذهبية', en: 'Gold Sponsorship' },
+  'sponsors.silver': { ar: 'الرعاية الفضية', en: 'Silver Sponsorship' },
+  'sponsors.success': { ar: 'شركاء النجاح', en: 'Success Partners' },
+
+  'sponsors.modal.about': { ar: 'نبذة عنا', en: 'About Us' },
+  'sponsors.modal.vision': { ar: 'الرؤية والرسالة', en: 'Vision & Mission' },
 
   // CTA Section
   'cta.title': {
