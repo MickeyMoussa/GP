@@ -1,12 +1,13 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../../components/MinimalNavBar';
 import BackgroundParticles from '../../../components/BackgroundParticles';
 import Link from 'next/link';
 
-export default function MarketingResultPage() {
+function ResultContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const score = searchParams.get('score');
@@ -76,5 +77,13 @@ export default function MarketingResultPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function MarketingResultPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-white">Loading...</div>}>
+      <ResultContent />
+    </Suspense>
   );
 }
