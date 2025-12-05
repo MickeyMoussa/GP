@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 

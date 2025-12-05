@@ -50,9 +50,9 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, onClick }) => (
 /* popup */
 
 const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
-  <div className="absolute inset-0 bg-black/70 backdrop-blur-md z-[200] flex items-center justify-center px-4">
+  <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[200] flex items-center justify-center px-4 py-6">
     <motion.div
-      className="bg-white rounded-3xl max-w-4xl w-full p-10 relative shadow-2xl"
+      className="bg-white rounded-3xl w-full max-w-3xl md:max-w-4xl p-6 md:p-10 relative shadow-2xl max-h-[85vh] overflow-y-auto"
       initial={{ opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.25 }}

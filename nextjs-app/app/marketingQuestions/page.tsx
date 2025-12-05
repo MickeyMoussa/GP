@@ -140,7 +140,7 @@ const questions: Question[] = [
     text: { ar: 'في أي منطقة كانت أحداث Assassin’s Creed: Origins؟', en: 'In which region did Assassin’s Creed: Origins take place?' },
     options: [
       { label: { ar: 'مصر', en: 'Egypt' }, value: 'egypt', points: 2 },
-      { label: { ar: 'نهر النيل', en: 'Nile River' }, value: 'nile', points: 1 },
+      { label: { ar: 'لندن', en: 'London' }, value: 'london', points: 2 },
       { label: { ar: 'فرنسا', en: 'France' }, value: 'france', points: 0 },
       { label: { ar: 'أمريكا', en: 'USA' }, value: 'usa', points: 0 },
     ],
