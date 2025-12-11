@@ -15,6 +15,7 @@ import ScrollToTop from '../../components/ScrollToTop';
 import BackgroundParticles from '../../components/BackgroundParticles';
 
 import FlipCountdown from '../../components/FlipCountdown';
+import SavvyMasterclass from '../../components/SavvyMasterclass';
 import { useTranslation, translations } from '../../hooks/useLanguage';
 
 export default function LandingPage() {
@@ -139,6 +140,15 @@ export default function LandingPage() {
                   },
                 }}
               />
+            </section>
+
+            {/* Savvy Masterclass - separate section under timer */}
+            <section
+              id="savvy-masterclass"
+              className="w-full pt-32 px-16"
+              aria-label="Savvy Masterclass"
+            >
+              <SavvyMasterclass />
             </section>
 
             {/* Sections that fade in after scroll */}
