@@ -55,7 +55,7 @@ export default function HackathonPicker({
     <section className="space-y-3">
       <p className="text-sm text-white/80">{title}</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {hackathons.map((h) => {
           const isSelected = selected === h.id;
           const copy = TRACK_COPY[h.id];
@@ -65,7 +65,7 @@ export default function HackathonPicker({
                 type="button"
                 onClick={() => onSelect(h.id)}
                 className={clsx(
-                  "w-full rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:border-white/30 hover:bg-white/10",
+                  "w-full min-h-[92px] rounded-2xl border border-white/10 bg-white/5 p-5 text-left transition hover:border-white/30 hover:bg-white/10",
                   "focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[#ec0144]/60",
                   copy && "pr-14",
                   isSelected &&
@@ -74,11 +74,13 @@ export default function HackathonPicker({
                 aria-pressed={isSelected}
               >
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-sm font-semibold">
+                  <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sm font-semibold">
                     {h.icon || h.name[0]}
                   </div>
                   <div className="flex-1 space-y-1">
-                    <p className="font-semibold text-white leading-tight">{h.name}</p>
+                    <p className="font-semibold text-white leading-snug min-h-[4.1rem]">
+                      {h.name}
+                    </p>
                   </div>
                 </div>
               </button>
@@ -89,7 +91,7 @@ export default function HackathonPicker({
                   onClick={() => setModalTrackId(h.id)}
                   aria-label={`More info about ${h.name}`}
                   aria-expanded={modalTrackId === h.id}
-                  className="absolute right-3 top-3 rounded-full border border-white/20 bg-white/10 p-1 text-white transition hover:border-white/40 hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#ec0144]/60"
+                  className="absolute right-3 top-3 rounded-full border border-white/20 bg-white/10 p-1.5 text-white transition hover:border-white/40 hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#ec0144]/60"
                 >
                   <Info className="h-4 w-4" />
                 </button>

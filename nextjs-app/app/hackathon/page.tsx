@@ -162,7 +162,7 @@ export default function HackathonPage() {
       <BackgroundParticles />
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-        <div className="mx-auto max-w-6xl space-y-10">
+        <div className="mx-auto max-w-5xl space-y-10">
           <header className="space-y-6">
             <div className="flex flex-wrap items-center gap-3 text-sm text-white/70">
               <span className="rounded-full bg-white/10 px-4 py-1 font-semibold uppercase tracking-wide">
@@ -196,7 +196,36 @@ export default function HackathonPage() {
               </div>
             </div>
           </header>
-
+          
+          <section className="rounded-2xl border border-white/10 bg-black/30 backdrop-blur-xl shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#ec0144] to-[#cb01b6] flex items-center justify-center text-lg font-bold">
+                i
+              </span>
+              <div>
+                <p className="text-lg font-semibold">Event details</p>
+                <p className="text-sm text-white/60">Everything you need before you join.</p>
+              </div>
+            </div>
+            <div className="space-y-3 text-sm text-white/75">
+              <div className="flex items-start gap-3">
+                <span className="mt-1 h-2 w-2 rounded-full bg-[#ec0144]" />
+                <p><strong className="text-white">Check-in:</strong> 8:30 AM — arrive early for team setup.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="mt-1 h-2 w-2 rounded-full bg-[#cb01b6]" />
+                <p><strong className="text-white">Mentors:</strong> Product, design, and engineering support on-site.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="mt-1 h-2 w-2 rounded-full bg-[#f472b6]" />
+                <p><strong className="text-white">Judging:</strong> Weighted on impact, execution speed, and polish.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="mt-1 h-2 w-2 rounded-full bg-[#fb7185]" />
+                <p><strong className="text-white">Demos:</strong> 4-minute pitch + 2-minute Q&A per team.</p>
+              </div>
+            </div>
+          </section>
           <form onSubmit={onSubmit}>
             <div className="rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)] overflow-hidden">
               <div className="flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
@@ -209,7 +238,7 @@ export default function HackathonPage() {
                 </span>
               </div>
 
-              <div className="p-6 sm:p-8 lg:p-10 grid gap-10 lg:grid-cols-2 items-start">
+              <div className="p-6 sm:p-8 lg:p-10 grid gap-12 lg:grid-cols-[1.05fr,0.95fr] items-start">
                 <section className="space-y-10">
                   <div className="space-y-4">
                     <HackathonPicker
@@ -235,13 +264,13 @@ export default function HackathonPage() {
                         name="reason"
                         label="Reason for joining this track"
                         rows={2}
-                        placeholder="Why this problem space matters to you..."
+                        placeholder="Why this track fits your goals..."
                       />
                       <NotesInput
                         name="idea"
                         label="Idea / Project concept"
                         rows={2}
-                        placeholder="What are you planning to build?"
+                        placeholder="What are you building?"
                       />
                     </div>
 
@@ -249,7 +278,7 @@ export default function HackathonPage() {
                       name="why_you"
                       label="Why should we select your team over others?"
                       rows={2}
-                      placeholder="Tell us why your team stands out..."
+                      placeholder="What makes your team different?"
                     />
                   </div>
 
@@ -259,13 +288,13 @@ export default function HackathonPage() {
                         name="skills"
                         label="Relevant skills"
                         rows={2}
-                        placeholder="Design, engineering, product, growth, or domain strengths..."
+                        placeholder="Key skills (design, dev, product, growth...)"
                       />
                       <NotesInput
                         name="tools"
                         label="Programming / Tools / Software"
                         rows={2}
-                        placeholder="Languages, engines, data stacks, or design tools you ship with..."
+                        placeholder="Languages / engines / tools (e.g., Unity, Python, Figma)"
                       />
                     </div>
 
@@ -273,7 +302,7 @@ export default function HackathonPage() {
                       name="experience"
                       label="Previous experience"
                       rows={2}
-                      placeholder="Projects, competitions, research, or internships connected to gaming, AI, or marketing..."
+                      placeholder="Past projects, competitions, or roles (brief)"
                     />
                     <p className="text-sm text-white/60">
                       Examples: game design, UI/UX, data analysis, AI/ML, community building, monetization, Unity, Python, SQL, Figma, or past competitions/research with your role.
@@ -291,36 +320,6 @@ export default function HackathonPage() {
                       Members 1–3 are required. Member 4 is optional. Add each member&apos;s full name, IDs, personal/KFUPM email, mobile, school, and standing.
                     </p>
                     <HackathonMembers membersCount={membersCount} onAddMember={addMember} />
-                  </section>
-
-                  <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
-                    <div className="flex items-center gap-3">
-                      <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#ec0144] to-[#cb01b6] flex items-center justify-center text-lg font-bold">
-                        i
-                      </span>
-                      <div>
-                        <p className="text-lg font-semibold">Event details</p>
-                        <p className="text-sm text-white/60">Everything you need before you join.</p>
-                      </div>
-                    </div>
-                    <div className="space-y-3 text-sm text-white/75">
-                      <div className="flex items-start gap-3">
-                        <span className="mt-1 h-2 w-2 rounded-full bg-[#ec0144]" />
-                        <p><strong className="text-white">Check-in:</strong> 8:30 AM — arrive early for team setup.</p>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <span className="mt-1 h-2 w-2 rounded-full bg-[#cb01b6]" />
-                        <p><strong className="text-white">Mentors:</strong> Product, design, and engineering support on-site.</p>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <span className="mt-1 h-2 w-2 rounded-full bg-[#f472b6]" />
-                        <p><strong className="text-white">Judging:</strong> Weighted on impact, execution speed, and polish.</p>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <span className="mt-1 h-2 w-2 rounded-full bg-[#fb7185]" />
-                        <p><strong className="text-white">Demos:</strong> 4-minute pitch + 2-minute Q&A per team.</p>
-                      </div>
-                    </div>
                   </section>
 
                   <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
@@ -344,18 +343,17 @@ export default function HackathonPage() {
               </div>
 
               <div className="px-6 sm:px-8 lg:px-10 py-6 border-t border-white/10 space-y-4">
-                <Checkbox required label="I agree to the terms & privacy policy." />
-                {submitError && <div className="text-sm text-rose-300">{submitError}</div>}
-
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="w-full sm:w-56">
                     <SubmitButton disabled={submitting}>
                       {submitting ? "Submitting..." : "Register"}
                     </SubmitButton>
                   </div>
-                  <p className="text-sm text-white/60">
-                    Expect a confirmation email within 24 hours after submission.
-                  </p>
+
+                  <div className="space-y-2 sm:text-right">
+                    <Checkbox required label="I agree to the terms & privacy policy." />
+                    {submitError && <div className="text-sm text-rose-300">{submitError}</div>}
+                  </div>
                 </div>
               </div>
             </div>
