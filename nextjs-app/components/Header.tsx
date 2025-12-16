@@ -185,7 +185,7 @@ const MobileMenu = ({
             >
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Link
-                  href="/sheJamRegistration"
+                  href="/hackathon"
                   onClick={() => onClose()}
                   className={`block w-full px-6 py-4 text-white text-center text-lg font-bold rounded-2xl shadow-lg shadow-primary-pink/25 transition-all duration-300 ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -339,7 +339,7 @@ export default function Header() {
               whileTap={{ scale: 0.97 }}
             >
               <Link
-                href="/sheJamRegistration"
+                href="/hackathon"
                 className={`px-5 py-2 rounded-full text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-pink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}

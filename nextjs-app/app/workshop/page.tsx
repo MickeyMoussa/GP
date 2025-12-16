@@ -3,11 +3,11 @@
 import { useState } from "react";
 import clsx from "clsx";
 
-import HackathonPicker from "../fields/HackathonPicker";
-import DateCard from "../fields/DateCard";
-import TextInput from "../fields/TextInput";
-import Checkbox from "../fields/Checkbox";
-import SubmitButton from "../fields/SubmitButton";
+import HackathonPicker from "@/components/fields/HackathonPicker";
+import DateCard from "@/components/fields/DateCard";
+import TextInput from "@/components/fields/TextInput";
+import Checkbox from "@/components/fields/Checkbox";
+import SubmitButton from "@/components/fields/SubmitButton";
 
 const WORKSHOPS = [
   { id: "w1", icon: "🎮", name: "Gameplay" },

@@ -14,7 +14,7 @@ export default function SubmitButton({ children, disabled = false }: Props) {
       type="submit"
       disabled={disabled}
       className={clsx(
-        "h-12 w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-sm font-semibold text-white mt-4 shiny-btn",
+        "h-12 w-full rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-sm font-semibold text-white shadow-lg shadow-black/30 transition hover:opacity-95 active:opacity-90",
         disabled && "opacity-60 cursor-not-allowed"
       )}
     >
@@ -22,5 +22,3 @@ export default function SubmitButton({ children, disabled = false }: Props) {
     </button>
   );
 }
-
-

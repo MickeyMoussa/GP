@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from "react";
-import HackathonPicker from "../fields/HackathonPicker";
-import TeamStatus from "../fields/TeamStatus";
-import TeamMembers, { Member } from "../fields/TeamMembers";
-import EmergencyInput from "../fields/EmergencyInput";
-import NotesInput from "../fields/NotesInput";
-import Checkbox from "../fields/Checkbox";
-import SubmitButton from "../fields/SubmitButton";
-import TextInput from "../fields/TextInput";
+import HackathonPicker from "@/components/fields/HackathonPicker";
+import TeamStatus from "@/components/fields/TeamStatus";
+import TeamMembers, { Member } from "@/components/fields/TeamMembers";
+import EmergencyInput from "@/components/fields/EmergencyInput";
+import NotesInput from "@/components/fields/NotesInput";
+import Checkbox from "@/components/fields/Checkbox";
+import SubmitButton from "@/components/fields/SubmitButton";
+import TextInput from "@/components/fields/TextInput";
 
 const COMPETITIONS = [
   { id: "c1", icon: "🏆", name: "Main Competition" },

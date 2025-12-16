@@ -24,4 +24,3 @@ export default function DateCard({ id, lines, selected, onToggle }: Props) {
     </button>
   );
 }
-

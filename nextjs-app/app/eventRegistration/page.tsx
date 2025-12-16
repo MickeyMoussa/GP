@@ -3,12 +3,12 @@
 import { useState } from "react";
 import clsx from "clsx";
 
-import TextInput from "./fields/TextInput";
-import PhoneInput from "./fields/PhoneInput";
-import DateCard from "./fields/DateCard";
-import Checkbox from "./fields/Checkbox";
-import SubmitButton from "./fields/SubmitButton";
-import SuccessMessage from "./fields/SuccessMessage";
+import TextInput from "@/components/fields/TextInput";
+import PhoneInput from "@/components/fields/PhoneInput";
+import DateCard from "@/components/fields/DateCard";
+import Checkbox from "@/components/fields/Checkbox";
+import SubmitButton from "@/components/fields/SubmitButton";
+import SuccessMessage from "@/components/fields/SuccessMessage";
 
 type DateItem = { id: string; lines: string[] };
 
@@ -23,7 +23,6 @@ export default function EventRegistrationForm() {
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [dateError, setDateError] = useState<string | null>(null);
 
-  // حالة إظهار شاشة النجاح
   const [submitted, setSubmitted] = useState(false);
 
   const toggleDate = (id: string) => {
@@ -33,7 +32,6 @@ export default function EventRegistrationForm() {
     setDateError(null);
   };
 
-  // النسخة الحالية: بدون API، فقط تعرض شاشة النجاح
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -42,10 +40,17 @@ export default function EventRegistrationForm() {
       return;
     }
 
-    // مستقبلاً تقدرين ترجعين تشغلين الكود اللي تحت (مع Supabase أو API)
-    /*
     const fd = new FormData(e.currentTarget);
     const data = Object.fromEntries(fd.entries());
+
+    console.log("FORM DATA:", data, "DATES:", selectedDates);
+
+    e.currentTarget.reset();
+    setSelectedDates([]);
+
+    setSubmitted(true);
+
+    /*
 
     const payload = {
       firstName: data.firstName as string,
@@ -54,7 +59,7 @@ export default function EventRegistrationForm() {
       phone: data.phone as string,
       notes: (data.notes as string) || "",
       dates: selectedDates,
-      agreed: data["terms"] === "on" || true,
+      agreed: data.terms === "on",
     };
 
     const res = await fetch("/api/event-registration", {
@@ -64,35 +69,34 @@ export default function EventRegistrationForm() {
     });
 
     if (!res.ok) {
-      alert("Something went wrong, please try again.");
+      const errorBody = await res.json().catch(() => null);
+      console.error("API ERROR:", res.status, errorBody);
+      alert(
+        `Something went wrong (${res.status}).` +
+          (errorBody?.message ? `\n${errorBody.message}` : "")
+      );
       return;
     }
 
-    alert("Registered successfully ");
-    */
-
-    // حالياً فقط نعتبره ناجح ونظهر شاشة النجاح
+    // بعد النجاح من الـ API:
+    e.currentTarget.reset();
+    setSelectedDates([]);
     setSubmitted(true);
+    */
   };
 
-  // لو تم التسليم → نعرض شاشة النجاح بدال الفورم
   if (submitted) {
     return (
       <main className="min-h-screen bg-black text-white px-4 py-8 flex justify-center items-center">
         <SuccessMessage
           title="Registration completed!"
           message="Your event registration has been received. You’ll get a confirmation email soon."
-          onReset={() => {
-            setSubmitted(false);
-            setSelectedDates([]);
-            setDateError(null);
-          }}
+          onReset={() => setSubmitted(false)}
         />
       </main>
     );
   }
 
-  // شاشة الفورم الأساسية
   return (
     <main className="min-h-screen bg-black text-white px-4 py-8 flex justify-center">
       <form
@@ -104,17 +108,14 @@ export default function EventRegistrationForm() {
           Event Registration
         </h1>
 
-        {/* First & Last name */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <TextInput label="First name" name="firstName" required />
           <TextInput label="Last name" name="lastName" required />
         </div>
 
-        {/* Email & Phone */}
         <TextInput label="Email" type="email" name="email" required />
         <PhoneInput required />
 
-        {/* Dates (multi-select) */}
         <section>
           <div
             className={clsx(
@@ -126,7 +127,7 @@ export default function EventRegistrationForm() {
               Which date(s) will you attend?
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {DATES.map((d) => (
                 <DateCard
                   key={d.id}
@@ -145,11 +146,6 @@ export default function EventRegistrationForm() {
             </div>
           )}
         </section>
-
-        {/* Hidden fields لو حبيتي تحتفظي بها لاحقاً */}
-        {selectedDates.map((id) => (
-          <input key={id} type="hidden" name="selectedDates[]" value={id} />
-        ))}
 
         <div className="input-underline">
           <textarea
@@ -174,5 +170,3 @@ export default function EventRegistrationForm() {
     </main>
   );
 }
-
-

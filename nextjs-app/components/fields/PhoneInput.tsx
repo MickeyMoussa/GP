@@ -66,4 +66,3 @@ export default function PhoneInput({ required = true }: Props) {
     </div>
   );
 }
-

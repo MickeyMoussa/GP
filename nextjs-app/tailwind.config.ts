@@ -9,6 +9,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        'primary-pink': '#ec0144',
+        'secondary-purple': '#cb01b6',
+        'accent-cyan': '#03e0de',
+        'accent-green': '#21d083',
         'paradise': '#EF3A5D',
         'game-dev': '#0DDD61',
         'content-blue': '#006BFF',
