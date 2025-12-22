@@ -70,15 +70,17 @@ export default function HackathonPicker({
     <section className="space-y-3">
       <p className="text-sm text-white/80">{title}</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" role="radiogroup">
         {hackathons.map((h) => {
           const isSelected = selected === h.id;
           const copy = TRACK_COPY[h.id];
+          const handleSelect = () => onSelect(h.id);
           return (
             <div key={h.id} className="relative">
               <button
                 type="button"
-                onClick={() => onSelect(h.id)}
+                onClick={handleSelect}
+                onTouchStart={handleSelect}
                 className={clsx(
                   "w-full min-h-[92px] rounded-2xl border border-white/10 bg-white/5 p-5 text-left transition hover:border-white/30 hover:bg-white/10",
                   "focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[#ec0144]/60",
@@ -87,6 +89,9 @@ export default function HackathonPicker({
                     "border-[#ec0144] bg-[#1c1825] shadow-[0_20px_70px_-40px_rgba(0,0,0,0.8)]"
                 )}
                 aria-pressed={isSelected}
+                role="radio"
+                aria-checked={isSelected}
+                style={{ touchAction: "manipulation" }}
               >
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sm font-semibold">
