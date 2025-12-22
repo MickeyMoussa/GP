@@ -23,19 +23,19 @@ const TRACK_COPY: Record<
   { tagline: string; expected: string; description: string }
 > = {
   gamification: {
-    tagline: "Turn everyday journeys into engaging, game-like experiences.",
-    expected: "Show a gamified concept or simple prototype and the value it drives (engagement, motivation, or learning).",
-    description: "Use game elements like points, levels, or rewards to solve real problems in education, health, business, finance, or entertainment.",
+    tagline: "حوّل اليوميات لشيء ممتع وخليك تضيف عناصر لعب بسيطة.",
+    expected: "قدّم فكرة قيمفيكاشن خفيفة أو نموذج سريع يوضح كيف تزود تفاعل أو تعلم.",
+    description: "استخدم نقاط، مستويات، ومكافآت علشان تحل مشاكل في التعليم، الصحة، الشغل، أو الترفيه.",
   },
   marketing: {
-    tagline: "Reach players and build sustainable revenue for your game.",
-    expected: "Outline monetization, target audience, and a concise go-to-market plan that grows revenue.",
-    description: "Pick monetization models, define audience, and outline promotion/community plans so the game acquires, retains, and converts players.",
+    tagline: "وصل لعبتك للناس واكسب دخل واضح.",
+    expected: "حدد طريقة الربح، الجمهور، وخطة تسويق بسيطة ترفع الدخل.",
+    description: "حدد كيف بتربح، مين جمهورك، وخطة ترويج وبناء مجتمع تخلي اللعبة تجيب لاعبين وتخليهم مكملين.",
   },
   ai: {
-    tagline: "Use AI or data to personalize, automate, or analyze gameplay.",
-    expected: "Share a concept/prototype with what data you use and how AI improves gameplay or player engagement.",
-    description: "Leverage AI for personalization, smart NPCs, adaptive difficulty, automation, or behavioral insights that keep players engaged.",
+    tagline: "خلي الذكاء الاصطناعي والبيانات يحسّنون اللعب بشكل واضح.",
+    expected: "قدّم فكرة أو نموذج يبيّن البيانات المستخدمة وكيف الذكاء الاصطناعي يحسّن التجربة أو تفاعل اللاعبين.",
+    description: "استخدم الذكاء الاصطناعي للتخصيص، شخصيات أذكى، صعوبة متدرجة، أتمتة، أو تحليلات سلوك تحافظ على اللاعبين.",
   },
 };
 
@@ -49,17 +49,14 @@ export default function HackathonPicker({
   const [modalTrackId, setModalTrackId] = useState<string | null>(null);
   useEffect(() => {
     if (!modalTrackId || typeof document === "undefined") return;
-    const html = document.documentElement;
-    const body = document.body;
-    const previousHtmlOverflow = html.style.overflow;
-    const previousBodyOverflow = body.style.overflow;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalTrackId(null);
+    };
 
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
 
     return () => {
-      html.style.overflow = previousHtmlOverflow;
-      body.style.overflow = previousBodyOverflow;
+      window.removeEventListener("keydown", onKey);
     };
   }, [modalTrackId]);
 
@@ -75,22 +72,30 @@ export default function HackathonPicker({
           const isSelected = selected === h.id;
           const copy = TRACK_COPY[h.id];
           const handleSelect = () => onSelect(h.id);
+          const handleKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleSelect();
+            }
+          };
           return (
             <div key={h.id} className="relative">
               <button
                 type="button"
+                onPointerUp={handleSelect}
                 onClick={handleSelect}
-                onTouchStart={handleSelect}
+                onKeyDown={handleKey}
                 className={clsx(
                   "w-full min-h-[92px] rounded-2xl border border-white/10 bg-white/5 p-5 text-left transition hover:border-white/30 hover:bg-white/10",
                   "focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[#ec0144]/60",
                   copy && "pr-14",
                   isSelected &&
-                    "border-[#ec0144] bg-[#1c1825] shadow-[0_20px_70px_-40px_rgba(0,0,0,0.8)]"
+                    "border-[#ec0144] bg-[#0d0d10] shadow-[0_12px_40px_-28px_rgba(0,0,0,0.75)]"
                 )}
                 aria-pressed={isSelected}
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={0}
                 style={{ touchAction: "manipulation" }}
               >
                 <div className="flex items-start gap-3">
@@ -126,7 +131,7 @@ export default function HackathonPicker({
       {activeTrack && activeCopy && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-8">
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/70"
             onClick={() => setModalTrackId(null)}
           />
           <div
