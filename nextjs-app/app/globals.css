@@ -246,6 +246,24 @@
   }
 }
 
+/* Performance-friendly fallbacks for users preferring reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl {
+    --tw-backdrop-blur: blur(0);
+    backdrop-filter: none !important;
+  }
+}
+
 /* Enhanced Gaming Plus utility classes with NEW colors */
 .gaming-gradient {
   background: linear-gradient(90deg, #ec0144 0%, #cb01b6 100%);

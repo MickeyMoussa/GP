@@ -14,7 +14,7 @@ import Stats from '../../components/Stats';
 import CTA from '../../components/CTA';
 import Footer from '../../components/Footer';
 import ScrollToTop from '../../components/ScrollToTop';
-import BackgroundParticles from '../../components/BackgroundParticles';
+import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
 
 import FlipCountdown from '../../components/FlipCountdown';
 import SavvyMasterclass from '../../components/SavvyMasterclass';
@@ -111,7 +111,7 @@ export default function LandingPage() {
       <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-hidden">
         <header>
           <div className="fixed inset-0 bg-main-gradient z-0" />
-          <BackgroundParticles />
+          <BackgroundParticlesClient />
         </header>
 
         <div className="relative z-10 w-full">

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
-import BackgroundParticles from "../../components/BackgroundParticles";
+import { useEffect, useState } from "react";
+import BackgroundParticlesClient from "../../components/BackgroundParticlesClient";
 import MinimalNavBar from "../../components/MinimalNavBar";
 import HackathonPicker from "@/components/fields/HackathonPicker";
 import HackathonMembers from "@/components/fields/HackathonMembers";
@@ -53,6 +52,7 @@ export default function HackathonPage() {
   const { language } = useLanguage();
   const { t } = useTranslation();
   const isArabic = language === 'ar';
+  const [lowEffectMode, setLowEffectMode] = useState(false);
   
   const [track, setTrack] = useState<string | null>(null);
   const [trackError, setTrackError] = useState<string | null>(null);
@@ -148,13 +148,30 @@ export default function HackathonPage() {
   }));
 
   const typographyClass = isArabic ? 'font-arabic' : 'font-sinter';
+  const cardSurface = lowEffectMode
+    ? 'bg-gray-900/80 border border-white/12 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)]'
+    : 'bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]';
+  const lightSurface = lowEffectMode
+    ? 'bg-gray-900/70 border border-white/12 shadow-[0_8px_24px_-18px_rgba(0,0,0,0.65)]'
+    : 'bg-white/5 backdrop-blur-sm border border-white/10 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]';
+  const formSurface = lowEffectMode
+    ? 'bg-gray-900/85 border border-white/12 shadow-[0_18px_70px_-45px_rgba(0,0,0,0.75)]'
+    : 'bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)]';
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setLowEffectMode(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   if (submitted) {
     return (
       <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
         <div className="fixed inset-0 bg-main-gradient z-0" />
         <MinimalNavBar />
-        <BackgroundParticles />
+        {!lowEffectMode && <BackgroundParticlesClient />}
 
         <div className="relative z-10 flex items-center justify-center px-4 py-24 sm:py-36">
           <div className="w-full max-w-3xl">
@@ -173,7 +190,7 @@ export default function HackathonPage() {
     <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
-      <BackgroundParticles />
+      {!lowEffectMode && <BackgroundParticlesClient />}
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
         <div className="mx-auto max-w-5xl space-y-10">
@@ -196,22 +213,22 @@ export default function HackathonPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
                 <p className="text-sm text-white/60">{t('hackathon.buildWindow')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.buildWindowValue')}</p>
               </div>
-              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
                 <p className="text-sm text-white/60">{t('hackathon.teamSize')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.teamSizeValue')}</p>
               </div>
-              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
                 <p className="text-sm text-white/60">{t('hackathon.focus')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.focusValue')}</p>
               </div>
             </div>
           </header>
           
-          <section className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 hover:border-primary-pink/40 transition-all duration-300 space-y-4 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+          <section className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 hover:border-primary-pink/40 transition-all duration-300 space-y-4`}>
             <div className="flex items-center gap-3">
               <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#ec0144] to-[#cb01b6] flex items-center justify-center text-lg font-bold">
                 i
@@ -241,7 +258,7 @@ export default function HackathonPage() {
             </div>
           </section>
           <form onSubmit={onSubmit}>
-            <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)] overflow-hidden p-0 hover:border-primary-pink/40 transition-all duration-300">
+            <div className={`relative ${formSurface} rounded-2xl sm:rounded-3xl overflow-hidden p-0 hover:border-primary-pink/40 transition-all duration-300`}>
               <div className="flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
                 <div>
                   <p className="text-sm text-white/60">{t('hackathon.registration')}</p>
@@ -325,7 +342,7 @@ export default function HackathonPage() {
                 </section>
 
                 <aside className="space-y-8">
-                  <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
+                  <section className={`rounded-2xl ${lightSurface} p-5 sm:p-6 space-y-4`}>
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-lg font-semibold">{t('hackathon.teamRoster')}</p>
                       <span className="text-sm text-white/60">{t('hackathon.teamRosterRange')}</span>
@@ -336,7 +353,7 @@ export default function HackathonPage() {
                     <HackathonMembers membersCount={membersCount} onAddMember={addMember} />
                   </section>
 
-                  <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
+                  <section className={`rounded-2xl ${lightSurface} p-5 sm:p-6 space-y-4`}>
                     <p className="text-lg font-semibold">{t('hackathon.standOut')}</p>
                     <ul className="space-y-3 text-sm text-white/75">
                       <li className="flex items-start gap-3">

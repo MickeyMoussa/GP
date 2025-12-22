@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation, useLanguage } from '../../hooks/useLanguage';
-import BackgroundParticles from '@/components/BackgroundParticles';
+import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 
 // Form data interface
 interface FormData {
@@ -581,7 +581,7 @@ function RegistrationFormContent() {
   return (
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative">
       <MinimalNavBar />
-      <BackgroundParticles />
+      <BackgroundParticlesClient />
       
       <div className="container mx-auto px-4 py-16 pt-24 relative z-10">
         <motion.div

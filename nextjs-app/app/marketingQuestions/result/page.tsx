@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../../components/MinimalNavBar';
-import BackgroundParticles from '../../../components/BackgroundParticles';
+import BackgroundParticlesClient from '../../../components/BackgroundParticlesClient';
 import Link from 'next/link';
 
 function ResultContent() {
@@ -29,7 +29,7 @@ function ResultContent() {
   return (
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative overflow-hidden text-white">
       <MinimalNavBar />
-      <BackgroundParticles />
+      <BackgroundParticlesClient />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 relative z-10">
         <motion.div

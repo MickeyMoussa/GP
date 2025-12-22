@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import BackgroundParticles from '@/components/BackgroundParticles';
+import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 import { CommitteesCarousel } from '@/components/CommitteesCarousel';
 import { MembersCarousel } from '@/components/MembersCarousel';
 
@@ -28,7 +28,7 @@ export default function MembersPage() {
 
   return (
     <div className="min-h-screen bg-dark-bg text-white flex flex-col">
-      <BackgroundParticles />
+      <BackgroundParticlesClient />
       <Header />
       
       <style>{`
