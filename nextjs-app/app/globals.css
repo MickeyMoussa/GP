@@ -24,6 +24,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+1EE00-1EEFF;
 }
 
 @font-face {
@@ -32,6 +33,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+1EE00-1EEFF;
 }
 
 /* Load Sinter font family - Updated paths */
@@ -872,21 +874,21 @@
 }
 
 .font-mokhtar {
-  font-family: "KOSans","Mokhtar", "Sinter",serif;
+  font-family: "KOSans","Mokhtar","Sinter",serif;
 }
 
 /* For Arabic content - use Mokhtar font */
 .font-arabic {
-  font-family: "KOSans","Mokhtar", serif;
+  font-family: "KOSans","Mokhtar","Sinter", serif;
 }
 
 /* Legacy font class names for compatibility */
 .font-cairo {
-  font-family: "KOSans","Mokhtar", serif;
+  font-family: "KOSans","Mokhtar","Sinter", serif;
 }
 
 .font-objektiv-arabic {
-  font-family: "KOSans","Mokhtar", serif;
+  font-family: "KOSans","Mokhtar","Sinter", serif;
 }
 
 /* Updated main background gradients with NEW colors */

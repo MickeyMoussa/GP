@@ -11,17 +11,19 @@ import TextInput from "@/components/fields/TextInput";
 import Checkbox from "@/components/fields/Checkbox";
 import SubmitButton from "@/components/fields/SubmitButton";
 import SuccessMessage from "@/components/fields/SuccessMessage";
+import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 
 type Track = {
   id: string;
   icon: string;
   name: string;
+  nameAr: string;
 };
 
 const TRACKS: Track[] = [
-  { id: "gamification", icon: "", name: "Gamification in Various Domains" },
-  { id: "marketing", icon: "", name: "Marketing & Monetization in Gaming" },
-  { id: "ai", icon: "", name: "AI & Data Analysis in Gaming" },
+  { id: "gamification", icon: "", name: "Gamification in Various Domains", nameAr: "القيمفيكاشن في مجالات مختلفة" },
+  { id: "marketing", icon: "", name: "Marketing & Monetization in Gaming", nameAr: "التسويق والربح من الألعاب" },
+  { id: "ai", icon: "", name: "AI & Data Analysis in Gaming", nameAr: "الذكاء الاصطناعي وتحليل البيانات في الألعاب" },
 ];
 
 type HackathonPayload = {
@@ -48,6 +50,10 @@ type HackathonPayload = {
 };
 
 export default function HackathonPage() {
+  const { language } = useLanguage();
+  const { t } = useTranslation();
+  const isArabic = language === 'ar';
+  
   const [track, setTrack] = useState<string | null>(null);
   const [trackError, setTrackError] = useState<string | null>(null);
 
@@ -67,7 +73,7 @@ export default function HackathonPage() {
     let errorExists = false;
 
     if (!track) {
-      setTrackError("Please choose a track.");
+      setTrackError(t('hackathon.pleaseChooseTrack'));
       errorExists = true;
     }
 
@@ -129,24 +135,32 @@ export default function HackathonPage() {
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      setSubmitError("Something went wrong, please try again.");
+      setSubmitError(t('hackathon.submitError'));
     } finally {
       setSubmitting(false);
     }
   };
 
+  // Get localized tracks based on current language
+  const localizedTracks = TRACKS.map(track => ({
+    ...track,
+    name: isArabic ? track.nameAr : track.name
+  }));
+
+  const typographyClass = isArabic ? 'font-arabic' : 'font-sinter';
+
   if (submitted) {
     return (
-      <main className="relative min-h-screen text-white bg-subtle-glow overflow-x-hidden">
+      <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
         <div className="fixed inset-0 bg-main-gradient z-0" />
         <MinimalNavBar />
         <BackgroundParticles />
 
-        <div className="relative z-10 flex items-center justify-center px-4 py-16">
+        <div className="relative z-10 flex items-center justify-center px-4 py-24 sm:py-36">
           <div className="w-full max-w-3xl">
             <SuccessMessage
-              title="Hackathon registration completed!"
-              message="Your team information has been received. You’ll get a confirmation email soon."
+              title={t('hackathon.successTitle')}
+              message={t('hackathon.successMessage')}
               onReset={() => setSubmitted(false)}
             />
           </div>
@@ -156,7 +170,7 @@ export default function HackathonPage() {
   }
 
   return (
-    <main className="relative min-h-screen text-white bg-subtle-glow overflow-x-hidden" dir="ltr">
+    <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
       <BackgroundParticles />
@@ -166,75 +180,75 @@ export default function HackathonPage() {
           <header className="space-y-6">
             <div className="flex flex-wrap items-center gap-3 text-sm text-white/70">
               <span className="rounded-full bg-white/10 px-4 py-1 font-semibold uppercase tracking-wide">
-                Gaming Plus Hackathon
+                {t('hackathon.badge')}
               </span>
               <span className="h-px w-10 bg-white/20" />
-              <span>Form your crew, lock your track, and submit your idea.</span>
+              <span>{t('hackathon.tagline')}</span>
             </div>
 
             <div className="space-y-3">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-sinter leading-tight">
-                Build something bold for the arena
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
+                {t('hackathon.title')}
               </h1>
               <p className="text-lg text-white/75 max-w-3xl">
-                Choose a track, add your team, and pitch your concept. We&apos;re prioritizing teams with clear outcomes, fast execution, and creative gameplay thinking.
+                {t('hackathon.subtitle')}
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/10 bg-black/30 px-5 py-4 backdrop-blur-xl shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
-                <p className="text-sm text-white/60">Build window</p>
-                <p className="mt-1 text-xl font-semibold text-white">48 hours</p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+                <p className="text-sm text-white/60">{t('hackathon.buildWindow')}</p>
+                <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.buildWindowValue')}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-black/30 px-5 py-4 backdrop-blur-xl shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
-                <p className="text-sm text-white/60">Team size</p>
-                <p className="mt-1 text-xl font-semibold text-white">3–4 members</p>
+              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+                <p className="text-sm text-white/60">{t('hackathon.teamSize')}</p>
+                <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.teamSizeValue')}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-black/30 px-5 py-4 backdrop-blur-xl shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
-                <p className="text-sm text-white/60">Focus</p>
-                <p className="mt-1 text-xl font-semibold text-white">Gaming · AI · Marketing</p>
+              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
+                <p className="text-sm text-white/60">{t('hackathon.focus')}</p>
+                <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.focusValue')}</p>
               </div>
             </div>
           </header>
           
-          <section className="rounded-2xl border border-white/10 bg-black/30 backdrop-blur-xl shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)] p-5 sm:p-6 space-y-4">
+          <section className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 hover:border-primary-pink/40 transition-all duration-300 space-y-4 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]">
             <div className="flex items-center gap-3">
               <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#ec0144] to-[#cb01b6] flex items-center justify-center text-lg font-bold">
                 i
               </span>
               <div>
-                <p className="text-lg font-semibold">Event details</p>
-                <p className="text-sm text-white/60">Everything you need before you join.</p>
+                <p className="text-lg font-semibold">{t('hackathon.eventDetails')}</p>
+                <p className="text-sm text-white/60">{t('hackathon.eventDetailsSubtitle')}</p>
               </div>
             </div>
             <div className="space-y-3 text-sm text-white/75">
               <div className="flex items-start gap-3">
                 <span className="mt-1 h-2 w-2 rounded-full bg-[#ec0144]" />
-                <p><strong className="text-white">Check-in:</strong> 8:30 AM — arrive early for team setup.</p>
+                <p><strong className="text-white">{t('hackathon.checkIn')}</strong> {t('hackathon.checkInDesc')}</p>
               </div>
               <div className="flex items-start gap-3">
                 <span className="mt-1 h-2 w-2 rounded-full bg-[#cb01b6]" />
-                <p><strong className="text-white">Mentors:</strong> Product, design, and engineering support on-site.</p>
+                <p><strong className="text-white">{t('hackathon.mentors')}</strong> {t('hackathon.mentorsDesc')}</p>
               </div>
               <div className="flex items-start gap-3">
                 <span className="mt-1 h-2 w-2 rounded-full bg-[#f472b6]" />
-                <p><strong className="text-white">Judging:</strong> Weighted on impact, execution speed, and polish.</p>
+                <p><strong className="text-white">{t('hackathon.judging')}</strong> {t('hackathon.judgingDesc')}</p>
               </div>
               <div className="flex items-start gap-3">
                 <span className="mt-1 h-2 w-2 rounded-full bg-[#fb7185]" />
-                <p><strong className="text-white">Demos:</strong> 4-minute pitch + 2-minute Q&A per team.</p>
+                <p><strong className="text-white">{t('hackathon.demos')}</strong> {t('hackathon.demosDesc')}</p>
               </div>
             </div>
           </section>
           <form onSubmit={onSubmit}>
-            <div className="rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)] overflow-hidden">
+            <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)] overflow-hidden p-0 hover:border-primary-pink/40 transition-all duration-300">
               <div className="flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
                 <div>
-                  <p className="text-sm text-white/60">Registration</p>
-                  <p className="text-2xl font-semibold mt-1">Your team & idea</p>
+                  <p className="text-sm text-white/60">{t('hackathon.registration')}</p>
+                  <p className="text-2xl font-semibold mt-1">{t('hackathon.yourTeamAndIdea')}</p>
                 </div>
                 <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-                  Required
+                  {t('hackathon.required')}
                 </span>
               </div>
 
@@ -242,43 +256,43 @@ export default function HackathonPage() {
                 <section className="space-y-10">
                   <div className="space-y-4">
                     <HackathonPicker
-                      hackathons={TRACKS}
+                      hackathons={localizedTracks}
                       selected={track}
                       onSelect={(id: string) => {
                         setTrack(id);
                         setTrackError(null);
                       }}
                       error={trackError}
-                      title="Choose your track"
+                      title={t('hackathon.chooseTrack')}
                     />
                     <p className="text-sm text-white/65">
-                      Pick one of the three tracks. Use the info icon to see what judges expect to see.
+                      {t('hackathon.chooseTrackDesc')}
                     </p>
                   </div>
 
                   <div className="space-y-8">
-                    <TextInput label="Team name (optional)" name="teamName" />
+                    <TextInput label={t('hackathon.teamName')} name="teamName" />
 
                     <div className="grid gap-6 sm:grid-cols-2">
                       <NotesInput
                         name="reason"
-                        label="Reason for joining this track"
+                        label={t('hackathon.reason')}
                         rows={2}
-                        placeholder="Why this track fits your goals..."
+                        placeholder={t('hackathon.reasonPlaceholder')}
                       />
                       <NotesInput
                         name="idea"
-                        label="Idea / Project concept"
+                        label={t('hackathon.idea')}
                         rows={2}
-                        placeholder="What are you building?"
+                        placeholder={t('hackathon.ideaPlaceholder')}
                       />
                     </div>
 
                     <NotesInput
                       name="why_you"
-                      label="Why should we select your team over others?"
+                      label={t('hackathon.whyYou')}
                       rows={2}
-                      placeholder="What makes your team different?"
+                      placeholder={t('hackathon.whyYouPlaceholder')}
                     />
                   </div>
 
@@ -286,26 +300,26 @@ export default function HackathonPage() {
                     <div className="grid gap-6 sm:grid-cols-2">
                       <NotesInput
                         name="skills"
-                        label="Relevant skills"
+                        label={t('hackathon.skills')}
                         rows={2}
-                        placeholder="Key skills (design, dev, product, growth...)"
+                        placeholder={t('hackathon.skillsPlaceholder')}
                       />
                       <NotesInput
                         name="tools"
-                        label="Programming / Tools / Software"
+                        label={t('hackathon.tools')}
                         rows={2}
-                        placeholder="Languages / engines / tools (e.g., Unity, Python, Figma)"
+                        placeholder={t('hackathon.toolsPlaceholder')}
                       />
                     </div>
 
                     <NotesInput
                       name="experience"
-                      label="Previous experience"
+                      label={t('hackathon.experience')}
                       rows={2}
-                      placeholder="Past projects, competitions, or roles (brief)"
+                      placeholder={t('hackathon.experiencePlaceholder')}
                     />
                     <p className="text-sm text-white/60">
-                      Examples: game design, UI/UX, data analysis, AI/ML, community building, monetization, Unity, Python, SQL, Figma, or past competitions/research with your role.
+                      {t('hackathon.experienceExamples')}
                     </p>
                   </div>
                 </section>
@@ -313,29 +327,29 @@ export default function HackathonPage() {
                 <aside className="space-y-8">
                   <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-lg font-semibold">Team roster</p>
-                      <span className="text-sm text-white/60">3–4 members</span>
+                      <p className="text-lg font-semibold">{t('hackathon.teamRoster')}</p>
+                      <span className="text-sm text-white/60">{t('hackathon.teamRosterRange')}</span>
                     </div>
                     <p className="text-sm text-white/60">
-                      Members 1–3 are required. Member 4 is optional. Add each member&apos;s full name, IDs, personal/KFUPM email, mobile, school, and standing.
+                      {t('hackathon.teamRosterDesc')}
                     </p>
                     <HackathonMembers membersCount={membersCount} onAddMember={addMember} />
                   </section>
 
                   <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
-                    <p className="text-lg font-semibold">What helps you stand out</p>
+                    <p className="text-lg font-semibold">{t('hackathon.standOut')}</p>
                     <ul className="space-y-3 text-sm text-white/75">
                       <li className="flex items-start gap-3">
                         <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white/60" />
-                        Ship-ready prototypes over slides; show real interactions.
+                        {t('hackathon.standOut1')}
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white/60" />
-                        Clear ownership across tech, design, and storytelling.
+                        {t('hackathon.standOut2')}
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white/60" />
-                        Metrics you&apos;re aiming to move and how you&apos;ll measure them.
+                        {t('hackathon.standOut3')}
                       </li>
                     </ul>
                   </section>
@@ -346,12 +360,12 @@ export default function HackathonPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="w-full sm:w-56">
                     <SubmitButton disabled={submitting}>
-                      {submitting ? "Submitting..." : "Register"}
+                      {submitting ? t('hackathon.submitting') : t('hackathon.register')}
                     </SubmitButton>
                   </div>
 
                   <div className="space-y-2 sm:text-right">
-                    <Checkbox required label="I agree to the terms & privacy policy." />
+                    <Checkbox required label={t('hackathon.agreeTerms')} />
                     {submitError && <div className="text-sm text-rose-300">{submitError}</div>}
                   </div>
                 </div>

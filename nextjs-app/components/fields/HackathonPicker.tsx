@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { Info } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type Track = {
   id: string;
@@ -47,6 +47,21 @@ export default function HackathonPicker({
   title = "Choose the hackathon",
 }: Props) {
   const [modalTrackId, setModalTrackId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!modalTrackId || typeof document === "undefined") return;
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+    };
+  }, [modalTrackId]);
 
   const activeTrack = modalTrackId ? hackathons.find((h) => h.id === modalTrackId) : null;
   const activeCopy = modalTrackId ? TRACK_COPY[modalTrackId] : null;
@@ -104,12 +119,17 @@ export default function HackathonPicker({
       {error && <div className="text-sm text-rose-300">{error}</div>}
 
       {activeTrack && activeCopy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-8">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setModalTrackId(null)}
           />
-          <div className="relative w-full max-w-2xl rounded-2xl border border-white/10 bg-[#0f0f12] p-6 sm:p-7 shadow-2xl shadow-black/60">
+          <div
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0f0f12] p-6 sm:p-7 shadow-2xl shadow-black/60"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeTrack.name}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs uppercase tracking-wide text-white/60">Track overview</p>

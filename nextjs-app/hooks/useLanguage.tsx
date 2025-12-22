@@ -126,7 +126,7 @@ export const translations: Translations = {  // Navigation
     en: 'Vision & Mission'
   },
   'about.visionDescription': {
-    ar: 'أن يكون +KFUPM Gaming الحدث الجامعي الأبرز والأكثر تأثيرًا في مجال الألعاب من خلال منصة متكاملة تجمع بين الإبداع، التنافس، الابتكار، والثقافة. يهدف الحدث إلى تمكين المشاركين من تطوير مهاراتهم التقنية، الإبداعية، والثقافية عبر مسارات متخصصة.',
+    ar: 'أن يكون قيمنق جامعة الملك فهد الحدث الجامعي الأبرز والأكثر تأثيرًا في مجال الألعاب من خلال منصة متكاملة تجمع بين الإبداع، التنافس، الابتكار، والثقافة. يهدف الحدث إلى تمكين المشاركين من تطوير مهاراتهم التقنية، الإبداعية، والثقافية عبر مسارات متخصصة.',
     en: 'To make KFUPM Gaming+ the premier and most impactful university event in gaming through an integrated platform that combines creativity, competition, innovation, and culture. The event aims to empower participants to develop their technical, creative, and cultural skills through specialized tracks.'
   },  'about.whyGamingTitle': {
     ar: 'لماذا قيمنق+ ؟',
@@ -176,7 +176,7 @@ export const translations: Translations = {  // Navigation
     en: 'Innovation:'
   },
   'about.innovationDescription': {
-    ar: 'تعمل جامعة الملك فهد للبترول والمعادن حالياً على تطوير منهج يُعنى بثقافة الألعاب. كما تهدف إلى إنشاء 4 ألعاب مستقبلاً لجوانب عام 2028 (KFUPMGamingandEsports).',
+    ar: 'تعمل جامعة الملك فهد للبترول والمعادن حالياً على تطوير منهج يُعنى بثقافة الألعاب. كما تهدف إلى إنشاء 4 ألعاب مستقبلاً لجوانب عام 2028 (منصة ألعاب جامعة الملك فهد والرياضات الإلكترونية).',
     en: 'King Fahd University of Petroleum and Minerals is currently developing a curriculum focused on gaming culture. It also aims to create 4 games in the future for aspects of 2028 (KFUPMGamingandEsports).'
   },
   'about.empowermentTitle': {
@@ -465,6 +465,127 @@ export const translations: Translations = {  // Navigation
   'countdown.days':  { ar: 'يوم',                 en: 'Day' },
   'countdown.hours': { ar: 'ساعه',                en: 'Hour' },
   'countdown.mins':  { ar: 'دقيقة',               en: 'Minute' },
+
+  // Hackathon Page
+  'hackathon.badge': { ar: 'هاكاثون قيمنق بلس', en: 'Gaming Plus Hackathon' },
+  'hackathon.tagline': { ar: 'جهّز فريقك، اختار مسارك، وقدّم فكرتك.', en: 'Form your crew, lock your track, and submit your idea.' },
+  'hackathon.title': { ar: 'ابني شي يفرق في الساحة', en: 'Build something bold for the arena' },
+  'hackathon.subtitle': { ar: 'اختار مسار، ضيف فريقك، واعرض فكرتك. نركز على الفرق اللي عندها نتائج واضحة، تنفيذ سريع، وتفكير إبداعي في الألعاب.', en: 'Choose a track, add your team, and pitch your concept. We\'re prioritizing teams with clear outcomes, fast execution, and creative gameplay thinking.' },
+  
+  'hackathon.buildWindow': { ar: 'وقت التنفيذ', en: 'Build window' },
+  'hackathon.buildWindowValue': { ar: '48 ساعة', en: '48 hours' },
+  'hackathon.teamSize': { ar: 'حجم الفريق', en: 'Team size' },
+  'hackathon.teamSizeValue': { ar: '3-4 أعضاء', en: '3–4 members' },
+  'hackathon.focus': { ar: 'التركيز', en: 'Focus' },
+  'hackathon.focusValue': { ar: 'ألعاب · ذكاء اصطناعي · تسويق', en: 'Gaming · AI · Marketing' },
+  
+  'hackathon.eventDetails': { ar: 'تفاصيل الفعالية', en: 'Event details' },
+  'hackathon.eventDetailsSubtitle': { ar: 'كل شي تحتاج تعرفه قبل تشارك.', en: 'Everything you need before you join.' },
+  'hackathon.checkIn': { ar: 'التسجيل:', en: 'Check-in:' },
+  'hackathon.checkInDesc': { ar: '8:30 الصبح — تعال بدري عشان تجهز فريقك.', en: '8:30 AM — arrive early for team setup.' },
+  'hackathon.mentors': { ar: 'المرشدين:', en: 'Mentors:' },
+  'hackathon.mentorsDesc': { ar: 'بيكون معاك دعم في المنتج والتصميم والبرمجة في الموقع.', en: 'Product, design, and engineering support on-site.' },
+  'hackathon.judging': { ar: 'التحكيم:', en: 'Judging:' },
+  'hackathon.judgingDesc': { ar: 'بنقيّم على التأثير وسرعة التنفيذ والجودة.', en: 'Weighted on impact, execution speed, and polish.' },
+  'hackathon.demos': { ar: 'العروض:', en: 'Demos:' },
+  'hackathon.demosDesc': { ar: 'عرض 4 دقايق + سؤال وجواب دقيقتين لكل فريق.', en: '4-minute pitch + 2-minute Q&A per team.' },
+  
+  'hackathon.registration': { ar: 'التسجيل', en: 'Registration' },
+  'hackathon.yourTeamAndIdea': { ar: 'فريقك وفكرتك', en: 'Your team & idea' },
+  'hackathon.required': { ar: 'مطلوب', en: 'Required' },
+  
+  'hackathon.chooseTrack': { ar: 'اختار مسارك', en: 'Choose your track' },
+  'hackathon.chooseTrackDesc': { ar: 'اختار واحد من ثلاث مسارات. اضغط على علامة المعلومات عشان تشوف وش يتوقعون المحكمين.', en: 'Pick one of the three tracks. Use the info icon to see what judges expect to see.' },
+  'hackathon.pleaseChooseTrack': { ar: 'لازم تختار مسار.', en: 'Please choose a track.' },
+  
+  'hackathon.track.gamification': { ar: 'القيمفيكاشن في مجالات مختلفة', en: 'Gamification in Various Domains' },
+  'hackathon.track.marketing': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetization in Gaming' },
+  'hackathon.track.ai': { ar: 'الذكاء الاصطناعي وتحليل البيانات في الألعاب', en: 'AI & Data Analysis in Gaming' },
+  
+  'hackathon.teamName': { ar: 'اسم الفريق (اختياري)', en: 'Team name (optional)' },
+  'hackathon.reason': { ar: 'ليش اخترت هالمسار؟', en: 'Reason for joining this track' },
+  'hackathon.reasonPlaceholder': { ar: 'ليش هالمسار يناسب أهدافك...', en: 'Why this track fits your goals...' },
+  'hackathon.idea': { ar: 'الفكرة / مفهوم المشروع', en: 'Idea / Project concept' },
+  'hackathon.ideaPlaceholder': { ar: 'وش بتسوي؟', en: 'What are you building?' },
+  'hackathon.whyYou': { ar: 'ليش نختار فريقك عن غيره؟', en: 'Why should we select your team over others?' },
+  'hackathon.whyYouPlaceholder': { ar: 'وش يميز فريقك؟', en: 'What makes your team different?' },
+  
+  'hackathon.skills': { ar: 'المهارات', en: 'Relevant skills' },
+  'hackathon.skillsPlaceholder': { ar: 'مهاراتك الأساسية (تصميم، برمجة، منتج، نمو...)', en: 'Key skills (design, dev, product, growth...)' },
+  'hackathon.tools': { ar: 'البرمجة / الأدوات / البرامج', en: 'Programming / Tools / Software' },
+  'hackathon.toolsPlaceholder': { ar: 'اللغات / المحركات / الأدوات (مثلاً Unity، Python، Figma)', en: 'Languages / engines / tools (e.g., Unity, Python, Figma)' },
+  'hackathon.experience': { ar: 'خبراتك السابقة', en: 'Previous experience' },
+  'hackathon.experiencePlaceholder': { ar: 'مشاريع سابقة، مسابقات، أو أدوار (باختصار)', en: 'Past projects, competitions, or roles (brief)' },
+  'hackathon.experienceExamples': { ar: 'أمثلة: تصميم ألعاب، UI/UX، تحليل بيانات، AI/ML، بناء مجتمعات، تسويق، Unity، Python، SQL، Figma، أو مسابقات/أبحاث سابقة مع دورك.', en: 'Examples: game design, UI/UX, data analysis, AI/ML, community building, monetization, Unity, Python, SQL, Figma, or past competitions/research with your role.' },
+  
+  'hackathon.teamRoster': { ar: 'قائمة الفريق', en: 'Team roster' },
+  'hackathon.teamRosterRange': { ar: '3-4 أعضاء', en: '3–4 members' },
+  'hackathon.teamRosterDesc': { ar: 'الأعضاء 1-3 مطلوبين. العضو 4 اختياري. حط الاسم الكامل، الهويات، الإيميل الشخصي/الجامعي، الجوال، الكلية، والمستوى لكل عضو.', en: 'Members 1–3 are required. Member 4 is optional. Add each member\'s full name, IDs, personal/KFUPM email, mobile, school, and standing.' },
+  'hackathon.teamMemberLabel': { ar: 'عضو الفريق {number}', en: 'Team Member {number}' },
+  'hackathon.teamMemberOptionalLabel': { ar: 'عضو الفريق {number} (اختياري)', en: 'Team Member {number} (optional)' },
+  'hackathon.member.fullName': { ar: 'الاسم الكامل', en: 'Full Name' },
+  'hackathon.member.studentId': { ar: 'الرقم الجامعي (جامعة الملك فهد إن وجد)', en: 'Student ID (KFUPM, if applicable)' },
+  'hackathon.member.nationalId': { ar: 'الهوية الوطنية (لغير طلاب جامعة الملك فهد)', en: 'National ID (if not KFUPM student)' },
+  'hackathon.member.personalEmail': { ar: 'البريد الشخصي', en: 'Personal Email' },
+  'hackathon.member.kfupmEmail': { ar: 'البريد الجامعي (جامعة الملك فهد إن وجد)', en: 'KFUPM Email (if applicable)' },
+  'hackathon.member.mobile': { ar: 'رقم الجوال', en: 'Mobile Number' },
+  'hackathon.member.school': { ar: 'المدرسة / الجامعة (لغير طلاب جامعة الملك فهد)', en: 'School / University (if not KFUPM)' },
+  'hackathon.member.standing': { ar: 'المستوى الدراسي / السنة', en: 'Student Standing / Year' },
+  'hackathon.member.addAnother': { ar: 'أضف عضوًا آخر', en: 'Add another member' },
+  'hackathon.member.nationalIdError': { ar: 'رقم الهوية يجب أن يكون 10 أرقام.', en: 'National ID must be exactly 10 digits.' },
+  'hackathon.member.mobileError': { ar: 'رقم الجوال يجب أن يكون 10 أرقام.', en: 'Mobile number must be exactly 10 digits.' },
+
+  // Hackathon Brief Page
+  'hackathonBrief.badge': { ar: 'ملخص الهاكاثون', en: 'Hackathon Brief' },
+  'hackathonBrief.title': { ar: 'هاكاثون يجمع العقول الشابة', en: 'A Hackathon Uniting Young Minds' },
+  'hackathonBrief.hero': {
+    ar: 'انطلقوا في ثلاثة مسارات: القيمفيكاشن في مجالات مختلفة، التسويق والربح من الألعاب، والذكاء الاصطناعي وتحليل البيانات. تعاونوا على أفكاركم وشاركوها مع خبراء الصناعة.',
+    en: 'Dive into three tracks—Gamification, Marketing & Monetization, and AI & Data Analysis. Team up, build fast, and pitch your ideas to industry experts.'
+  },
+  'hackathonBrief.overviewTitle': { ar: 'لمحة عامة', en: 'Overview' },
+  'hackathonBrief.overview1': {
+    ar: 'مسابقة مكثفة لمدة 48 ساعة تجمع مطوري الألعاب، المصممين، ورواد الأعمال في مسارات مركزة.',
+    en: 'A fast-paced 48-hour sprint uniting developers, designers, and entrepreneurs across focused tracks.'
+  },
+  'hackathonBrief.overview2': {
+    ar: 'ورش عمل مصغرة وإرشاد مباشر في القيمنفيكاشن، التسويق والربح، والذكاء الاصطناعي مع تحليل البيانات.',
+    en: 'Mini workshops and direct mentorship on gamification, marketing & monetization, and AI with data analysis.'
+  },
+  'hackathonBrief.overview3': {
+    ar: 'لجان تحكيم من شركاء الصناعة تقيم الأثر، سرعة التنفيذ، ورؤية العمل بعد الحدث.',
+    en: 'Industry judges evaluate impact, speed of execution, and post-event vision.'
+  },
+  'hackathonBrief.focusAreas': { ar: 'محاور التركيز', en: 'Focus areas' },
+  'hackathonBrief.focus1': { ar: 'القيمفيكاشن في مجالات مختلفة', en: 'Gamification in Various Domains' },
+  'hackathonBrief.focus2': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetization in Gaming' },
+  'hackathonBrief.focus3': { ar: 'الذكاء الاصطناعي وتحليل البيانات في الألعاب', en: 'AI & Data Analysis in Gaming' },
+  'hackathonBrief.stats.days': { ar: '48 ساعة من البناء', en: '48 hours of building' },
+  'hackathonBrief.stats.experts': { ar: 'الكثير من المرشدين و الحكام', en: 'many mentors & judges' },
+  'hackathonBrief.stats.teams': { ar: 'حتى 30 فريقاً', en: 'Up to 30 teams' },
+  'hackathonBrief.ctaTitle': { ar: 'جاهز تنضم؟', en: 'Ready to join?' },
+  'hackathonBrief.ctaDesc': { ar: 'سجل فريقك وادخل التجربة الكاملة مع Gaming+ Hackathon', en: 'Register your team and experience the full Gaming+ Hackathon journey.' },
+  'hackathonBrief.ctaButton': { ar: 'اذهب لصفحة التسجيل', en: 'Go to registration' },
+  'hackathonBrief.secondaryButton': { ar: 'اكتشف المسارات', en: 'Explore tracks' },
+
+  'hackathonIntro.briefTitle': { ar: 'ملخص سريع', en: 'Brief overview' },
+  'hackathonIntro.briefBody': {
+    ar: 'هاكاثون خفيف يجمع الشباب في ثلاث مسارات: القيمنفيكاشن، التسويق والربح، والذكاء الاصطناعي مع البيانات—جهزوا أفكاركم وريّوها للخبراء.',
+    en: 'A laid-back hackathon across three tracks—gamification, marketing & monetization, and AI + data. Build quick, have fun, then show it off to the experts.'
+  },
+  'hackathonIntro.briefButton': { ar: 'اقرأ الملخص الكامل', en: 'Read full brief' },
+
+  'hackathon.standOut': { ar: 'وش يخليك تتميز؟', en: 'What helps you stand out' },
+  'hackathon.standOut1': { ar: 'نماذج جاهزة للتشغيل أحسن من الشرائح، ورّنا تفاعلات حقيقية.', en: 'Ship-ready prototypes over slides; show real interactions.' },
+  'hackathon.standOut2': { ar: 'توزيع واضح للمسؤوليات في التقنية والتصميم والسرد.', en: 'Clear ownership across tech, design, and storytelling.' },
+  'hackathon.standOut3': { ar: 'الأرقام اللي تبي تحركها وكيف بتقيسها.', en: 'Metrics you\'re aiming to move and how you\'ll measure them.' },
+  
+  'hackathon.agreeTerms': { ar: 'أوافق على الشروط وسياسة الخصوصية.', en: 'I agree to the terms & privacy policy.' },
+  'hackathon.submitting': { ar: 'جاري الإرسال...', en: 'Submitting...' },
+  'hackathon.register': { ar: 'سجّل', en: 'Register' },
+  'hackathon.submitError': { ar: 'صار خطأ، جرب مرة ثانية.', en: 'Something went wrong, please try again.' },
+  
+  'hackathon.successTitle': { ar: 'تم تسجيلك في الهاكاثون!', en: 'Hackathon registration completed!' },
+  'hackathon.successMessage': { ar: 'وصلتنا معلومات فريقك. بيوصلك إيميل تأكيد قريب.', en: 'Your team information has been received. You\'ll get a confirmation email soon.' },
 
   // ...existing code...
 };
