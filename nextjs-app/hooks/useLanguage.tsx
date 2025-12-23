@@ -488,7 +488,7 @@ export const translations: Translations = {  // Navigation
   'hackathon.judging': { ar: 'التحكيم:', en: 'Judging:' },
   'hackathon.judgingDesc': { ar: 'بنقيّم على التأثير وسرعة التنفيذ والجودة.', en: 'Weighted on impact, execution speed, and polish.' },
   'hackathon.demos': { ar: 'العروض:', en: 'Demos:' },
-  'hackathon.demosDesc': { ar: 'عرض 4 دقايق + سؤال وجواب دقيقتين لكل فريق.', en: '4-minute pitch + 2-minute Q&A per team.' },
+  'hackathon.demosDesc': { ar: 'عرض تقديمي لمدة 4 دقائق يليه أسئلة وأجوبة لمدة دقيقتين لكل فريق.', en: '4-minute pitch + 2-minute Q&A per team.' },
   
   'hackathon.registration': { ar: 'التسجيل', en: 'Registration' },
   'hackathon.yourTeamAndIdea': { ar: 'فريقك وفكرتك', en: 'Your team & idea' },
@@ -502,7 +502,7 @@ export const translations: Translations = {  // Navigation
   'hackathon.track.marketing': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetization in Gaming' },
   'hackathon.track.ai': { ar: 'الذكاء الاصطناعي وتحليل البيانات في الألعاب', en: 'AI & Data Analysis in Gaming' },
   
-  'hackathon.teamName': { ar: 'اسم الفريق (اختياري)', en: 'Team name (optional)' },
+  'hackathon.teamName': { ar: 'اسم الفريق', en: 'Team name' },
   'hackathon.reason': { ar: 'ليش اخترت هالمسار؟', en: 'Reason for joining this track' },
   'hackathon.reasonPlaceholder': { ar: 'ليش هالمسار يناسب أهدافك...', en: 'Why this track fits your goals...' },
   'hackathon.idea': { ar: 'الفكرة / مفهوم المشروع', en: 'Idea / Project concept' },
@@ -525,7 +525,7 @@ export const translations: Translations = {  // Navigation
   'hackathon.teamMemberOptionalLabel': { ar: 'عضو الفريق {number} (اختياري)', en: 'Team Member {number} (optional)' },
   'hackathon.member.fullName': { ar: 'الاسم الكامل', en: 'Full Name' },
   'hackathon.member.studentId': { ar: 'الرقم الجامعي (جامعة الملك فهد إن وجد)', en: 'Student ID (KFUPM, if applicable)' },
-  'hackathon.member.nationalId': { ar: 'الهوية الوطنية (لغير طلاب جامعة الملك فهد)', en: 'National ID (if not KFUPM student)' },
+  'hackathon.member.nationalId': { ar: 'الهوية الوطنية', en: 'National ID' },
   'hackathon.member.personalEmail': { ar: 'البريد الشخصي', en: 'Personal Email' },
   'hackathon.member.kfupmEmail': { ar: 'البريد الجامعي (جامعة الملك فهد إن وجد)', en: 'KFUPM Email (if applicable)' },
   'hackathon.member.mobile': { ar: 'رقم الجوال', en: 'Mobile Number' },

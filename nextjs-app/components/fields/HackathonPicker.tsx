@@ -113,10 +113,12 @@ export default function HackathonPicker({
               {copy && (
                 <button
                   type="button"
+                  onPointerUp={() => setModalTrackId(h.id)}
                   onClick={() => setModalTrackId(h.id)}
                   aria-label={`More info about ${h.name}`}
                   aria-expanded={modalTrackId === h.id}
                   className="absolute right-3 top-3 rounded-full border border-white/20 bg-white/10 p-1.5 text-white transition hover:border-white/40 hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#ec0144]/60"
+                  style={{ touchAction: "manipulation" }}
                 >
                   <Info className="h-4 w-4" />
                 </button>
@@ -147,9 +149,11 @@ export default function HackathonPicker({
               </div>
               <button
                 type="button"
+                onPointerUp={() => setModalTrackId(null)}
                 onClick={() => setModalTrackId(null)}
                 className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-semibold text-white hover:border-white/40 hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#ec0144]/60"
                 aria-label="Close"
+                style={{ touchAction: "manipulation" }}
               >
                 Close
               </button>

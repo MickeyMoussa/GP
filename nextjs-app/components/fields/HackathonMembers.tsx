@@ -51,6 +51,7 @@ export default function HackathonMembers({ membersCount, onAddMember }: Props) {
                 minLength={10}
                 errorMessage={t('hackathon.member.nationalIdError')}
                 validateOnChange
+                required={index < 3}
                 showError={(value) =>
                   value.trim() !== "" && !/^[0-9٠-٩]{10}$/.test(value)
                 }
@@ -79,6 +80,7 @@ export default function HackathonMembers({ membersCount, onAddMember }: Props) {
                 minLength={10}
                 errorMessage={t('hackathon.member.mobileError')}
                 validateOnChange
+                required={index < 3}
                 showError={(value) =>
                   value.trim() !== "" && !/^[0-9٠-٩]{10}$/.test(value)
                 }
@@ -92,6 +94,7 @@ export default function HackathonMembers({ membersCount, onAddMember }: Props) {
               <TextInput
                 label={t('hackathon.member.standing')}
                 name={`member_${index + 1}_standing`}
+                required={index < 3}
               />
             </div>
           </div>

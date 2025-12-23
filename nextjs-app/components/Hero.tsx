@@ -90,7 +90,7 @@ export default function Hero() {
           >
             <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold mb-4 sm:mb-6 text-white">
               <div className="title-underline-container">
-                <span className={`bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] mb-2 sm:mb-3 ${
+                <span className={`inline-flex items-baseline whitespace-nowrap leading-tight bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] mb-2 sm:mb-3 ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}>
                   {t('hero.title')}
@@ -188,7 +188,7 @@ export default function Hero() {
             variants={imageVariants}
           >
             <motion.div 
-              className="relative w-full max-w-[280px] sm:max-w-[350px] md:max-w-[450px] lg:max-w-[500px] aspect-square"
+              className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center"
               animate={{ 
                 y: [0, -15, 0] 
               }}
@@ -200,19 +200,17 @@ export default function Hero() {
             >
               <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
               <motion.div 
-                className="relative backdrop-blur-sm border border-primary-pink/15 rounded-2xl p-4 sm:p-6 md:p-8 w-full h-full flex items-center justify-center shadow-lg transition-transform duration-300 group" 
-                style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+                className="relative flex items-center justify-center"
                 whileHover={{ 
-                  scale: 1.05,
-                  borderColor: "rgba(236, 1, 68, 0.4)"
+                  scale: 1.05
                 }}
                 transition={{ duration: 0.3 }}
               >
                 <motion.div
-                  className="w-full h-full"
+                  className="w-full"
                   whileHover={{ 
                     rotate: [0, -3, 3, 0],
-                    scale: 1.05
+                    scale: 1.03
                   }}
                   transition={{ 
                     duration: 0.6,
@@ -224,7 +222,7 @@ export default function Hero() {
                     alt="Gaming Plus KFUPM" 
                     width={500}
                     height={500}
-                    className="object-contain w-full h-full hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
+                    className="object-contain w-full h-auto hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
                     priority
                   />
                 </motion.div>

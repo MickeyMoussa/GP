@@ -70,6 +70,8 @@ export default function HackathonPage() {
     e.preventDefault();
     setSubmitError(null);
 
+    if (!e.currentTarget.reportValidity()) return;
+
     let errorExists = false;
 
     if (!track) {
@@ -288,7 +290,11 @@ export default function HackathonPage() {
                   </div>
 
                   <div className="space-y-8">
-                    <TextInput label={t('hackathon.teamName')} name="teamName" />
+                    <TextInput
+                      label={t('hackathon.teamName')}
+                      name="teamName"
+                      required
+                    />
 
                     <div className="grid gap-6 sm:grid-cols-2">
                       <NotesInput
@@ -296,12 +302,14 @@ export default function HackathonPage() {
                         label={t('hackathon.reason')}
                         rows={2}
                         placeholder={t('hackathon.reasonPlaceholder')}
+                        required
                       />
                       <NotesInput
                         name="idea"
                         label={t('hackathon.idea')}
                         rows={2}
                         placeholder={t('hackathon.ideaPlaceholder')}
+                        required
                       />
                     </div>
 
@@ -310,6 +318,7 @@ export default function HackathonPage() {
                       label={t('hackathon.whyYou')}
                       rows={2}
                       placeholder={t('hackathon.whyYouPlaceholder')}
+                      required
                     />
                   </div>
 
@@ -320,12 +329,14 @@ export default function HackathonPage() {
                         label={t('hackathon.skills')}
                         rows={2}
                         placeholder={t('hackathon.skillsPlaceholder')}
+                        required
                       />
                       <NotesInput
                         name="tools"
                         label={t('hackathon.tools')}
                         rows={2}
                         placeholder={t('hackathon.toolsPlaceholder')}
+                        required
                       />
                     </div>
 
@@ -334,6 +345,7 @@ export default function HackathonPage() {
                       label={t('hackathon.experience')}
                       rows={2}
                       placeholder={t('hackathon.experiencePlaceholder')}
+                      required
                     />
                     <p className="text-sm text-white/60">
                       {t('hackathon.experienceExamples')}
