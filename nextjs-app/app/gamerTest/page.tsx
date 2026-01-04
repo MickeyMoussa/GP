@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
+import { FormEvent, Suspense, memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
@@ -52,6 +52,7 @@ const educationLevels = [
   { value: 'primary', label: { ar: 'ابتدائي', en: 'Primary' } },
   { value: 'middle', label: { ar: 'متوسط', en: 'Middle' } },
   { value: 'high', label: { ar: 'ثانوي', en: 'High School' } },
+  { value: 'university', label: { ar: 'جامعي', en: 'University' } },
   { value: 'graduate', label: { ar: 'خريج', en: 'Graduate' } },
 ];
 
@@ -629,28 +630,28 @@ function GamerTestContent() {
     setStatus(null);
   }, [searchParams]);
 
-  const clearError = (key: string) => {
+  const clearError = useCallback((key: string) => {
     setErrors((prev) => {
       const next = { ...prev };
       delete next[key];
       return next;
     });
-  };
+  }, []);
 
-  const handleChange = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
+  const handleChange = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setFormData((prev) => (Object.is(prev[key], value) ? prev : { ...prev, [key]: value }));
     clearError(key as string);
     setStatus(null);
-  };
+  }, [clearError]);
 
-  const handleAnswerChange = (questionId: string, value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      answers: { ...prev.answers, [questionId]: value },
-    }));
+  const handleAnswerChange = useCallback((questionId: string, value: string) => {
+    setFormData((prev) => {
+      if (prev.answers[questionId] === value) return prev;
+      return { ...prev, answers: { ...prev.answers, [questionId]: value } };
+    });
     clearError(questionId);
     setStatus(null);
-  };
+  }, [clearError]);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -1087,7 +1088,7 @@ interface QuestionCardProps {
   error?: string;
 }
 
-const QuestionCard = ({ question, value, onChange, language, error }: QuestionCardProps) => {
+const QuestionCard = memo(({ question, value, onChange, language, error }: QuestionCardProps) => {
   const isRTL = language === 'ar';
   const fontFamily = isRTL ? 'font-mokhtar' : 'font-sinter';
   const textAlign = isRTL ? 'text-right' : 'text-left';
@@ -1119,4 +1120,4 @@ const QuestionCard = ({ question, value, onChange, language, error }: QuestionCa
       </div>
     </div>
   );
-};
+});

@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useMemo, useState, type SVGProps } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../../components/BackgroundParticlesClient';
@@ -55,15 +55,6 @@ const IconDownload = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-const IconRedo = (props: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-    <path d="M3 12a9 9 0 0115.1-6.4" />
-    <path d="M18 4h3v3" />
-    <path d="M21 12a9 9 0 01-15.1 6.4" />
-    <path d="M6 20H3v-3" />
-  </svg>
-);
-
 const IconHome = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
     <path d="M3 11l9-8 9 8" />
@@ -74,7 +65,6 @@ const IconHome = (props: SVGProps<SVGSVGElement>) => (
 
 function ResultContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const { language } = useTranslation();
   const segmentParam = searchParams.get('segment');
   const segmentLabel = searchParams.get('label');
@@ -185,7 +175,7 @@ function ResultContent() {
             >
               {imageUrl && (
                 <div className="w-full lg:w-[52%]">
-                  <div className="relative rounded-3xl border border-white/10 bg-black/40 p-4 sm:p-6 shadow-[0_25px_70px_-30px_rgba(236,1,68,0.7)]">
+                  <div className="relative rounded-3xl border border-white/10 bg-black/40 p-2 sm:p-6 shadow-[0_25px_70px_-30px_rgba(236,1,68,0.7)]">
                     <div className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-br from-[#ec0144]/30 via-transparent to-[#cb01b6]/30 blur-xl opacity-70" />
                     <img
                       src={imageUrl}
@@ -269,14 +259,7 @@ function ResultContent() {
                   <p className={`text-sm sm:text-base text-red-300 ${fontFamily}`}>{actionError}</p>
                 )}
 
-                <div className="flex justify-center lg:justify-start gap-4">
-                  <button
-                    onClick={() => router.push('/gamerTest')}
-                    className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold bg-white/10 hover:bg-white/15 border border-white/15 transition ${iconDirection}`}
-                  >
-                    <IconRedo className="h-4 w-4" aria-hidden="true" />
-                    <span>Retake Quiz</span>
-                  </button>
+                <div className="flex justify-center lg:justify-start">
                   <Link
                     href="/"
                     className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] shadow-lg shadow-primary-pink/30 ${iconDirection}`}
