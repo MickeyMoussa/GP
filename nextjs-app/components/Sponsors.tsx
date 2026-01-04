@@ -37,13 +37,19 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, onClick }) => (
     transition={{ duration: 0.3 }}
     viewport={{ once: true }}
   >
-    <Image
-      src="/example.png"
-      alt={sponsor.name}
-      width={80}
-      height={80}
-      className="opacity-60"
-    />
+    {sponsor.logo ? (
+      <Image
+        src={sponsor.logo}
+        alt={sponsor.name}
+        width={120}
+        height={120}
+        className="opacity-80 object-contain"
+      />
+    ) : (
+      <div className="text-center px-4 text-sm text-gray-200 leading-snug">
+        {sponsor.name}
+      </div>
+    )}
   </motion.button>
 );
 
@@ -78,14 +84,21 @@ const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
           <div className="w-20 h-1 bg-red-600 mb-4" />
           <p className="text-gray-700 text-sm leading-relaxed mb-4">{sponsor.about}</p>
 
-          <div className="w-full h-40 rounded-xl bg-gray-200 border border-red-500 flex items-center justify-center">
-            <Image
-              src="/example.png"
-              alt="About"
-              width={120}
-              height={120}
-            />
-          </div>
+          {sponsor.aboutImg ? (
+            <div className="w-full h-40 rounded-xl bg-gray-200 border border-red-500 flex items-center justify-center">
+              <Image
+                src={sponsor.aboutImg}
+                alt="About"
+                width={200}
+                height={120}
+                className="object-contain"
+              />
+            </div>
+          ) : (
+            <div className="w-full h-40 rounded-xl bg-gray-200 border border-red-500 flex items-center justify-center text-gray-600 text-sm">
+              {sponsor.about || 'Sponsor information'}
+            </div>
+          )}
         </div>
 
         {/* VISION */}
@@ -94,14 +107,21 @@ const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
           <div className="w-20 h-1 bg-red-600 mb-4 ml-auto md:ml-0" />
           <p className="text-gray-700 text-sm leading-relaxed mb-4">{sponsor.vision}</p>
 
-          <div className="w-full h-40 rounded-xl bg-gray-200 border border-red-500 flex items-center justify-center">
-            <Image
-              src="/example.png"
-              alt="Vision"
-              width={120}
-              height={120}
-            />
-          </div>
+          {sponsor.visionImg ? (
+            <div className="w-full h-40 rounded-xl bg-gray-200 border border-red-500 flex items-center justify-center">
+              <Image
+                src={sponsor.visionImg}
+                alt="Vision"
+                width={200}
+                height={120}
+                className="object-contain"
+              />
+            </div>
+          ) : (
+            <div className="w-full h-40 rounded-xl bg-gray-200 border border-red-500 flex items-center justify-center text-gray-600 text-sm">
+              {sponsor.vision || 'Sponsor vision'}
+            </div>
+          )}
         </div>
       </div>
     </motion.div>
