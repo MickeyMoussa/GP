@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
@@ -554,7 +554,7 @@ const questions: Question[] = [
   },
 ];
 
-export default function MarketingQuestionsPage() {
+function GamerTestContent() {
   const { language } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -962,6 +962,14 @@ export default function MarketingQuestionsPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function GamerTestPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-white">Loading...</div>}>
+      <GamerTestContent />
+    </Suspense>
   );
 }
 

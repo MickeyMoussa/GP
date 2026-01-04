@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Script from 'next/script';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 
 import Header from '../../components/Header';
 import Hero from '../../components/Hero';
@@ -20,16 +20,18 @@ import FlipCountdown from '../../components/FlipCountdown';
 import SavvyMasterclass from '../../components/SavvyMasterclass';
 import { useTranslation, translations } from '../../hooks/useLanguage';
 
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
 export default function LandingPage() {
   const [showContent, setShowContent] = useState(false);
   const { t, language } = useTranslation(); // "ar" | "en" from your toggle
   const fontClass = language === 'ar' ? 'font-mokhtar' : 'font-sinter';
-  const cardVariants = {
+  const cardVariants: Variants = {
     hidden: { opacity: 0, y: 40 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.6, ease: easeOutCubic },
     },
   };
 

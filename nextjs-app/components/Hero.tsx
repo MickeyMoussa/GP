@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
@@ -10,7 +10,7 @@ export default function Hero() {
   const sectionRef = useSectionAnimation();
   
   // Simplified, optimized animation variants
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -22,7 +22,7 @@ export default function Hero() {
     }
   };
 
-  const textVariants = {
+  const textVariants: Variants = {
     hidden: { 
       opacity: 0, 
       y: 30
@@ -37,7 +37,7 @@ export default function Hero() {
     }
   };
 
-  const imageVariants = {
+  const imageVariants: Variants = {
     hidden: { 
       opacity: 0, 
       scale: 0.9
@@ -52,7 +52,7 @@ export default function Hero() {
     }
   };
 
-  const buttonVariants = {
+  const buttonVariants: Variants = {
     hidden: { 
       opacity: 0, 
       y: 20
