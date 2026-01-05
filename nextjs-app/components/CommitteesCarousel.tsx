@@ -630,7 +630,10 @@ export function CommitteesCarousel({ onSelectCommittee }: CommitteesCarouselProp
         </button>
 
         {/* Carousel */}
-        <div className="relative h-[700px] overflow-hidden">
+        <div className="relative h-[700px] overflow-hidden" style={{
+          maskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)'
+        }}>
           <div className="absolute inset-0 flex items-center justify-center">
             {committees.map((committee, index) => {
               const style = getCardStyle(index);
