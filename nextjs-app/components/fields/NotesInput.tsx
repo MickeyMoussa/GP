@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { useRef } from "react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 type Props = {
   label?: string;
@@ -21,6 +22,8 @@ export default function NotesInput({
   className,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const { language } = useLanguage();
+  const isArabic = language === 'ar';
   const minHeight = Math.max(92, rows * 32);
 
   const autosize = () => {
@@ -33,9 +36,12 @@ export default function NotesInput({
   return (
     <div className={clsx("group space-y-2", className)}>
       {label && (
-        <label className="block text-sm sm:text-base text-white/80">
+        <label className={clsx(
+          "block text-sm sm:text-base text-white/80",
+          isArabic ? "text-right" : "text-left"
+        )}>
           {label}
-          {required && <span className="text-[#ec0144] ml-1">*</span>}
+          {required && <span className="text-[#ec0144] mx-1">*</span>}
         </label>
       )}
 
@@ -48,7 +54,11 @@ export default function NotesInput({
           required={required}
           onInput={autosize}
           onFocus={autosize}
-          className="w-full bg-transparent text-white placeholder:text-gray-500 focus:outline-none focus:ring-0 px-1 pb-3 pt-1 border-b border-white/15 resize-none overflow-hidden transition-colors group-focus-within:border-transparent"
+          dir={isArabic ? "rtl" : "ltr"}
+          className={clsx(
+            "w-full bg-transparent text-white text-base placeholder:text-gray-500 focus:outline-none focus:ring-0 px-1 pb-3 pt-2 border-b border-white/15 resize-none overflow-hidden transition-colors group-focus-within:border-transparent",
+            isArabic ? "text-right" : "text-left"
+          )}
           style={{ minHeight, height: minHeight }}
         />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] transition-transform duration-300 group-focus-within:scale-x-100" />

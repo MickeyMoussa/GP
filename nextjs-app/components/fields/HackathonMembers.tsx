@@ -30,7 +30,7 @@ export default function HackathonMembers({ membersCount, onAddMember }: Props) {
               )}
             </p>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2">
               <TextInput
                 label={t('hackathon.member.fullName')}
                 name={`member_${index + 1}_full_name`}
@@ -106,7 +106,7 @@ export default function HackathonMembers({ membersCount, onAddMember }: Props) {
           <button
             type="button"
             onClick={onAddMember}
-            className="h-11 px-6 rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-white text-sm font-semibold hover:opacity-95 active:opacity-90 shadow-lg shadow-primary-pink/20"
+            className="h-12 min-h-[48px] px-6 rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-white text-sm font-semibold hover:opacity-95 active:opacity-90 active:scale-[0.98] shadow-lg shadow-primary-pink/20 transition-all duration-200 touch-manipulation"
           >
             {t('hackathon.member.addAnother')}
           </button>

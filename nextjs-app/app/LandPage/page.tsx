@@ -196,8 +196,8 @@ export default function LandingPage() {
                   </p>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-3">
-                  {[t('hackathonBrief.stats.days'), t('hackathonBrief.stats.experts'), t('hackathonBrief.stats.teams')].map(
+                <div className="grid gap-4 md:grid-cols-4">
+                  {[t('hackathonBrief.stats.days'), t('hackathon.locationValue'), t('hackathonBrief.stats.experts'), t('hackathonBrief.stats.teams')].map(
                     (stat) => (
                       <div
                         key={stat}
