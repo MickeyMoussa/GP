@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FaBars } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
 
@@ -27,12 +28,14 @@ const MobileMenu = ({
   isOpen, 
   links, 
   activeSection,
-  onClose
+  onClose,
+  pathname
 }: { 
   isOpen: boolean, 
   links: { title: string, href: string, id: string }[],
   activeSection: string,
-  onClose: () => void
+  onClose: () => void,
+  pathname: string
 }) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -121,6 +124,7 @@ const MobileMenu = ({
             >
               {links.map((link, index) => {
                 const isActive = activeSection === link.id;
+                const resolvedHref = resolveNavLink(link.href, pathname);
                 return (
                   <motion.div
                     key={index}
@@ -132,8 +136,8 @@ const MobileMenu = ({
                     className="relative"
                   >
                     <motion.a 
-                      href={link.href}
-                      onClick={() => closeOnLinkClick(link.href)}
+                      href={resolvedHref}
+                      onClick={() => closeOnLinkClick(resolvedHref)}
                       className={`block px-5 py-3 rounded-xl text-lg transition-all duration-300 border ${
                         language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                       } ${
@@ -273,10 +277,21 @@ const MobileMenu = ({
 
 import { useNavigation } from '../hooks/useNavigation';
 
+// Helper function to resolve navigation links based on current page
+const resolveNavLink = (href: string, pathname: string): string => {
+  // If it's an anchor link and we're not on the landing page, prepend landing page path
+  if (href.startsWith('#')) {
+    const isLandingPage = pathname === '/' || pathname === '' || pathname === '/LandPage';
+    return isLandingPage ? href : `/LandPage${href}`;
+  }
+  return href;
+};
+
 // Main Header component with NEW colors and Arabic font support
 export default function Header() {
   const { navLinks, activeSection, isMenuOpen, toggleMenu } = useNavigation();
   const { language } = useLanguage();
+  const pathname = usePathname();
   
   return (
     <>
@@ -289,10 +304,11 @@ export default function Header() {
           <nav className="flex items-center gap-2 xl:gap-3">
             {navLinks.map((link, index) => {
               const isActive = activeSection === link.id;
+              const resolvedHref = resolveNavLink(link.href, pathname);
               return (
                 <Link 
                   key={index}
-                  href={link.href}
+                  href={resolvedHref}
                   className={`text-xs relative px-2 py-1 rounded-md transition-all duration-300 ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   } ${
@@ -380,7 +396,8 @@ export default function Header() {
         isOpen={isMenuOpen} 
         links={navLinks} 
         activeSection={activeSection} 
-        onClose={() => toggleMenu(false)} 
+        onClose={() => toggleMenu(false)}
+        pathname={pathname}
       />
     </>
   );
