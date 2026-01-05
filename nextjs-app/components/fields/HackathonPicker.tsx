@@ -2,7 +2,8 @@
 
 import clsx from "clsx";
 import { Info, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation, useLanguage } from "@/hooks/useLanguage";
 
 export type Track = {
@@ -31,22 +32,35 @@ export default function HackathonPicker({
   const isArabic = language === "ar";
   const [modalTrackId, setModalTrackId] = useState<string | null>(null);
   const [isModalAnimating, setIsModalAnimating] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Get current track index for navigation
-  const currentTrackIndex = modalTrackId 
-    ? hackathons.findIndex((h) => h.id === modalTrackId) 
-    : -1;
+  // Mount check for portal
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  // Navigate to previous/next track in modal
-  const navigateTrack = useCallback((direction: "prev" | "next") => {
-    if (currentTrackIndex === -1) return;
-    const newIndex = direction === "prev" 
-      ? (currentTrackIndex - 1 + hackathons.length) % hackathons.length
-      : (currentTrackIndex + 1) % hackathons.length;
-    setModalTrackId(hackathons[newIndex].id);
-  }, [currentTrackIndex, hackathons]);
+  // Navigate using functional state update to always get latest value
+  const handleNavigatePrev = () => {
+    setModalTrackId((currentId) => {
+      if (!currentId) return null;
+      const currentIndex = hackathons.findIndex((h) => h.id === currentId);
+      if (currentIndex === -1) return currentId;
+      const newIndex = (currentIndex - 1 + hackathons.length) % hackathons.length;
+      return hackathons[newIndex].id;
+    });
+  };
+
+  const handleNavigateNext = () => {
+    setModalTrackId((currentId) => {
+      if (!currentId) return null;
+      const currentIndex = hackathons.findIndex((h) => h.id === currentId);
+      if (currentIndex === -1) return currentId;
+      const newIndex = (currentIndex + 1) % hackathons.length;
+      return hackathons[newIndex].id;
+    });
+  };
 
   // Open modal with animation
   const openModal = (trackId: string) => {
@@ -56,13 +70,13 @@ export default function HackathonPicker({
   };
 
   // Close modal
-  const closeModal = useCallback(() => {
+  const closeModal = () => {
     setIsModalAnimating(true);
     setTimeout(() => {
       setModalTrackId(null);
       setIsModalAnimating(false);
     }, 150);
-  }, []);
+  };
 
   // Handle keyboard navigation
   useEffect(() => {
@@ -75,24 +89,22 @@ export default function HackathonPicker({
           break;
         case "ArrowLeft":
           e.preventDefault();
-          navigateTrack(isArabic ? "next" : "prev");
+          isArabic ? handleNavigateNext() : handleNavigatePrev();
           break;
         case "ArrowRight":
           e.preventDefault();
-          navigateTrack(isArabic ? "prev" : "next");
+          isArabic ? handleNavigatePrev() : handleNavigateNext();
           break;
       }
     };
 
     window.addEventListener("keydown", onKey);
-    
-    // Focus trap and initial focus
     closeButtonRef.current?.focus();
 
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [modalTrackId, closeModal, navigateTrack, isArabic]);
+  }, [modalTrackId, isArabic]);
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -107,6 +119,7 @@ export default function HackathonPicker({
   }, [modalTrackId]);
 
   const activeTrack = modalTrackId ? hackathons.find((h) => h.id === modalTrackId) : null;
+  const currentTrackIndex = modalTrackId ? hackathons.findIndex((h) => h.id === modalTrackId) : -1;
 
   // Get track copy based on track id using translations
   const getTrackCopy = (trackId: string) => {
@@ -126,6 +139,176 @@ export default function HackathonPicker({
       closeModal();
     }
   };
+
+  // Modal content
+  const modalContent = activeTrack && activeCopy && (
+    <div 
+      className={clsx(
+        "fixed inset-0 z-[9999] flex items-end sm:items-center justify-center sm:p-4",
+        "transition-opacity duration-200",
+        isModalAnimating ? "opacity-0" : "opacity-100"
+      )}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          closeModal();
+        }}
+        aria-hidden="true"
+      />
+      
+      {/* Modal content - slides up on mobile, centered on desktop */}
+      <div
+        ref={modalRef}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        className={clsx(
+          "relative w-full sm:max-w-2xl max-h-[90vh] sm:max-h-[80vh] overflow-y-auto",
+          "rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[#0f0f12] shadow-2xl shadow-black/60",
+          "transition-transform duration-200",
+          isModalAnimating ? "translate-y-4 sm:scale-95 sm:translate-y-0" : "translate-y-0 sm:scale-100"
+        )}
+      >
+        {/* Drag handle for mobile */}
+        <div className="sm:hidden flex justify-center pt-3 pb-1">
+          <div className="w-10 h-1 rounded-full bg-white/20" />
+        </div>
+
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 bg-[#0f0f12]">
+          <div className="flex items-center gap-1 sm:gap-3 flex-1 min-w-0">
+            {/* Navigation buttons */}
+            <div className="flex items-center shrink-0">
+              <button
+                type="button"
+                onTouchStart={(e) => e.stopPropagation()}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  isArabic ? handleNavigateNext() : handleNavigatePrev();
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  isArabic ? handleNavigateNext() : handleNavigatePrev();
+                }}
+                className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none"
+                aria-label={isArabic ? "المسار السابق" : "Previous track"}
+                style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent", WebkitUserSelect: "none" }}
+              >
+                <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 pointer-events-none" />
+              </button>
+              <button
+                type="button"
+                onTouchStart={(e) => e.stopPropagation()}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  isArabic ? handleNavigatePrev() : handleNavigateNext();
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  isArabic ? handleNavigatePrev() : handleNavigateNext();
+                }}
+                className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none"
+                aria-label={isArabic ? "المسار التالي" : "Next track"}
+                style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent", WebkitUserSelect: "none" }}
+              >
+                <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 pointer-events-none" />
+              </button>
+            </div>
+            
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] sm:text-xs uppercase tracking-wide text-white/50">
+                {currentTrackIndex + 1} / {hackathons.length}
+              </p>
+              <h3 id="modal-title" className="text-sm sm:text-xl font-bold text-white leading-tight line-clamp-2 sm:truncate">
+                {activeTrack.name}
+              </h3>
+            </div>
+          </div>
+          
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              closeModal();
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              closeModal();
+            }}
+            className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none shrink-0"
+            aria-label={isArabic ? "إغلاق" : "Close"}
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent", WebkitUserSelect: "none" }}
+          >
+            <X className="h-5 w-5 sm:h-6 sm:w-6 pointer-events-none" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
+          <p className="text-sm sm:text-base text-white/85 leading-relaxed">{activeCopy.description}</p>
+          
+          <div className="space-y-2 bg-gradient-to-br from-white/5 to-white/[0.02] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-white/10">
+            <p className="text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144]" />
+              {t('hackathon.track.expectedOutput')}
+            </p>
+            <p className="text-sm sm:text-base text-white/75 leading-relaxed">{activeCopy.expected}</p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="sticky bottom-0 px-4 sm:px-6 py-4 border-t border-white/10 bg-[#0f0f12] safe-area-bottom">
+          <button
+            type="button"
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleSelectFromModal();
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleSelectFromModal();
+            }}
+            className={clsx(
+              "px-6 py-3 min-h-[48px] rounded-xl font-semibold text-sm transition-all duration-200 select-none w-full",
+              "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0f0f12] focus:ring-[#ec0144]",
+              selected === modalTrackId
+                ? "bg-white/10 text-white/60 border border-white/20"
+                : "bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-white hover:opacity-90 active:scale-[0.98]"
+            )}
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent", WebkitUserSelect: "none" }}
+          >
+            {selected === modalTrackId 
+              ? (isArabic ? "✓ تم الاختيار" : "✓ Selected")
+              : (isArabic ? "اختر هذا المسار" : "Select this track")
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <section className="space-y-3">
@@ -242,118 +425,8 @@ export default function HackathonPicker({
         </div>
       )}
 
-      {/* Modal */}
-      {activeTrack && activeCopy && (
-        <div 
-          className={clsx(
-            "fixed inset-0 z-50 flex items-center justify-center px-4 py-8",
-            "transition-opacity duration-200",
-            isModalAnimating ? "opacity-0" : "opacity-100"
-          )}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
-        >
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            onClick={closeModal}
-            aria-hidden="true"
-          />
-          
-          {/* Modal content */}
-          <div
-            ref={modalRef}
-            className={clsx(
-              "relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0f0f12] shadow-2xl shadow-black/60",
-              "transition-transform duration-200",
-              isModalAnimating ? "scale-95" : "scale-100"
-            )}
-          >
-            {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-6 py-4 border-b border-white/10 bg-[#0f0f12]/95 backdrop-blur-sm">
-              <div className="flex items-center gap-3">
-                {/* Navigation buttons */}
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => navigateTrack(isArabic ? "next" : "prev")}
-                    className="rounded-full p-1.5 text-white/60 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144]"
-                    aria-label={isArabic ? "المسار السابق" : "Previous track"}
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTrack(isArabic ? "prev" : "next")}
-                    className="rounded-full p-1.5 text-white/60 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144]"
-                    aria-label={isArabic ? "المسار التالي" : "Next track"}
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </div>
-                
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">
-                    {currentTrackIndex + 1} / {hackathons.length}
-                  </p>
-                  <h3 id="modal-title" className="text-lg sm:text-xl font-bold text-white leading-tight">
-                    {activeTrack.name}
-                  </h3>
-                </div>
-              </div>
-              
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={closeModal}
-                className="rounded-full p-2 text-white/60 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144]"
-                aria-label={isArabic ? "إغلاق" : "Close"}
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="p-6 space-y-5">
-              <p className="text-white/85 leading-relaxed">{activeCopy.description}</p>
-              
-              <div className="space-y-2 bg-gradient-to-br from-white/5 to-white/[0.02] rounded-2xl p-5 border border-white/10">
-                <p className="text-sm font-semibold text-white flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144]" />
-                  {t('hackathon.track.expectedOutput')}
-                </p>
-                <p className="text-white/75 leading-relaxed">{activeCopy.expected}</p>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="sticky bottom-0 px-6 py-4 border-t border-white/10 bg-[#0f0f12]/95 backdrop-blur-sm">
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs text-white/40">
-                  {isArabic ? "استخدم ← → للتنقل" : "Use ← → to navigate"}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleSelectFromModal}
-                  className={clsx(
-                    "px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200",
-                    "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0f0f12] focus:ring-[#ec0144]",
-                    selected === modalTrackId
-                      ? "bg-white/10 text-white/60 border border-white/20"
-                      : "bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-white hover:opacity-90 active:scale-95"
-                  )}
-                >
-                  {selected === modalTrackId 
-                    ? (isArabic ? "✓ تم الاختيار" : "✓ Selected")
-                    : (isArabic ? "اختر هذا المسار" : "Select this track")
-                  }
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Render modal in portal to ensure it's at viewport level */}
+      {mounted && modalContent && createPortal(modalContent, document.body)}
     </section>
   );
 }
