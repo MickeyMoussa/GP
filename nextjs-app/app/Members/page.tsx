@@ -64,9 +64,9 @@ export default function MembersPage() {
           </h1>
           
           <section className="mb-20">
-            <div className="max-w-2xl mx-auto">
-              <div className="glass-card p-12" style={{ position: 'relative', zIndex: 1 }}>
-                <div className="w-60 h-60 mx-auto mb-8 relative">
+            <div className="max-w-sm mx-auto">
+              <div className="glass-card p-6" style={{ position: 'relative', zIndex: 1 }}>
+                <div className="w-40 h-40 mx-auto mb-6 relative">
                   <img 
                     src="/Pixel Circle.png" 
                     alt="pixel background" 
@@ -77,14 +77,14 @@ export default function MembersPage() {
                     <img 
                       src="/portrait.png"
                       alt="Salman Aladwan"
-                      className="w-72 h-72 rounded-full object-cover"
+                      className="w-48 h-48 rounded-full object-cover"
                     />
                   </div>
                 </div>
-                <h3 className="text-[#FCFCFC] text-center mb-3 text-4xl" style={{ fontFamily: "'Sinter', sans-serif" }}>
+                <h3 className="text-[#FCFCFC] text-center mb-2 text-2xl" style={{ fontFamily: "'Sinter', sans-serif" }}>
                   Salman Aladwan
                 </h3>
-                <p className="text-[#21D083] text-center text-2xl" style={{ fontFamily: "'Sinter', sans-serif" }}>
+                <p className="text-[#21D083] text-center text-lg" style={{ fontFamily: "'Sinter', sans-serif" }}>
                   Event Leader
                 </p>
               </div>
