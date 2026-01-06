@@ -4,6 +4,7 @@ import BackgroundParticlesClient from "@/components/BackgroundParticlesClient";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 import Link from "next/link";
+import { MapPin, Calendar, Users } from "lucide-react";
 
 const FOCUS_ICONS = ["⚡️", "🌐", "📊"];
 const SHARK_TANK_ICONS = ["🎯", "🚀", "💼", "💰"];
@@ -26,6 +27,24 @@ export default function HackathonBriefPage() {
     t("hackathonBrief.sharkTank.desc4"),
   ];
 
+  const eventDetails = [
+    {
+      icon: <MapPin className="h-6 w-6" />,
+      label: isArabic ? "الموقع" : "Location",
+      value: isArabic ? "جامعة الملك فهد للبترول والمعادن" : "KFUPM",
+    },
+    {
+      icon: <Calendar className="h-6 w-6" />,
+      label: isArabic ? "التاريخ" : "Date",
+      value: isArabic ? "24-26 يناير 2026" : "24-26 Jan 2026",
+    },
+    {
+      icon: <Users className="h-6 w-6" />,
+      label: isArabic ? "الفرق" : "Teams",
+      value: isArabic ? "15 فريق (5 لكل مسار)" : "15 teams (5 per track)",
+    },
+  ];
+
   return (
     <main
       className={`relative min-h-screen bg-subtle-glow text-white ${isArabic ? "font-arabic" : "font-sinter"}`}
@@ -44,8 +63,34 @@ export default function HackathonBriefPage() {
               <span className="h-px w-10 bg-white/30" />
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-              {t("hackathonBrief.title")}
+              {isArabic ? "هاكاثون ريادة الأعمال" : "Entrepreneurship Hackathon"}
             </h1>
+            <p className="text-base sm:text-lg text-white/75 max-w-3xl mx-auto leading-relaxed">
+              {isArabic 
+                ? "منصة تجمع الشباب لتطوير أفكار مبتكرة في مجال الألعاب وتحويلها إلى نماذج أعمال قابلة للتطبيق، عبر العمل الجماعي، الإرشاد المتخصص، والعرض أمام خبراء ومستثمرين."
+                : "A platform bringing young people together to develop innovative gaming ideas and turn them into viable business models through teamwork, specialized mentorship, and pitching to experts and investors."
+              }
+            </p>
+          </section>
+
+          {/* Event Details Section */}
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {eventDetails.map((detail, idx) => (
+              <div
+                key={idx}
+                className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 text-center space-y-4"
+              >
+                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ec0144] to-[#cb01b6] shadow-lg shadow-primary-pink/20 mx-auto">
+                  <div className="text-white">
+                    {detail.icon}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs uppercase tracking-wider text-white/50 font-medium">{detail.label}</p>
+                  <p className="text-base font-semibold text-white">{detail.value}</p>
+                </div>
+              </div>
+            ))}
           </section>
 
           <div className="space-y-5 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">

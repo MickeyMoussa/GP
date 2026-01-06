@@ -185,25 +185,23 @@ export default function LandingPage() {
                 className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-8 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.7)]"
               >
                 <div className="space-y-3 text-center">
-                  <p className="text-xs uppercase text-white/55">
-                    {t('hackathonIntro.briefTitle')}
-                  </p>
                   <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
-                    {t('hackathonBrief.title')}
+                    {t('hackathonIntro.briefTitle')}
                   </h2>
                   <p className="text-base sm:text-lg text-white/75 max-w-4xl mx-auto leading-relaxed">
                     {t('hackathonIntro.briefBody')}
                   </p>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-4">
-                  {[t('hackathonBrief.stats.days'), t('hackathon.locationValue'), t('hackathonBrief.stats.experts'), t('hackathonBrief.stats.teams')].map(
-                    (stat) => (
+                {/* Three focus points */}
+                <div className="grid gap-4 md:grid-cols-3">
+                  {[t('hackathonBrief.focus1'), t('hackathonBrief.focus2'), t('hackathonBrief.focus3')].map(
+                    (point, idx) => (
                       <div
-                        key={stat}
+                        key={idx}
                         className="rounded-2xl border border-white/10 bg-white/5 px-5 py-6 text-center text-sm font-semibold text-white/85"
                       >
-                        {stat}
+                        {point}
                       </div>
                     )
                   )}
