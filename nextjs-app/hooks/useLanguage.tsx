@@ -472,8 +472,10 @@ export const translations: Translations = {  // Navigation
   'hackathon.title': { ar: 'ابني شي يفرق في الساحة', en: 'Build something bold for the arena' },
   'hackathon.subtitle': { ar: 'اختار مسار، ضيف فريقك، واعرض فكرتك. نركز على الفرق اللي عندها نتائج واضحة، تنفيذ سريع، وتفكير إبداعي في الألعاب.', en: 'Choose a track, add your team, and pitch your concept. We\'re prioritizing teams with clear outcomes, fast execution, and creative gameplay thinking.' },
   
-  'hackathon.buildWindow': { ar: 'وقت التنفيذ', en: 'Build window' },
-  'hackathon.buildWindowValue': { ar: '48 ساعة', en: '48 hours' },
+  'hackathon.buildWindow': { ar: 'التاريخ', en: 'Date' },
+  'hackathon.buildWindowValue': { ar: '24 - 26 يناير', en: '24 - 26 Jan' },
+  'hackathon.location': { ar: 'الموقع', en: 'Location' },
+  'hackathon.locationValue': { ar: 'جامعة الملك فهد للبترول والمعادن', en: 'KFUPM' },
   'hackathon.teamSize': { ar: 'حجم الفريق', en: 'Team size' },
   'hackathon.teamSizeValue': { ar: '3-4 أعضاء', en: '3–4 members' },
   'hackathon.focus': { ar: 'التركيز', en: 'Focus' },
@@ -488,7 +490,7 @@ export const translations: Translations = {  // Navigation
   'hackathon.judging': { ar: 'التحكيم:', en: 'Judging:' },
   'hackathon.judgingDesc': { ar: 'بنقيّم على التأثير وسرعة التنفيذ والجودة.', en: 'Weighted on impact, execution speed, and polish.' },
   'hackathon.demos': { ar: 'العروض:', en: 'Demos:' },
-  'hackathon.demosDesc': { ar: 'عرض تقديمي لمدة 4 دقائق يليه أسئلة وأجوبة لمدة دقيقتين لكل فريق.', en: '4-minute pitch + 2-minute Q&A per team.' },
+  'hackathon.demosDesc': { ar: 'عرض 4 دقايق + سؤال وجواب دقيقتين لكل فريق.', en: '4-minute pitch + 2-minute Q&A per team.' },
   
   'hackathon.registration': { ar: 'التسجيل', en: 'Registration' },
   'hackathon.yourTeamAndIdea': { ar: 'فريقك وفكرتك', en: 'Your team & idea' },
@@ -499,14 +501,41 @@ export const translations: Translations = {  // Navigation
   'hackathon.pleaseChooseTrack': { ar: 'لازم تختار مسار.', en: 'Please choose a track.' },
   
   'hackathon.track.gamification': { ar: 'القيمفيكاشن في مجالات مختلفة', en: 'Gamification in Various Domains' },
-  'hackathon.track.marketing': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetization in Gaming' },
+  'hackathon.track.gamification.desc': { 
+    ar: 'ابتكر حلولاً تحوّل التجارب اليومية إلى رحلات تفاعلية شبيهة بالألعاب. يركز هذا المسار على استخدام عناصر الألعاب (مثل النقاط، المستويات، والمكافآت) لحل مشاكل حقيقية في مجالات مثل التعليم، الصحة، الأعمال، المالية، أو الترفيه. سيقوم المتقدمون بتصميم أنظمة مكافآت هادفة، وتدفقات مستخدم جذابة، وإظهار القيمة التي يقدمها التلعيب.',
+    en: 'Create solutions that turn everyday experiences into engaging, game-like journeys. This track focuses on using game elements (such as points, levels, and rewards) to solve real problems in areas like education, health, business, finance, or entertainment. Applicants will design meaningful reward systems, engaging user flows, and show the value their gamification brings.'
+  },
+  'hackathon.track.gamification.output': { 
+    ar: 'مفهوم تلعيب واضح، نموذج أولي بسيط وبيان قصير يوضح القيمة المُنشأة (مثل التفاعل، التحفيز، أو التعلم).',
+    en: 'A clear gamified concept, a simple prototype or flow, and a short statement explaining the value it creates (e.g., engagement, motivation, or learning).'
+  },
+  'hackathon.track.marketing': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetisation in Gaming' },
+  'hackathon.track.marketing.desc': { 
+    ar: 'يتناول هذا المسار كيفية وصول الألعاب إلى اللاعبين وتحقيق إيرادات مستدامة. سيختار المشاركون نماذج تحقيق الدخل المناسبة، ويحددون جمهورهم المستهدف، ويخططون لاستراتيجيات ترويجية، ويستكشفون طرق جذب اللاعبين والاحتفاظ بهم وتحويلهم. يُشجَّع أيضاً تحليل المنافسين وأساليب بناء المجتمع.',
+    en: 'This track is about how games reach players and generate sustainable revenue. Participants will choose suitable monetisation models, define their target audience, plan promotional strategies, and explore ways to attract, retain, and convert players. Competitor analysis and community-building approaches are also encouraged.'
+  },
+  'hackathon.track.marketing.output': { 
+    ar: 'خطة تحقيق دخل أساسية، واستراتيجية دخول سوق بسيطة (تشمل الجمهور، العلامة التجارية، وأفكار الحملات)، وشرح واضح لكيفية تحقيق اللعبة للإيرادات والنمو.',
+    en: 'A basic monetisation plan, a simple go-to-market strategy (including audience, branding, and campaign ideas), and a clear explanation of how the game will generate revenue and grow.'
+  },
   'hackathon.track.ai': { ar: 'الذكاء الاصطناعي وتحليل البيانات في الألعاب', en: 'AI & Data Analysis in Gaming' },
+  'hackathon.track.ai.desc': { 
+    ar: 'استكشف كيف يشكّل الذكاء الاصطناعي والبيانات مستقبل اللعب. يركز هذا المسار على استخدام الذكاء الاصطناعي للتخصيص، والشخصيات غير اللاعبة الذكية، والصعوبة التكيفية، والأتمتة. سيقوم المشاركون أيضاً بتحليل سلوك اللاعبين بشكل أخلاقي لتحسين تجربة اللعب.',
+    en: 'Explore how AI and data shape the future of gameplay. This track focuses on using AI for personalisation, smart NPCs, adaptive difficulty, and automation. Participants will also analyse player behaviour ethically to enhance the gaming experience.'
+  },
+  'hackathon.track.ai.output': { 
+    ar: 'نموذج أولي أو مفهوم يوضح استخدام الذكاء الاصطناعي، وشرح موجز للبيانات المستخدمة وسببها، وبيان واضح يوضح كيف يحسّن الذكاء الاصطناعي اللعب أو تفاعل اللاعبين.',
+    en: 'A prototype or concept demonstrating AI use, a brief explanation of what data is used and why, and a clear statement showing how AI improves gameplay or player engagement.'
+  },
+  'hackathon.track.expectedOutput': { ar: 'المخرجات المتوقعة:', en: 'Expected Output:' },
   
   'hackathon.teamName': { ar: 'اسم الفريق', en: 'Team name' },
   'hackathon.reason': { ar: 'ليش اخترت هالمسار؟', en: 'Reason for joining this track' },
   'hackathon.reasonPlaceholder': { ar: 'ليش هالمسار يناسب أهدافك...', en: 'Why this track fits your goals...' },
-  'hackathon.idea': { ar: 'الفكرة / مفهوم المشروع', en: 'Idea / Project concept' },
+  'hackathon.idea': { ar: 'الفكرة / مفهوم المشروع', en: 'Idea/Project concept' },
   'hackathon.ideaPlaceholder': { ar: 'وش بتسوي؟', en: 'What are you building?' },
+  'hackathon.ideaBrief': { ar: 'شرح مختصر لفكرتك / مفهوم المشروع:', en: 'Brief explanation of your idea/project concept:' },
+  'hackathon.ideaBriefPlaceholder': { ar: 'اشرح فكرتك بإيجاز...', en: 'Briefly explain your idea...' },
   'hackathon.whyYou': { ar: 'ليش نختار فريقك عن غيره؟', en: 'Why should we select your team over others?' },
   'hackathon.whyYouPlaceholder': { ar: 'وش يميز فريقك؟', en: 'What makes your team different?' },
   
@@ -525,7 +554,7 @@ export const translations: Translations = {  // Navigation
   'hackathon.teamMemberOptionalLabel': { ar: 'عضو الفريق {number} (اختياري)', en: 'Team Member {number} (optional)' },
   'hackathon.member.fullName': { ar: 'الاسم الكامل', en: 'Full Name' },
   'hackathon.member.studentId': { ar: 'الرقم الجامعي (جامعة الملك فهد إن وجد)', en: 'Student ID (KFUPM, if applicable)' },
-  'hackathon.member.nationalId': { ar: 'الهوية الوطنية', en: 'National ID' },
+  'hackathon.member.nationalId': { ar: 'الهوية الوطنية (لغير طلاب جامعة الملك فهد)', en: 'National ID (if not KFUPM student)' },
   'hackathon.member.personalEmail': { ar: 'البريد الشخصي', en: 'Personal Email' },
   'hackathon.member.kfupmEmail': { ar: 'البريد الجامعي (جامعة الملك فهد إن وجد)', en: 'KFUPM Email (if applicable)' },
   'hackathon.member.mobile': { ar: 'رقم الجوال', en: 'Mobile Number' },
@@ -539,8 +568,8 @@ export const translations: Translations = {  // Navigation
   'hackathonBrief.badge': { ar: 'ملخص الهاكاثون', en: 'Hackathon Brief' },
   'hackathonBrief.title': { ar: 'هاكاثون يجمع العقول الشابة', en: 'A Hackathon Uniting Young Minds' },
   'hackathonBrief.hero': {
-    ar: 'انطلقوا في ثلاثة مسارات: القيمفيكاشن في مجالات مختلفة، التسويق والربح من الألعاب، والذكاء الاصطناعي وتحليل البيانات. تعاونوا على أفكاركم وشاركوها مع خبراء الصناعة.',
-    en: 'Dive into three tracks—Gamification, Marketing & Monetization, and AI & Data Analysis. Team up, build fast, and pitch your ideas to industry experts.'
+    ar: 'لتطوير حلول تقنية مبتكرة في صناعة الألعاب، مع تركيز على الذكاء الاصطناعي، الواقع الممتد، وتحليل البيانات. يمنح المشاركين فرصة التعاون وعرض أفكارهم أمام خبراء الصناعة.',
+    en: 'Build innovative solutions for the games industry with a focus on AI, extended reality, and data insights. Teams collaborate and pitch directly to industry experts.'
   },
   'hackathonBrief.overviewTitle': { ar: 'لمحة عامة', en: 'Overview' },
   'hackathonBrief.overview1': {
@@ -548,29 +577,38 @@ export const translations: Translations = {  // Navigation
     en: 'A fast-paced 48-hour sprint uniting developers, designers, and entrepreneurs across focused tracks.'
   },
   'hackathonBrief.overview2': {
-    ar: 'ورش عمل مصغرة وإرشاد مباشر في القيمنفيكاشن، التسويق والربح، والذكاء الاصطناعي مع تحليل البيانات.',
-    en: 'Mini workshops and direct mentorship on gamification, marketing & monetization, and AI with data analysis.'
+    ar: 'ورش عمل مصغرة وإرشاد مباشر من خبراء في الذكاء الاصطناعي وتصميم الألعاب وتجارب الواقع الممتد.',
+    en: 'Mini workshops and on-site mentorship covering AI, game design, and immersive experiences.'
   },
   'hackathonBrief.overview3': {
     ar: 'لجان تحكيم من شركاء الصناعة تقيم الأثر، سرعة التنفيذ، ورؤية العمل بعد الحدث.',
     en: 'Industry judges evaluate impact, speed of execution, and post-event vision.'
   },
   'hackathonBrief.focusAreas': { ar: 'محاور التركيز', en: 'Focus areas' },
-  'hackathonBrief.focus1': { ar: 'القيمفيكاشن في مجالات مختلفة', en: 'Gamification in Various Domains' },
-  'hackathonBrief.focus2': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetization in Gaming' },
-  'hackathonBrief.focus3': { ar: 'الذكاء الاصطناعي وتحليل البيانات في الألعاب', en: 'AI & Data Analysis in Gaming' },
-  'hackathonBrief.stats.days': { ar: '48 ساعة من البناء', en: '48 hours of building' },
-  'hackathonBrief.stats.experts': { ar: 'الكثير من المرشدين و الحكام', en: 'many mentors & judges' },
+  'hackathonBrief.focus1': { ar: 'تحويل الأفكار إلى مشاريع قابلة للنمو', en: 'Transform ideas into scalable projects' },
+  'hackathonBrief.focus2': { ar: 'إرشاد مكثف من خبراء ورياديين', en: 'Intensive mentorship from experts and entrepreneurs' },
+  'hackathonBrief.focus3': { ar: 'عرض المشاريع أمام محكّمين ومستثمرين', en: 'Present projects to judges and investors' },
+  'hackathonBrief.stats.days': { ar: '24 - 26 يناير', en: '24 - 26 Jan' },
+  'hackathonBrief.stats.experts': { ar: 'العديد من المرشدين والمحكمين', en: 'Many mentors & judges' },
   'hackathonBrief.stats.teams': { ar: 'حتى 30 فريقاً', en: 'Up to 30 teams' },
   'hackathonBrief.ctaTitle': { ar: 'جاهز تنضم؟', en: 'Ready to join?' },
   'hackathonBrief.ctaDesc': { ar: 'سجل فريقك وادخل التجربة الكاملة مع Gaming+ Hackathon', en: 'Register your team and experience the full Gaming+ Hackathon journey.' },
   'hackathonBrief.ctaButton': { ar: 'اذهب لصفحة التسجيل', en: 'Go to registration' },
   'hackathonBrief.secondaryButton': { ar: 'اكتشف المسارات', en: 'Explore tracks' },
 
-  'hackathonIntro.briefTitle': { ar: 'ملخص سريع', en: 'Brief overview' },
+  // Shark Tank Section
+  'hackathonBrief.sharkTank.title': { ar: 'شارك تانك', en: 'Shark Tank' },
+  'hackathonBrief.sharkTank.date': { ar: 'التاريخ: 05 فبراير 2026', en: 'Date: 05 Feb 2026' },
+  'hackathonBrief.sharkTank.advancement': { ar: 'أفضل 3 فرق من كل مسار سيتأهلون لهذه المرحلة.', en: 'The top 3 teams from each track will advance to this phase.' },
+  'hackathonBrief.sharkTank.desc1': { ar: 'منصة استثمارية واستقطابية بعد الهاكاثون تربط الرعاة وشركاء النجاح بأفكار الألعاب ذات الإمكانيات العالية والشركات الناشئة في مراحلها الأولى.', en: 'A post-hackathon investment and scouting platform connecting sponsors and success partners with high-potential gaming ideas and early-stage startups.' },
+  'hackathonBrief.sharkTank.desc2': { ar: 'توفر للشركات وصولاً مبكراً للمشاريع المولودة من الهاكاثون والمشاريع الناشئة الخارجية في مجال الألعاب.', en: 'Provides companies with early access to hackathon-born projects and external early-stage gaming ventures.' },
+  'hackathonBrief.sharkTank.desc3': { ar: 'تمكّن فرق الطلاب والشركات الناشئة من العرض مباشرة أمام المستثمرين وقادة الصناعة للحصول على تمويل أو احتضان أو شراكات محتملة.', en: 'Enables student and startup teams to pitch directly to investors and industry leaders for potential funding, incubation, or partnerships.' },
+  'hackathonBrief.sharkTank.desc4': { ar: 'تقدم فرصاً للاستثمار في الأسهم، اتفاقيات الترخيص، التمويل التأسيسي، والتعاون طويل الأمد.', en: 'Offers opportunities for equity investment, licensing agreements, seed funding, and long-term collaboration.' },
+
+  'hackathonIntro.briefTitle': { ar: 'هاكاثون ريادة الأعمال', en: 'Entrepreneurship Hackathon' },
   'hackathonIntro.briefBody': {
-    ar: 'هاكاثون خفيف يجمع الشباب في ثلاث مسارات: القيمنفيكاشن، التسويق والربح، والذكاء الاصطناعي مع البيانات—جهزوا أفكاركم وريّوها للخبراء.',
-    en: 'A laid-back hackathon across three tracks—gamification, marketing & monetization, and AI + data. Build quick, have fun, then show it off to the experts.'
+    ar: 'تجربة تنافسية تركّز على ابتكار حلول وتحويلها إلى نماذج أعمال حقيقية، عبر مسارات ريادة الأعمال، التسويق والربح، والذكاء الاصطناعي مع البيانات، بإشراف خبراء وتحكيم متخصص.\n24–26 يناير | جامعة الملك فهد للبترول والمعادن',
+    en: 'A competitive experience focused on creating solutions and turning them into real business models, through entrepreneurship, marketing & monetization, and AI with data tracks, supervised by experts and specialized judges.\n24–26 Jan | KFUPM'
   },
   'hackathonIntro.briefButton': { ar: 'اقرأ الملخص الكامل', en: 'Read full brief' },
 
@@ -587,7 +625,6 @@ export const translations: Translations = {  // Navigation
   'hackathon.successTitle': { ar: 'تم تسجيلك في الهاكاثون!', en: 'Hackathon registration completed!' },
   'hackathon.successMessage': { ar: 'وصلتنا معلومات فريقك. بيوصلك إيميل تأكيد قريب.', en: 'Your team information has been received. You\'ll get a confirmation email soon.' },
 
-  // ...existing code...
 };
 
 // Translation hook

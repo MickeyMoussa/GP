@@ -2,7 +2,7 @@
 
 import { useState, type InputHTMLAttributes } from "react";
 import clsx from "clsx";
-import { useLanguage } from "@/hooks/useLanguage";
+import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 
 type Props = {
   label: string;
@@ -36,6 +36,7 @@ export default function TextInput({
   const [value, setValue] = useState("");
   const [touched, setTouched] = useState(false);
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const isArabic = language === 'ar';
   const forceLTR = type === "email" || type === "tel" || type === "url";
   const inputDir = forceLTR ? "ltr" : isArabic ? "rtl" : "ltr";
@@ -76,7 +77,7 @@ export default function TextInput({
         )}
       >
         {label}
-        {required && <span className="text-[#ec0144] ml-1">*</span>}
+        {required && <span className="text-[#ec0144] mx-1">*</span>}
       </label>
       <div className="relative">
         <input
@@ -98,8 +99,9 @@ export default function TextInput({
           maxLength={maxLength}
           minLength={minLength}
           inputMode={inputMode}
+          autoComplete={type === "email" ? "email" : type === "tel" ? "tel" : "off"}
           className={clsx(
-            "w-full bg-transparent text-white placeholder:text-gray-500 focus:outline-none focus:ring-0 px-1 pb-3 pt-1 border-b transition-colors",
+            "w-full bg-transparent text-white text-base placeholder:text-gray-500 focus:outline-none focus:ring-0 px-1 pb-3 pt-2 border-b transition-colors min-h-[44px]",
             inputAlignClass,
             hasError
               ? "border-rose-400/80"
@@ -109,22 +111,22 @@ export default function TextInput({
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] transition-transform duration-300 group-focus-within:scale-x-100" />
       </div>
       {emptyError && (
-        <div className={clsx("mt-1 text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
-          This field is required.
+        <div className={clsx("mt-1 text-xs sm:text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
+          {isArabic ? "هذا الحقل مطلوب" : "This field is required."}
         </div>
       )}
       {emailError && (
-        <div className={clsx("mt-1 text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
-          Invalid email format.
+        <div className={clsx("mt-1 text-xs sm:text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
+          {isArabic ? "صيغة البريد الإلكتروني غير صحيحة" : "Invalid email format."}
         </div>
       )}
       {shouldShowPatternError && (
-        <div className={clsx("mt-1 text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
+        <div className={clsx("mt-1 text-xs sm:text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
           {errorMessage}
         </div>
       )}
       {customError && (
-        <div className={clsx("mt-1 text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
+        <div className={clsx("mt-1 text-xs sm:text-sm text-red-400", isArabic ? "text-right" : "text-left")}>
           {errorMessage}
         </div>
       )}
