@@ -10,21 +10,21 @@ import { useTranslation } from '../../../hooks/useLanguage';
 
 type SegmentCode = 'MOB' | 'SHO' | 'SPO' | 'LOY' | 'HIS' | 'EXP' | 'TRE' | 'SOC' | 'STO' | 'CHI';
 
-const segmentImageAr: Record<SegmentCode, string> = {
-  MOB: '/gamerTest/arabic/MG.png',
-  SHO: '/gamerTest/arabic/SG.png',
-  SPO: '/gamerTest/arabic/WS.png',
-  LOY: '/gamerTest/arabic/LG.png',
-  HIS: '/gamerTest/arabic/GH.png',
-  EXP: '/gamerTest/arabic/EXP.png',
-  TRE: '/gamerTest/arabic/TF.png',
-  SOC: '/gamerTest/arabic/SDP.png',
-  STO: '/gamerTest/arabic/DA.png',
-  CHI: '/gamerTest/arabic/CG.png',
+const segmentImageFile: Record<SegmentCode, string> = {
+  MOB: 'MG.png',
+  SHO: 'WS.png',
+  SPO: 'DA.png',
+  LOY: 'LG.png',
+  HIS: 'GH.png',
+  EXP: 'EXP.png',
+  TRE: 'TG.png',
+  SOC: 'SG.png',
+  STO: 'SDP.png',
+  CHI: 'CG.png',
 };
 
 const isSegmentCode = (value: string | null): value is SegmentCode =>
-  !!value && Object.prototype.hasOwnProperty.call(segmentImageAr, value);
+  !!value && Object.prototype.hasOwnProperty.call(segmentImageFile, value);
 
 const IconSpark = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
@@ -83,7 +83,8 @@ function ResultContent() {
   const segmentCode = isSegmentCode(segmentParam) ? segmentParam : null;
   const displayCode = segmentCode || '—';
   const displayLabel = segmentLabel || '—';
-  const imageUrl = segmentCode ? segmentImageAr[segmentCode] : null;
+  const imageFolder = isRTL ? 'arabic' : 'english';
+  const imageUrl = segmentCode ? `/gamerTest/${imageFolder}/${segmentImageFile[segmentCode]}` : null;
   const contentAlign = imageUrl ? textAlign : 'text-center';
 
   const currentUrl = useMemo(() => {
