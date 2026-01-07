@@ -1,6 +1,6 @@
 import { CompetitionRepository } from "./CompetitionRepository";
 import { CompetitionFormData } from "../types/CompetitionFormData";
-import { supabase } from "../../../lib/supabase"; // ⚠️ تأكدي من المسار
+import { supabase } from "../../../lib/supabase"; 
 
 export class CompetitionDbRepository implements CompetitionRepository {
   async create(data: CompetitionFormData): Promise<void> {
@@ -12,6 +12,7 @@ export class CompetitionDbRepository implements CompetitionRepository {
         phone: data.phone,
         email: data.email,
         city: data.city,
+        discord: data.discord,
         competitions: data.competitions, // jsonb
         team_name: data.teamName || null,
         is_leader: data.isLeader === "yes",

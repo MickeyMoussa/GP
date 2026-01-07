@@ -58,6 +58,7 @@ export default function PhoneInput({ required = false }: Props) {
         required={required}
         placeholder="5XXXXXXXX"
         inputMode="numeric"
+        maxLength={9} 
         onInput={(e) => {
             const input = e.currentTarget;
             input.value = input.value.replace(/\D/g, "");

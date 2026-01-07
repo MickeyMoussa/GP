@@ -6,6 +6,7 @@ export type CompetitionFormData = {
   phone: string;
   email: string;
   city: string;
+  discord: string;
 
   competitions: string[];
 

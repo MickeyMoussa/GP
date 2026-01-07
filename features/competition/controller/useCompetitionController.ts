@@ -7,6 +7,7 @@ import { CompetitionDbRepository } from "../repository/CompetitionDbRepository";
 export function useCompetitionController() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const service = new CompetitionService(
     new CompetitionDbRepository()
@@ -25,6 +26,7 @@ export function useCompetitionController() {
       setError(null);
 
       await service.submitCompetition(data);
+      setSuccess(true);
     } catch (e) {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -36,5 +38,6 @@ export function useCompetitionController() {
     submit,
     loading,
     error,
+    success,
   };
 }

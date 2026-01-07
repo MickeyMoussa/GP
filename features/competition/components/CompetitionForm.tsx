@@ -11,17 +11,20 @@ import TeamStatus from "./TeamStatus";
 import HackathonPicker from "./HackathonPicker";
 import { parseTeamMembers } from "../controller/parseTeamMembers";
 import PhoneInput from "./PhoneInput";
+import SubmissionSuccess from "./SubmissionSuccess";
 
 type Props = {
   onSubmit: (data: CompetitionFormData) => void;
   loading: boolean;
   error: string | null;
+  success: boolean;
 };
 
 export default function CompetitionForm({
   onSubmit,
   loading,
   error,
+  success,
 }: Props) {
   const [gender, setGender] = useState<"male" | "female" | null>(null);
   const [selectedCompetitions, setSelectedCompetitions] = useState<string[]>([]);
@@ -57,6 +60,7 @@ export default function CompetitionForm({
       phone,
       email: String(formData.get("email") || ""),
       city: String(formData.get("city") || ""),
+      discord: String(formData.get("discord") || ""), 
       competitions: selectedCompetitions, 
       teamName: hasTeamCompetition
         ? String(formData.get("teamName") || "")
@@ -122,6 +126,13 @@ export default function CompetitionForm({
     required
   />
 
+  <TextInput
+  label="Discord Username"
+  name="discord"
+  required
+/>
+
+
   {gender ? (
     <HackathonPicker
       name="competitionId"
@@ -183,6 +194,7 @@ export default function CompetitionForm({
           {loading ? "Submitting..." : "Register"}
         </SubmitButton>
       </form>
+      {success && <SubmissionSuccess />}
     </main>
   );
 }
