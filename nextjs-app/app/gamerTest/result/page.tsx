@@ -9,22 +9,37 @@ import Link from 'next/link';
 import { useTranslation } from '../../../hooks/useLanguage';
 
 type SegmentCode = 'MOB' | 'SHO' | 'SPO' | 'LOY' | 'HIS' | 'EXP' | 'TRE' | 'SOC' | 'STO' | 'CHI';
+type LanguageKey = 'ar' | 'en';
 
-const segmentImageFile: Record<SegmentCode, string> = {
-  MOB: 'MG.png',
-  SHO: 'WS.png',
-  SPO: 'DA.png',
-  LOY: 'LG.png',
-  HIS: 'GH.png',
-  EXP: 'EXP.png',
-  TRE: 'TG.png',
-  SOC: 'SG.png',
-  STO: 'SDP.png',
-  CHI: 'CG.png',
+const segmentImageFiles: Record<LanguageKey, Record<SegmentCode, string>> = {
+  ar: {
+    MOB: 'MG.png',
+    SHO: 'WS.png',
+    SPO: 'DA.png',
+    LOY: 'LG.png',
+    HIS: 'GH.png',
+    EXP: 'EXP.png',
+    TRE: 'TF.png',
+    SOC: 'SG.png',
+    STO: 'SDP.png',
+    CHI: 'CG.png',
+  },
+  en: {
+    MOB: 'MG.png',
+    SHO: 'WS.png',
+    SPO: 'DA.png',
+    LOY: 'LP.png',
+    HIS: 'HG.png',
+    EXP: 'EXP.png',
+    TRE: 'MS.png',
+    SOC: 'SP.png',
+    STO: 'SD.png',
+    CHI: 'CG.png',
+  },
 };
 
 const isSegmentCode = (value: string | null): value is SegmentCode =>
-  !!value && Object.prototype.hasOwnProperty.call(segmentImageFile, value);
+  !!value && Object.prototype.hasOwnProperty.call(segmentImageFiles.ar, value);
 
 const IconSpark = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
@@ -83,8 +98,9 @@ function ResultContent() {
   const segmentCode = isSegmentCode(segmentParam) ? segmentParam : null;
   const displayCode = segmentCode || '—';
   const displayLabel = segmentLabel || '—';
-  const imageFolder = isRTL ? 'arabic' : 'english';
-  const imageUrl = segmentCode ? `/gamerTest/${imageFolder}/${segmentImageFile[segmentCode]}` : null;
+  const languageKey: LanguageKey = language === 'ar' ? 'ar' : 'en';
+  const imageFolder = languageKey === 'ar' ? 'arabic' : 'english';
+  const imageUrl = segmentCode ? `/gamerTest/${imageFolder}/${segmentImageFiles[languageKey][segmentCode]}` : null;
   const contentAlign = imageUrl ? textAlign : 'text-center';
 
   const currentUrl = useMemo(() => {
