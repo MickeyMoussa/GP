@@ -28,7 +28,6 @@ export function validateCompetition(
     return "Please select at least one competition.";
   }
 
-  // إذا فيه بطولة تحتاج فريق
   if (data.teamName !== undefined) {
     if (!data.teamName.trim()) {
       return "Team name is required for team competitions.";

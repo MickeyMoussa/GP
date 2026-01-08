@@ -64,7 +64,6 @@ body {
   overflow: hidden;
 }
 
-/* اللمعة نفسها */
 .game-shiny-btn::after {
   content: "";
   position: absolute;
@@ -82,7 +81,6 @@ body {
   animation: gameShine 3.5s ease-in-out infinite;
 }
 
-/* أنيميشن الألعاب */
 @keyframes gameShine {
   0% {
     left: -100%;

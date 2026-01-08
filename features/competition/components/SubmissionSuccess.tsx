@@ -4,14 +4,12 @@ export default function SubmissionSuccess() {
       fixed inset-0 z-50
       flex items-center justify-center
     ">
-      {/* الخلفية الضبابية */}
       <div className="
         absolute inset-0
         bg-black/60
         backdrop-blur-sm
       " />
 
-      {/* الكارد */}
       <div className="
         relative z-10
         glass-box rounded-3xl
@@ -21,7 +19,6 @@ export default function SubmissionSuccess() {
         max-w-md w-full
         text-white
       ">
-        {/* الشعار */}
         <img
           src="/logo.png"
           alt="Event Logo"
