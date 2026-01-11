@@ -13,6 +13,13 @@ const BackgroundParticlesClient = dynamic(
   { ssr: false }
 );
 
+type ScheduleDay = {
+  date: string;
+  dateAr: string;
+  topic: string;
+  topicAr: string;
+};
+
 type Track = {
   id: string;
   icon: string;
@@ -20,7 +27,24 @@ type Track = {
   nameAr: string;
   description: string;
   descriptionAr: string;
+  schedule: ScheduleDay[];
 };
+
+// Common days for all tracks
+const COMMON_DAYS: ScheduleDay[] = [
+  {
+    date: "18 Jan",
+    dateAr: "١٨ يناير",
+    topic: "Game Design Workshop",
+    topicAr: "ورشة تصميم الألعاب",
+  },
+  {
+    date: "19 Jan",
+    dateAr: "١٩ يناير",
+    topic: "Unity Basics",
+    topicAr: "أساسيات Unity",
+  },
+];
 
 const TRACKS: Track[] = [
   {
@@ -28,24 +52,39 @@ const TRACKS: Track[] = [
     icon: "",
     name: "Game Art & Design",
     nameAr: "الرسم والتصميم للألعاب",
-    description: "Learn the fundamentals of character, environment, and UI design for games",
-    descriptionAr: "تعلّم أساسيات تصميم الشخصيات والبيئات وواجهات المستخدم في الألعاب",
+    description: "Learn the fundamentals of character, environment, and UI design for games. All workshops are online.",
+    descriptionAr: "تعلّم أساسيات تصميم الشخصيات والبيئات وواجهات المستخدم في الألعاب. جميع الورش أونلاين.",
+    schedule: [
+      ...COMMON_DAYS,
+      { date: "20 Jan", dateAr: "٢٠ يناير", topic: "Animation", topicAr: "الرسوم المتحركة" },
+      { date: "21 Jan", dateAr: "٢١ يناير", topic: "World Building", topicAr: "تصميم المراحل" },
+      { date: "22 Jan", dateAr: "٢٢ يناير", topic: "UI/UX Design", topicAr: "تصميم واجهات المستخدم" },
+    ],
   },
   {
     id: "gameplay_programming",
     icon: "",
     name: "Gameplay Programming",
     nameAr: "برمجة الألعاب",
-    description: "Gain skills in programming game mechanics and interactions",
-    descriptionAr: "اكتسب مهارات برمجة آليات اللعب والتفاعلات داخل اللعبة",
+    description: "Gain skills in programming game mechanics and interactions. All workshops are online.",
+    descriptionAr: "اكتسب مهارات برمجة آليات اللعب والتفاعلات داخل اللعبة. جميع الورش أونلاين.",
+    schedule: [
+      ...COMMON_DAYS,
+      { date: "20 Jan", dateAr: "٢٠ يناير", topic: "C# Basics", topicAr: "أساسيات C#" },
+      { date: "21 Jan", dateAr: "٢١ يناير", topic: "Version Control", topicAr: "Version Control" },
+    ],
   },
   {
     id: "game_audio_integration",
     icon: "",
     name: "Game Audio & Integration",
     nameAr: "هندسة الصوت ودمجه في الألعاب",
-    description: "Learn to create and integrate sound effects and music in games",
-    descriptionAr: "تعلّم كيفية إنشاء المؤثرات الصوتية والموسيقى ودمجها في الألعاب",
+    description: "Learn to create and integrate sound effects and music in games. All workshops are online.",
+    descriptionAr: "تعلّم كيفية إنشاء المؤثرات الصوتية والموسيقى ودمجها في الألعاب. جميع الورش أونلاين.",
+    schedule: [
+      ...COMMON_DAYS,
+      { date: "20 Jan", dateAr: "٢٠ يناير", topic: "Sound Engineering", topicAr: "هندسة الصوت" },
+    ],
   },
 ];
 
@@ -62,39 +101,69 @@ const TrackCard = memo(function TrackCard({
   isArabic: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(track.id)}
-      className={`relative w-full text-start p-4 sm:p-5 rounded-2xl border transition-all duration-200 ${
-        isSelected
-          ? "border-primary-pink/60 bg-primary-pink/10 shadow-lg shadow-primary-pink/10"
-          : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/8"
-      }`}
-    >
-      <div className="flex items-start gap-3 sm:gap-4">
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-white text-sm sm:text-base">
-            {isArabic ? track.nameAr : track.name}
-          </h3>
-          <p className="text-xs sm:text-sm text-white/60 mt-1 line-clamp-2">
-            {isArabic ? track.descriptionAr : track.description}
-          </p>
+    <div className="space-y-3">
+      <button
+        type="button"
+        onClick={() => onSelect(track.id)}
+        className={`relative w-full text-start p-4 sm:p-5 rounded-2xl border transition-all duration-200 ${
+          isSelected
+            ? "border-primary-pink/60 bg-primary-pink/10 shadow-lg shadow-primary-pink/10"
+            : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/8"
+        }`}
+      >
+        <div className="flex items-start gap-3 sm:gap-4">
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-white text-sm sm:text-base">
+              {isArabic ? track.nameAr : track.name}
+            </h3>
+            <p className="text-xs sm:text-sm text-white/60 mt-1 line-clamp-2">
+              {isArabic ? track.descriptionAr : track.description}
+            </p>
+          </div>
+          <div
+            className={`flex-shrink-0 w-5 h-5 rounded-full border-2 transition-all duration-200 ${
+              isSelected
+                ? "border-primary-pink bg-primary-pink"
+                : "border-white/30"
+            }`}
+          >
+            {isSelected && (
+              <svg className="w-full h-full text-white p-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </div>
         </div>
-        <div
-          className={`flex-shrink-0 w-5 h-5 rounded-full border-2 transition-all duration-200 ${
-            isSelected
-              ? "border-primary-pink bg-primary-pink"
-              : "border-white/30"
-          }`}
-        >
-          {isSelected && (
-            <svg className="w-full h-full text-white p-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-              <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+      </button>
+      
+      {/* Schedule Display - shows when track is selected */}
+      {isSelected && (
+        <div className="mx-2 p-4 rounded-xl bg-white/5 border border-white/10 animate-fade-in-up">
+          <h4 className="text-sm font-semibold text-white/90 mb-3 flex items-center gap-2">
+            <svg className="w-4 h-4 text-primary-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
             </svg>
-          )}
+            {isArabic ? "جدول المسار" : "Track Schedule"}
+          </h4>
+          <div className="space-y-2">
+            {track.schedule.map((day, index) => (
+              <div 
+                key={index} 
+                className="flex items-center gap-3 text-xs sm:text-sm"
+              >
+                <span className="w-16 sm:w-20 text-primary-pink font-medium shrink-0">
+                  {isArabic ? day.dateAr : day.date}
+                </span>
+                <span className="w-1 h-1 rounded-full bg-white/30 shrink-0" />
+                <span className="text-white/80">
+                  {isArabic ? day.topicAr : day.topic}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </button>
+      )}
+    </div>
   );
 });
 
