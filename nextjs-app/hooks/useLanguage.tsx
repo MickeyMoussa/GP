@@ -625,6 +625,46 @@ export const translations: Translations = {  // Navigation
   'hackathon.successTitle': { ar: 'تم تسجيلك في الهاكاثون!', en: 'Hackathon registration completed!' },
   'hackathon.successMessage': { ar: 'وصلتنا معلومات فريقك. بيوصلك إيميل تأكيد قريب.', en: 'Your team information has been received. You\'ll get a confirmation email soon.' },
 
+  // Game Dev Workshop Registration
+  'gamedevWorkshop.badge': { ar: 'ورش تطوير الألعاب', en: 'Game Dev Workshops' },
+  'gamedevWorkshop.title': { ar: 'التسجيل في ورش تطوير الألعاب', en: 'Register for Game Dev Workshops' },
+  'gamedevWorkshop.subtitle': { ar: 'طوّر مهاراتك في صناعة الألعاب مع مدربين متخصصين في مجالات متعددة', en: 'Develop your game development skills with specialized experts across various fields' },
+  
+  'gamedevWorkshop.chooseTrack': { ar: 'اختر المسار', en: 'Choose Track' },
+  'gamedevWorkshop.chooseTrackDesc': { ar: 'اختر المسار الذي يناسب اهتماماتك وأهدافك', en: 'Select the track that matches your interests and skills' },
+  'gamedevWorkshop.pleaseChooseTrack': { ar: 'يرجى اختيار مسار', en: 'Please choose a track' },
+  
+  'gamedevWorkshop.track.gameArt': { ar: 'الرسم والتصميم للألعاب', en: 'Game Art & Design' },
+  'gamedevWorkshop.track.gameArt.desc': { ar: 'تعلّم أساسيات تصميم الشخصيات والبيئات وواجهات المستخدم في الألعاب', en: 'Learn the fundamentals of character, environment, and UI design for games' },
+  'gamedevWorkshop.track.gameplay': { ar: 'برمجة الألعاب', en: 'Gameplay Programming' },
+  'gamedevWorkshop.track.gameplay.desc': { ar: 'اكتسب مهارات برمجة آليات اللعب والتفاعلات داخل اللعبة', en: 'Gain skills in programming game mechanics and interactions' },
+  'gamedevWorkshop.track.audio': { ar: 'هندسة الصوت ودمجه في الألعاب', en: 'Game Audio & Integration' },
+  'gamedevWorkshop.track.audio.desc': { ar: 'تعلّم كيفية إنشاء المؤثرات الصوتية والموسيقى ودمجها في الألعاب', en: 'Learn to create and integrate sound effects and music in games' },
+  
+  'gamedevWorkshop.personalInfo': { ar: 'البيانات الشخصية', en: 'Personal Information' },
+  'gamedevWorkshop.required': { ar: 'مطلوب', en: 'Required' },
+  
+  'gamedevWorkshop.name': { ar: 'الاسم الكامل', en: 'Full Name' },
+  'gamedevWorkshop.namePlaceholder': { ar: 'أدخل اسمك الكامل', en: 'Enter your full name' },
+  'gamedevWorkshop.email': { ar: 'البريد الإلكتروني', en: 'Email Address' },
+  'gamedevWorkshop.emailPlaceholder': { ar: 'example@email.com', en: 'example@email.com' },
+  'gamedevWorkshop.phone': { ar: 'رقم الجوال', en: 'Phone Number' },
+  'gamedevWorkshop.phonePlaceholder': { ar: '05xxxxxxxx', en: '05xxxxxxxx' },
+  'gamedevWorkshop.phoneError': { ar: 'يجب أن يتكون رقم الجوال من 10 أرقام', en: 'Phone number must be 10 digits' },
+  'gamedevWorkshop.discord': { ar: 'حساب Discord', en: 'Discord Username' },
+  'gamedevWorkshop.discordPlaceholder': { ar: 'username', en: 'username' },
+  'gamedevWorkshop.discordOptional': { ar: '(اختياري)', en: '(optional)' },
+  
+  'gamedevWorkshop.agreeTerms': { ar: 'أوافق على الشروط والأحكام وسياسة الخصوصية', en: 'I agree to the terms & conditions and privacy policy' },
+  'gamedevWorkshop.submitting': { ar: 'جارٍ التسجيل...', en: 'Submitting...' },
+  'gamedevWorkshop.register': { ar: 'سجّل الآن', en: 'Register Now' },
+  'gamedevWorkshop.submitError': { ar: 'حدث خطأ، يرجى المحاولة مرة أخرى', en: 'Something went wrong, please try again' },
+  'gamedevWorkshop.emailExists': { ar: 'هذا البريد الإلكتروني مسجّل مسبقاً', en: 'This email is already registered' },
+  
+  'gamedevWorkshop.successTitle': { ar: 'تم التسجيل بنجاح', en: 'Registration Successful!' },
+  'gamedevWorkshop.successMessage': { ar: 'شكراً لتسجيلك في ورشة تطوير الألعاب. سنتواصل معك قريباً بتفاصيل الورشة.', en: 'Thank you for registering for the game dev workshop. We will contact you soon with workshop details.' },
+  'gamedevWorkshop.registerAnother': { ar: 'تسجيل شخص آخر', en: 'Register another person' },
+
 };
 
 // Translation hook
