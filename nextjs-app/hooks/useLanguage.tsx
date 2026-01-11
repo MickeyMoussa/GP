@@ -665,7 +665,24 @@ export const translations: Translations = {  // Navigation
   'gamedevWorkshop.successMessage': { ar: 'شكراً لتسجيلك في ورشة تطوير الألعاب. سنتواصل معك قريباً بتفاصيل الورشة.', en: 'Thank you for registering for the game dev workshop. We will contact you soon with workshop details.' },
   'gamedevWorkshop.registerAnother': { ar: 'تسجيل شخص آخر', en: 'Register another person' },
 
+  // Leaderboard
+  'leaderboard.title': { ar: 'Leaderboard', en: 'Leaderboard' },
+  'leaderboard.top10': { ar: 'Top 10', en: 'Top 10' },
+  'leaderboard.day1': { ar: 'Day 1', en: 'Day 1' },
+  'leaderboard.place': { ar: 'Place', en: 'Place' },
+  'leaderboard.player': { ar: 'Player', en: 'Player' },
+  'leaderboard.last24h': { ar: 'Last 24h', en: 'Last 24h' },
+  'leaderboard.score': { ar: 'Score', en: 'Score' },
+  'leaderboard.steady': { ar: 'No change', en: 'No change' },
+  'leaderboard.change': { ar: 'Change {value}', en: 'Change {value}' },
+  'leaderboard.yourPlace': { ar: 'Your place', en: 'Your place' },
+  'loading': { ar: 'Loading...', en: 'Loading...' },
+  'error': { ar: 'Error', en: 'Error' },
+  'empty': { ar: 'No data yet', en: 'No data yet' },
 };
+
+
+
 
 // Translation hook
 export const useTranslation = () => {
