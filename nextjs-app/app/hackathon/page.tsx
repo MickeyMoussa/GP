@@ -214,6 +214,17 @@ export default function HackathonPage() {
               <p className="text-lg text-white/75 max-w-3xl">
                 {t('hackathon.subtitle')}
               </p>
+              <a 
+                href="https://drive.google.com/file/d/1wFOtKad178R0tY79mvGKUaRlRFxeo0PH/view?usp=drive_link"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-primary-pink hover:text-white transition-colors duration-200 text-sm font-medium"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {isArabic ? 'معلومات إضافية' : 'More Information'}
+              </a>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
