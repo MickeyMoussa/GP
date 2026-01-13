@@ -1,6 +1,5 @@
 "use client";
 
-<<<<<<< HEAD
 import Footer from "@/components/Footer";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { translations } from "@/hooks/useLanguage";
@@ -15,7 +14,7 @@ const committees = [
   "Partnerships & Public Relations",
   "Marketing & Media",
   "Technology",
-  "Competitions & Stagee",
+  "Competitions & Stage",
   "Events & Exhibitions",
   "Operations & Logistics",
 ];
@@ -25,19 +24,19 @@ const eventDetails = [
     label: "Location",
     value: "King Fahd University of Petroleum & Minerals Dhahran, Saudi Arabia",
     icon: FaMapMarkerAlt,
-    accent: "from-[#ec0144] to-[#ff6b6b]",
+    accent: "from-[#ED0047] to-[#FF2491]",
   },
   {
     label: "Date",
     value: "January 28 - 31, 2026",
     icon: FaCalendarAlt,
-    accent: "from-[#21d083] to-[#7cfcc5]",
+    accent: "from-[#B219FF] to-[#FF80F0]",
   },
   {
     label: "Time",
     value: "09:00 AM - 11:00 PM",
     icon: FaClock,
-    accent: "from-[#cb01b6] to-[#f08cf0]",
+    accent: "from-[#B219FF] to-[#FF26BD]",
   },
 ];
 
@@ -66,7 +65,7 @@ export default function InfoPage() {
         backgroundSize: "contain",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
-        filter: "drop-shadow(0 0 12px rgba(236,1,68,0.55))",
+        filter: "drop-shadow(0 0 12px rgba(237,0,71,0.55))",
       }}
     />
   );
@@ -74,7 +73,7 @@ export default function InfoPage() {
   const patternSvg = encodeURIComponent(`
     <svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'>
       <rect width='80' height='80' fill='none'/>
-      <g fill='rgba(236,1,68,0.12)'>
+      <g fill='rgba(237,0,71,0.12)'>
         <rect x='36' y='12' width='8' height='56' rx='2'/>
         <rect x='12' y='36' width='56' height='8' rx='2'/>
       </g>
@@ -85,9 +84,9 @@ export default function InfoPage() {
     backgroundColor: "#0b090f",
     backgroundImage: `
       url("data:image/svg+xml,${patternSvg}"),
-      radial-gradient(circle at 15% 20%, rgba(236,1,68,0.12), transparent 30%),
-      radial-gradient(circle at 80% 0%, rgba(3,224,222,0.08), transparent 26%),
-      radial-gradient(circle at 12% 78%, rgba(203,1,182,0.08), transparent 30%),
+      radial-gradient(circle at 15% 20%, rgba(237,0,71,0.12), transparent 30%),
+      radial-gradient(circle at 80% 0%, rgba(178,25,255,0.08), transparent 26%),
+      radial-gradient(circle at 12% 78%, rgba(255,36,145,0.08), transparent 30%),
       linear-gradient(135deg, rgba(17,10,18,0.9), rgba(9,6,12,0.92))
     `,
     backgroundSize: "72px 72px, 100% 100%, 100% 100%, 100% 100%, 100% 100%",
@@ -110,7 +109,7 @@ export default function InfoPage() {
         <header className="flex justify-start items-start text-left">
           <div className="flex flex-col items-start gap-2">
             <p
-              className="text-sm sm:text-base tracking-[0.35em] uppercase text-[#63d7e5]"
+              className="text-sm sm:text-base tracking-[0.35em] uppercase text-white"
               style={{ fontFamily: '"Sinter", sans-serif' }}
             >
               About
@@ -126,15 +125,15 @@ export default function InfoPage() {
 
         <section className={`${cardShell} p-7 sm:p-10`} dir="ltr">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(99,215,229,0.05),transparent_40%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(236,1,68,0.08),transparent_40%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(178,25,255,0.05),transparent_40%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(237,0,71,0.08),transparent_40%)]" />
             <div className="absolute inset-0 rounded-[32px] border border-white/5" />
           </div>
 
           <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#cb01b6] to-[#ec0144]" />
+            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#B219FF] to-[#ED0047] bg-[length:200%_100%] animate-shimmer" />
             <span
-              className="uppercase text-[#53d7e1] tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
+              className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
               style={{ fontFamily: '"Sinter", sans-serif' }}
             >
               Mission & Vision
@@ -148,14 +147,14 @@ export default function InfoPage() {
         <section className="grid md:grid-cols-2 gap-6">
           <div className={`${cardShell} p-7 sm:p-9`} dir="ltr">
             <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(99,215,229,0.04),transparent_40%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(178,25,255,0.04),transparent_40%)]" />
               <div className="absolute inset-0 rounded-[32px] border border-white/5" />
             </div>
 
             <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#53d7e1] to-[#63d7e5]" />
-              <span
-                className="uppercase text-[#53d7e1] tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
+            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#B219FF] to-[#FF2491] bg-[length:200%_100%] animate-shimmer" />
+            <span
+                className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
                 style={{ fontFamily: '"Sinter", sans-serif' }}
               >
                 Gaming+ Committees
@@ -184,9 +183,9 @@ export default function InfoPage() {
             </div>
 
             <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#63d7e5]" />
-              <span
-                className="uppercase text-[#53d7e1] tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
+            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ED0047] via-[#B219FF] to-[#FF26BD] bg-[length:200%_100%] animate-shimmer" />
+            <span
+                className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
                 style={{ fontFamily: '"Sinter", sans-serif' }}
               >
                 Event Details
@@ -201,7 +200,7 @@ export default function InfoPage() {
                 >
                   <div className="text-left" dir="ltr">
                     <p
-                      className="text-base sm:text-lg uppercase tracking-wide text-[#63d7e5] font-bold"
+                      className="text-base sm:text-lg uppercase tracking-wide text-white font-bold"
                       style={{ fontFamily: '"Sinter", sans-serif' }}
                     >
                       {label}
@@ -221,15 +220,15 @@ export default function InfoPage() {
 
         <section className={`${cardShell} p-7 sm:p-10`}>
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(99,215,229,0.05),transparent_40%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_80%,rgba(236,1,68,0.06),transparent_42%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(178,25,255,0.05),transparent_40%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_80%,rgba(237,0,71,0.06),transparent_42%)]" />
             <div className="absolute inset-0 rounded-[32px] border border-white/5" />
           </div>
 
           <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-12 rounded-full bg-gradient-to-r from-[#21d083] to-[#63d7e5]" />
+            <span className="h-1 w-12 rounded-full bg-gradient-to-r from-[#B219FF] to-[#ED0047] bg-[length:200%_100%] animate-shimmer" />
             <span
-              className="uppercase text-[#53d7e1] tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
+              className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
               style={{ fontFamily: '"Sinter", sans-serif' }}
             >
               Gaming+ Goals
@@ -249,7 +248,7 @@ export default function InfoPage() {
                     <PlusIcon />
                   </span>
                   <div className={`space-y-2 ${textAlign}`} dir="ltr">
-                    <h3 className="text-xl sm:text-2xl font-semibold text-[#21d083]">{title}</h3>
+                    <h3 className="text-xl sm:text-2xl font-semibold text-white">{title}</h3>
                     <p className="text-lg sm:text-xl leading-relaxed text-gray-100/90">{description}</p>
                   </div>
                   <span className="text-sm text-white/30 mt-1">{index + 1}</span>
@@ -262,37 +261,5 @@ export default function InfoPage() {
 
       <Footer />
     </div>
-=======
-import Link from "next/link";
-import BackgroundParticlesClient from "../../components/BackgroundParticlesClient";
-import MinimalNavBar from "../../components/MinimalNavBar";
-
-export default function InfoPage() {
-  return (
-    <main className="min-h-screen bg-main-gradient bg-subtle-glow relative overflow-hidden text-white">
-      <MinimalNavBar />
-      <BackgroundParticlesClient />
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 relative z-10">
-        <div className="max-w-3xl mx-auto rounded-3xl border border-white/10 bg-black/50 backdrop-blur-md p-6 sm:p-10 space-y-4">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-sinter">
-            Info
-          </h1>
-          <p className="text-base sm:text-lg text-white/70">
-            This page is under construction.
-          </p>
-
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-5 py-2.5 text-sm font-semibold transition"
-            >
-              Back to home
-            </Link>
-          </div>
-        </div>
-      </div>
-    </main>
->>>>>>> 5292d587efb9739a22fbc3ca4f9730dad389869a
   );
 }

@@ -15,12 +15,8 @@
     "@vercel/analytics": "^1.5.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.12.2",
-<<<<<<< HEAD
-    "next": "^15.3.2",
-=======
     "lucide-react": "^0.555.0",
-    "next": "^16.0.8",
->>>>>>> 5292d587efb9739a22fbc3ca4f9730dad389869a
+    "next": "^15.3.2",
     "next-sitemap": "^4.2.3",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
