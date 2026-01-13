@@ -4,8 +4,10 @@ import BackgroundParticlesClient from "@/components/BackgroundParticlesClient";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 import Link from "next/link";
+import { MapPin, Calendar, Users } from "lucide-react";
 
 const FOCUS_ICONS = ["⚡️", "🌐", "📊"];
+const SHARK_TANK_ICONS = ["🎯", "🚀", "💼", "💰"];
 
 export default function HackathonBriefPage() {
   const { t } = useTranslation();
@@ -18,10 +20,29 @@ export default function HackathonBriefPage() {
     t("hackathonBrief.focus3"),
   ];
 
-  const stats = [
-    t("hackathonBrief.stats.days"),
-    t("hackathonBrief.stats.experts"),
-    t("hackathonBrief.stats.teams"),
+  const sharkTankPoints = [
+    t("hackathonBrief.sharkTank.desc1"),
+    t("hackathonBrief.sharkTank.desc2"),
+    t("hackathonBrief.sharkTank.desc3"),
+    t("hackathonBrief.sharkTank.desc4"),
+  ];
+
+  const eventDetails = [
+    {
+      icon: <MapPin className="h-6 w-6" />,
+      label: isArabic ? "الموقع" : "Location",
+      value: isArabic ? "جامعة الملك فهد للبترول والمعادن" : "KFUPM",
+    },
+    {
+      icon: <Calendar className="h-6 w-6" />,
+      label: isArabic ? "التاريخ" : "Date",
+      value: isArabic ? "24-26 يناير 2026" : "24-26 Jan 2026",
+    },
+    {
+      icon: <Users className="h-6 w-6" />,
+      label: isArabic ? "الفرق" : "Teams",
+      value: isArabic ? "15 فريق (5 لكل مسار)" : "15 teams (5 per track)",
+    },
   ];
 
   return (
@@ -42,53 +63,83 @@ export default function HackathonBriefPage() {
               <span className="h-px w-10 bg-white/30" />
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-              {t("hackathonBrief.title")}
+              {isArabic ? "هاكاثون ريادة الأعمال" : "Entrepreneurship Hackathon"}
             </h1>
-            <p className="text-base sm:text-lg text-white/75 leading-relaxed max-w-3xl mx-auto">
-              {t("hackathonBrief.hero")}
+            <p className="text-base sm:text-lg text-white/75 max-w-3xl mx-auto leading-relaxed">
+              {isArabic 
+                ? "منصة تجمع الشباب لتطوير أفكار مبتكرة في مجال الألعاب وتحويلها إلى نماذج أعمال قابلة للتطبيق، عبر العمل الجماعي، الإرشاد المتخصص، والعرض أمام خبراء ومستثمرين."
+                : "A platform bringing young people together to develop innovative gaming ideas and turn them into viable business models through teamwork, specialized mentorship, and pitching to experts and investors."
+              }
             </p>
           </section>
 
-          <section className="grid gap-8 lg:grid-cols-[1.1fr,0.9fr]">
-            <div className="space-y-6 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
-              <h2 className="text-xl font-semibold">{t("hackathonBrief.overviewTitle")}</h2>
-              <div className="space-y-4 text-sm sm:text-base text-white/70 leading-relaxed">
-                <p>{t("hackathonBrief.overview1")}</p>
-                <p>{t("hackathonBrief.overview2")}</p>
-                <p>{t("hackathonBrief.overview3")}</p>
-              </div>
-              <div className="grid sm:grid-cols-3 gap-4 pt-4">
-                {stats.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl border border-white/10 bg-white/5 px-4 py-5 text-center text-sm font-semibold text-white/80"
-                  >
-                    {item}
+          {/* Event Details Section */}
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {eventDetails.map((detail, idx) => (
+              <div
+                key={idx}
+                className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 text-center space-y-4"
+              >
+                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ec0144] to-[#cb01b6] shadow-lg shadow-primary-pink/20 mx-auto">
+                  <div className="text-white">
+                    {detail.icon}
                   </div>
-                ))}
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs uppercase tracking-wider text-white/50 font-medium">{detail.label}</p>
+                  <p className="text-base font-semibold text-white">{detail.value}</p>
+                </div>
               </div>
-            </div>
+            ))}
+          </section>
 
-            <div className="space-y-5 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
+          <div className="space-y-5 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
+            <h3 className="text-lg font-semibold text-white/90 flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-2xl">
+                🎮
+              </span>
+              {t("hackathonBrief.focusAreas")}
+            </h3>
+            <div className="space-y-4">
+              {focusAreas.map((focus, idx) => (
+                <div
+                  key={focus}
+                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75"
+                >
+                  <span className="text-lg">{FOCUS_ICONS[idx]}</span>
+                  <p>{focus}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-5 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
+            <div className="flex items-center justify-between flex-wrap gap-3">
               <h3 className="text-lg font-semibold text-white/90 flex items-center gap-3">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-2xl">
-                  🎮
+                  🦈
                 </span>
-                {t("hackathonBrief.focusAreas")}
+                {t("hackathonBrief.sharkTank.title")}
               </h3>
-              <div className="space-y-4">
-                {focusAreas.map((focus, idx) => (
-                  <div
-                    key={focus}
-                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75"
-                  >
-                    <span className="text-lg">{FOCUS_ICONS[idx]}</span>
-                    <p>{focus}</p>
-                  </div>
-                ))}
-              </div>
+              <span className="text-sm text-primary-pink font-medium px-3 py-1 rounded-full bg-primary-pink/10 border border-primary-pink/20">
+                {t("hackathonBrief.sharkTank.date")}
+              </span>
             </div>
-          </section>
+            <p className="text-sm text-white/60 font-medium bg-white/5 rounded-xl px-4 py-2 border border-white/10">
+              {t("hackathonBrief.sharkTank.advancement")}
+            </p>
+            <div className="space-y-4">
+              {sharkTankPoints.map((point, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75"
+                >
+                  <span className="text-lg">{SHARK_TANK_ICONS[idx]}</span>
+                  <p>{point}</p>
+                </div>
+              ))}
+            </div>
+          </div>
 
           <section className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-6 text-center">
             <div className="space-y-3">

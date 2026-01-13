@@ -31,6 +31,7 @@ type HackathonPayload = {
   has_team: boolean;
   reason: string | null;
   idea: string | null;
+  idea_brief: string | null;
   why_you: string | null;
   skills: string | null;
   tools: string | null;
@@ -70,6 +71,8 @@ export default function HackathonPage() {
     e.preventDefault();
     setSubmitError(null);
 
+    if (!e.currentTarget.reportValidity()) return;
+
     let errorExists = false;
 
     if (!track) {
@@ -87,6 +90,7 @@ export default function HackathonPage() {
       has_team: true,
       reason: fd.get("reason")?.toString().trim() || null,
       idea: fd.get("idea")?.toString().trim() || null,
+      idea_brief: fd.get("ideaBrief")?.toString().trim() || null,
       why_you: fd.get("why_you")?.toString().trim() || null,
       skills: fd.get("skills")?.toString().trim() || null,
       tools: fd.get("tools")?.toString().trim() || null,
@@ -210,12 +214,27 @@ export default function HackathonPage() {
               <p className="text-lg text-white/75 max-w-3xl">
                 {t('hackathon.subtitle')}
               </p>
+              <a 
+                href="https://drive.google.com/file/d/1wFOtKad178R0tY79mvGKUaRlRFxeo0PH/view?usp=drive_link"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-primary-pink hover:text-white transition-colors duration-200 text-sm font-medium"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {isArabic ? 'معلومات إضافية' : 'More Information'}
+              </a>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
                 <p className="text-sm text-white/60">{t('hackathon.buildWindow')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.buildWindowValue')}</p>
+              </div>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+                <p className="text-sm text-white/60">{t('hackathon.location')}</p>
+                <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.locationValue')}</p>
               </div>
               <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
                 <p className="text-sm text-white/60">{t('hackathon.teamSize')}</p>
@@ -228,35 +247,6 @@ export default function HackathonPage() {
             </div>
           </header>
           
-          <section className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 hover:border-primary-pink/40 transition-all duration-300 space-y-4`}>
-            <div className="flex items-center gap-3">
-              <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#ec0144] to-[#cb01b6] flex items-center justify-center text-lg font-bold">
-                i
-              </span>
-              <div>
-                <p className="text-lg font-semibold">{t('hackathon.eventDetails')}</p>
-                <p className="text-sm text-white/60">{t('hackathon.eventDetailsSubtitle')}</p>
-              </div>
-            </div>
-            <div className="space-y-3 text-sm text-white/75">
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-2 w-2 rounded-full bg-[#ec0144]" />
-                <p><strong className="text-white">{t('hackathon.checkIn')}</strong> {t('hackathon.checkInDesc')}</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-2 w-2 rounded-full bg-[#cb01b6]" />
-                <p><strong className="text-white">{t('hackathon.mentors')}</strong> {t('hackathon.mentorsDesc')}</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-2 w-2 rounded-full bg-[#f472b6]" />
-                <p><strong className="text-white">{t('hackathon.judging')}</strong> {t('hackathon.judgingDesc')}</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="mt-1 h-2 w-2 rounded-full bg-[#fb7185]" />
-                <p><strong className="text-white">{t('hackathon.demos')}</strong> {t('hackathon.demosDesc')}</p>
-              </div>
-            </div>
-          </section>
           <form onSubmit={onSubmit}>
             <div className={`relative ${formSurface} rounded-2xl sm:rounded-3xl overflow-hidden p-0 hover:border-primary-pink/40 transition-all duration-300`}>
               <div className="flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
@@ -269,8 +259,8 @@ export default function HackathonPage() {
                 </span>
               </div>
 
-              <div className="p-6 sm:p-8 lg:p-10 grid gap-12 lg:grid-cols-[1.05fr,0.95fr] items-start">
-                <section className="space-y-10">
+              <div className="p-5 sm:p-6 md:p-8 lg:p-10 grid gap-10 lg:gap-12 grid-cols-1 lg:grid-cols-[1.05fr,0.95fr] items-start">
+                <section className="space-y-8 sm:space-y-10">
                   <div className="space-y-4">
                     <HackathonPicker
                       hackathons={localizedTracks}
@@ -287,45 +277,62 @@ export default function HackathonPage() {
                     </p>
                   </div>
 
-                  <div className="space-y-8">
-                    <TextInput label={t('hackathon.teamName')} name="teamName" />
+                  <div className="space-y-6 sm:space-y-8">
+                    <TextInput
+                      label={t('hackathon.teamName')}
+                      name="teamName"
+                      required
+                    />
 
-                    <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2">
                       <NotesInput
                         name="reason"
                         label={t('hackathon.reason')}
                         rows={2}
                         placeholder={t('hackathon.reasonPlaceholder')}
+                        required
                       />
                       <NotesInput
                         name="idea"
                         label={t('hackathon.idea')}
                         rows={2}
                         placeholder={t('hackathon.ideaPlaceholder')}
+                        required
                       />
                     </div>
 
+                    <NotesInput
+                      name="ideaBrief"
+                      label={t('hackathon.ideaBrief')}
+                      rows={3}
+                      placeholder={t('hackathon.ideaBriefPlaceholder')}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-6 sm:space-y-8">
                     <NotesInput
                       name="why_you"
                       label={t('hackathon.whyYou')}
                       rows={2}
                       placeholder={t('hackathon.whyYouPlaceholder')}
+                      required
                     />
-                  </div>
 
-                  <div className="space-y-8">
-                    <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2">
                       <NotesInput
                         name="skills"
                         label={t('hackathon.skills')}
                         rows={2}
                         placeholder={t('hackathon.skillsPlaceholder')}
+                        required
                       />
                       <NotesInput
                         name="tools"
                         label={t('hackathon.tools')}
                         rows={2}
                         placeholder={t('hackathon.toolsPlaceholder')}
+                        required
                       />
                     </div>
 
@@ -334,6 +341,7 @@ export default function HackathonPage() {
                       label={t('hackathon.experience')}
                       rows={2}
                       placeholder={t('hackathon.experiencePlaceholder')}
+                      required
                     />
                     <p className="text-sm text-white/60">
                       {t('hackathon.experienceExamples')}
@@ -341,7 +349,7 @@ export default function HackathonPage() {
                   </div>
                 </section>
 
-                <aside className="space-y-8">
+                <aside className="space-y-6 sm:space-y-8">
                   <section className={`rounded-2xl ${lightSurface} p-5 sm:p-6 space-y-4`}>
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-lg font-semibold">{t('hackathon.teamRoster')}</p>
@@ -352,36 +360,18 @@ export default function HackathonPage() {
                     </p>
                     <HackathonMembers membersCount={membersCount} onAddMember={addMember} />
                   </section>
-
-                  <section className={`rounded-2xl ${lightSurface} p-5 sm:p-6 space-y-4`}>
-                    <p className="text-lg font-semibold">{t('hackathon.standOut')}</p>
-                    <ul className="space-y-3 text-sm text-white/75">
-                      <li className="flex items-start gap-3">
-                        <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white/60" />
-                        {t('hackathon.standOut1')}
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white/60" />
-                        {t('hackathon.standOut2')}
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white/60" />
-                        {t('hackathon.standOut3')}
-                      </li>
-                    </ul>
-                  </section>
                 </aside>
               </div>
 
-              <div className="px-6 sm:px-8 lg:px-10 py-6 border-t border-white/10 space-y-4">
+              <div className="px-5 sm:px-6 md:px-8 lg:px-10 py-5 sm:py-6 border-t border-white/10 space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="w-full sm:w-56">
+                  <div className="w-full sm:w-56 order-2 sm:order-1">
                     <SubmitButton disabled={submitting}>
                       {submitting ? t('hackathon.submitting') : t('hackathon.register')}
                     </SubmitButton>
                   </div>
 
-                  <div className="space-y-2 sm:text-right">
+                  <div className="space-y-2 order-1 sm:order-2 sm:text-right">
                     <Checkbox required label={t('hackathon.agreeTerms')} />
                     {submitError && <div className="text-sm text-rose-300">{submitError}</div>}
                   </div>

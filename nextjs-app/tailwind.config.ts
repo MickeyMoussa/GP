@@ -19,6 +19,9 @@ const config: Config = {
         'content-orange': '#FD0200',
         'dark-bg': '#181818',
       },
+      spacing: {
+        '110': '110px',
+      },
       fontFamily: {
         'mokhtar': ['KOSans','Mokhtar', 'serif'],
         'sinter': ['Sinter', 'sans-serif'],

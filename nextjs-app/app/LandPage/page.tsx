@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Script from 'next/script';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 
 import Header from '../../components/Header';
 import Hero from '../../components/Hero';
@@ -20,16 +20,18 @@ import FlipCountdown from '../../components/FlipCountdown';
 import SavvyMasterclass from '../../components/SavvyMasterclass';
 import { useTranslation, translations } from '../../hooks/useLanguage';
 
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
 export default function LandingPage() {
   const [showContent, setShowContent] = useState(false);
   const { t, language } = useTranslation(); // "ar" | "en" from your toggle
   const fontClass = language === 'ar' ? 'font-mokhtar' : 'font-sinter';
-  const cardVariants = {
+  const cardVariants: Variants = {
     hidden: { opacity: 0, y: 40 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: 'easeOut' },
+      transition: { duration: 0.6, ease: easeOutCubic },
     },
   };
 
@@ -183,25 +185,23 @@ export default function LandingPage() {
                 className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-8 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.7)]"
               >
                 <div className="space-y-3 text-center">
-                  <p className="text-xs uppercase text-white/55">
-                    {t('hackathonIntro.briefTitle')}
-                  </p>
                   <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
-                    {t('hackathonBrief.title')}
+                    {t('hackathonIntro.briefTitle')}
                   </h2>
                   <p className="text-base sm:text-lg text-white/75 max-w-4xl mx-auto leading-relaxed">
                     {t('hackathonIntro.briefBody')}
                   </p>
                 </div>
 
+                {/* Three focus points */}
                 <div className="grid gap-4 md:grid-cols-3">
-                  {[t('hackathonBrief.stats.days'), t('hackathonBrief.stats.experts'), t('hackathonBrief.stats.teams')].map(
-                    (stat) => (
+                  {[t('hackathonBrief.focus1'), t('hackathonBrief.focus2'), t('hackathonBrief.focus3')].map(
+                    (point, idx) => (
                       <div
-                        key={stat}
+                        key={idx}
                         className="rounded-2xl border border-white/10 bg-white/5 px-5 py-6 text-center text-sm font-semibold text-white/85"
                       >
-                        {stat}
+                        {point}
                       </div>
                     )
                   )}

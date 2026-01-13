@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
@@ -10,7 +10,7 @@ export default function Hero() {
   const sectionRef = useSectionAnimation();
   
   // Simplified, optimized animation variants
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -22,7 +22,7 @@ export default function Hero() {
     }
   };
 
-  const textVariants = {
+  const textVariants: Variants = {
     hidden: { 
       opacity: 0, 
       y: 30
@@ -37,36 +37,11 @@ export default function Hero() {
     }
   };
 
-  const imageVariants = {
-    hidden: { 
-      opacity: 0, 
-      scale: 0.9
-    },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        duration: 0.8,
-        ease: "easeOut"
-      }
-    }
+  const imageVariants: Variants = {
+    hidden: { opacity: 1, scale: 1 },
+    visible: { opacity: 1, scale: 1 }
   };
 
-  const buttonVariants = {
-    hidden: { 
-      opacity: 0, 
-      y: 20
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut"
-      }
-    }
-  };
-  
   return(
     <section ref={sectionRef} id="hero" className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden section-hidden py-8 sm:py-0">
       {/* Simplified background elements */}
@@ -85,12 +60,12 @@ export default function Hero() {
         >
           {/* Simplified text content */}
           <motion.div 
-            className="text-center md:text-right order-2 md:order-1"
+            className={`${language === 'ar' ? 'text-center md:text-right' : 'text-center md:text-left'} order-2 md:order-1`}
             variants={textVariants}
           >
-            <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold mb-4 sm:mb-6 text-white">
+            <h1 className="text-6xl sm:text-6xl md:text-6xl lg:text-7xl font-bold mb-4 sm:mb-6 text-white">
               <div className="title-underline-container">
-                <span className={`bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] mb-2 sm:mb-3 ${
+                <span className={`inline-flex items-baseline whitespace-nowrap leading-tight bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] mb-2 sm:mb-3 ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}>
                   {t('hero.title')}
@@ -108,111 +83,81 @@ export default function Hero() {
               {t('hero.description')}
             </p>
 
-            <motion.div 
-              className="flex flex-wrap gap-4 justify-center md:justify-start px-2 sm:px-0"
-              variants={buttonVariants}
-            >
-              <motion.a 
-                href="#about" 
-                className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary-pink/30 bg-dark-bg/80 px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg text-white backdrop-blur-sm transition-all duration-300 min-w-[200px] justify-center ${
-                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                }`}
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-              >
-                <motion.span 
-                  className="absolute inset-0 z-0 bg-gradient-to-t from-primary-pink to-secondary-purple opacity-60"
-                  initial={{ y: "100%" }}
-                  whileHover={{ y: "0%" }}
-                  transition={{ duration: 0.3 }}
-                />
-                
-                <span className="z-10 flex items-center justify-center gap-2">
-                  <motion.svg 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    className="h-4 w-4 sm:h-5 sm:w-5" 
-                    fill="none" 
-                    viewBox="0 0 24 24" 
-                    stroke="currentColor"
-                    whileHover={{ x: -2 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </motion.svg>
-                  <span className="relative">{t('hero.discoverMore')}</span>
-                </span>
-              </motion.a>
-            </motion.div>
-
-            <motion.div 
-              className="flex justify-center mt-6 sm:mt-8"
-              variants={buttonVariants}
-            >
-              <motion.div 
-                className="flex flex-col items-center cursor-pointer" 
-                onClick={() => window.scrollTo({top: window.innerHeight, behavior: 'smooth'})}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.2 }}
-              >
-                <motion.svg 
-                  className="w-5 h-5 sm:w-6 sm:h-6" 
-                  fill="none" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth="2" 
-                  viewBox="0 0 24 24" 
-                  stroke="url(#scrollArrowGradient)"
-                  animate={{ y: [0, 8, 0] }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                >
-                  <defs>
-                    <linearGradient id="scrollArrowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#cb01b6" />
-                      <stop offset="100%" stopColor="#ec0144" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                </motion.svg>
-              </motion.div>
-            </motion.div>
           </motion.div>
           
           {/* Larger image with simplified animations */}
           <motion.div 
-            className="order-1 md:order-2 flex justify-center"
+            className="order-1 md:order-2 flex flex-col items-center gap-6 sm:gap-8 -mt-14"
             variants={imageVariants}
           >
-            <motion.div 
-              className="relative w-full max-w-[280px] sm:max-w-[350px] md:max-w-[450px] lg:max-w-[500px] aspect-square"
-              animate={{ 
-                y: [0, -15, 0] 
-              }}
+            <motion.a
+              href="#about"
+              aria-label={t('hero.discoverMore')}
+              className="group flex flex-col items-center gap-6 sm:gap-8 cursor-pointer"
+              animate={{ y: [0, -15, 0] }}
               transition={{
                 duration: 4,
                 repeat: Infinity,
                 ease: "easeInOut"
               }}
             >
+              <motion.div 
+                className="order-2 sm:order-1 relative -mt-25 sm:mt-0 sm:top-110 flex flex-wrap gap-4 justify-center px-2 sm:px-0"
+              >
+                <motion.div 
+                  className={`relative inline-block text-white/80 text-center transition-colors duration-200 group-hover:text-white ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                  whileHover={{ scale: 1.02, y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <span className="relative inline-block pb-10">
+                  <span
+                    className={`block text-base sm:text-lg font-semibold ${
+                      language === 'ar' ? 'tracking-normal' : 'tracking-[0.2em] uppercase'
+                    }`}
+                  >
+                    {t('hero.discoverMore')}
+                  </span>
+                  <span className="absolute left-0 right-0 bottom-5 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent transition-colors duration-300 group-hover:via-primary-pink/60" />
+                  <span className="absolute left-1/2 bottom-1 h-6 w-px -translate-x-1/2 bg-primary-pink/70 transition-colors duration-300 group-hover:bg-primary-pink" />
+                  <motion.svg 
+                    className="absolute left-1/2 bottom-[-6px] h-5 w-5 sm:h-6 sm:w-6 -translate-x-1/2 text-[#ff00b9]"
+                    fill="none" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth="2" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor"
+                    animate={{ y: [0, 6, 0] }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                  >
+                    <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                  </motion.svg>
+                </span>
+                </motion.div>
+              </motion.div>
+              <motion.div 
+                className="order-1 sm:order-2 relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center"
+              >
               <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
               <motion.div 
-                className="relative backdrop-blur-sm border border-primary-pink/15 rounded-2xl p-4 sm:p-6 md:p-8 w-full h-full flex items-center justify-center shadow-lg transition-transform duration-300 group" 
-                style={{ background: 'linear-gradient(135deg, #161616, #161616)' }}
+                className="relative flex items-center justify-center"
                 whileHover={{ 
-                  scale: 1.05,
-                  borderColor: "rgba(236, 1, 68, 0.4)"
+                  scale: 1.05
                 }}
                 transition={{ duration: 0.3 }}
               >
                 <motion.div
-                  className="w-full h-full"
+                  className="w-full"
                   whileHover={{ 
                     rotate: [0, -3, 3, 0],
-                    scale: 1.05
+                    scale: 1.03
                   }}
                   transition={{ 
                     duration: 0.6,
@@ -224,12 +169,13 @@ export default function Hero() {
                     alt="Gaming Plus KFUPM" 
                     width={500}
                     height={500}
-                    className="object-contain w-full h-full hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
+                    className="object-contain w-full h-auto hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
                     priority
                   />
                 </motion.div>
               </motion.div>
-            </motion.div>
+              </motion.div>
+            </motion.a>
           </motion.div>
         </motion.div>
       </div>
