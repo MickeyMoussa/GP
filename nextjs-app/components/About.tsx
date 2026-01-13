@@ -2,40 +2,28 @@
 
 import { FaQuoteLeft, FaQuoteRight } from 'react-icons/fa';
 import { useTranslation } from '../hooks/useLanguage';
-import { useSectionAnimation } from '../hooks/useSectionAnimation';
-import { useSubsectionAnimation } from '../hooks/useSubsectionAnimation';
 
 export default function About() {
   const { t, language } = useTranslation();
-  const sectionRef = useSectionAnimation();
-  
-  // Individual animation refs for each subsection
-  const aboutTitleRef = useSubsectionAnimation('fade-in-scale');
-  const gamingPlusRef = useSubsectionAnimation('slide-in-left');
-  const visionRef = useSubsectionAnimation('slide-in-right');
-  const whyGamingRef = useSubsectionAnimation('bounce-in');
-  const whyKFUPMRef = useSubsectionAnimation('bounce-in');
-  const eventGoalsRef = useSubsectionAnimation('fade-in-scale');
   
   return (
-    <section ref={sectionRef} className="py-24 relative overflow-hidden bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg/95 section-hidden">
+    <section className="py-24 relative overflow-hidden bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg/95">
       <div className="pt-16 mt-[-4rem] invisible"></div>
       
       {/* Background elements with NEW colors */}
       <div className="absolute inset-0 z-0 bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg">
-        <div className="absolute inset-0 opacity-15 animate-pulse-slow bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary-pink/10 via-primary-pink/5 to-transparent"></div>
-        <div className="absolute inset-0 opacity-8 animate-pulse-slow bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent-green/5 via-transparent to-transparent" style={{ animationDelay: '6s' }}></div>
-        <div className="absolute inset-0 opacity-8 animate-pulse-slow bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-accent-cyan/5 via-transparent to-transparent" style={{ animationDelay: '12s' }}></div>
-        <div className="absolute top-[30%] left-[20%] w-80 h-80 rounded-full bg-primary-pink/8 blur-[120px] animate-breathe" />
-        <div className="absolute bottom-[10%] right-[10%] w-80 h-80 rounded-full bg-secondary-purple/6 blur-[120px] animate-breathe" style={{ animationDelay: '8s' }} />
-        <div className="absolute top-[60%] right-[25%] w-96 h-96 rounded-full bg-accent-cyan/5 blur-[150px] animate-breathe" style={{ animationDelay: '16s' }} />
+        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary-pink/10 via-primary-pink/5 to-transparent"></div>
+        <div className="absolute inset-0 opacity-8 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent-green/5 via-transparent to-transparent"></div>
+        <div className="absolute inset-0 opacity-8 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-accent-cyan/5 via-transparent to-transparent"></div>
+        <div className="absolute top-[30%] left-[20%] w-80 h-80 rounded-full bg-primary-pink/8 blur-[120px]" />
+        <div className="absolute bottom-[10%] right-[10%] w-80 h-80 rounded-full bg-secondary-purple/6 blur-[120px]" />
+        <div className="absolute top-[60%] right-[25%] w-96 h-96 rounded-full bg-accent-cyan/5 blur-[150px]" />
       </div>
       
       <div className="container mx-auto px-4 relative z-10">
         <div 
-          ref={aboutTitleRef}
           id='about'
-          className="text-center mb-32 opacity-0"
+          className="text-center mb-32"
         >
           <h2 className={`text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight mb-4 ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -52,8 +40,7 @@ export default function About() {
         <div className="grid md:grid-cols-2 gap-12">
           {/* About KFUPM Gaming+ with exact registration card colors */}
           <div 
-            ref={gamingPlusRef}
-            className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
+            className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
           >
             <div className="flex justify-end mb-4">
               <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
@@ -76,8 +63,7 @@ export default function About() {
 
           {/* KFUPM Gaming+ Vision with exact registration card colors */}
           <div 
-            ref={visionRef}
-            className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
+            className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
           >
             <div className="flex justify-end mb-4">
               <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
@@ -101,9 +87,8 @@ export default function About() {
 
         {/* Why Gaming+ Section with exact registration card colors */}
         <div 
-          ref={whyGamingRef}
           id="why-gaming"
-          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
+          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
         >
           <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
@@ -173,9 +158,8 @@ export default function About() {
 
         {/* Why KFUPM Section with exact registration card colors */}
         <div 
-          ref={whyKFUPMRef}
           id='why-KFUPM'
-          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
+          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
         >
           <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
@@ -241,9 +225,8 @@ export default function About() {
         
         {/* Event Goals Section with exact registration card colors */}
         <div 
-          ref={eventGoalsRef}
           id='event-goals'
-          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 opacity-0 group"
+          className="mt-16 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
         >
           <div className="flex justify-end mb-4">
             <FaQuoteRight className="text-primary-pink text-3xl group-hover:scale-110 transition-transform duration-300" />
