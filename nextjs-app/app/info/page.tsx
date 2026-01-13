@@ -15,7 +15,7 @@ const committees = [
   "Partnerships & Public Relations",
   "Marketing & Media",
   "Technology",
-  "Competitions & Stage",
+  "Competitions & Stagee",
   "Events & Exhibitions",
   "Operations & Logistics",
 ];
