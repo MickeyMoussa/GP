@@ -38,6 +38,33 @@ const segmentImageFiles: Record<LanguageKey, Record<SegmentCode, string>> = {
   },
 };
 
+const segmentLabels: Record<LanguageKey, Record<SegmentCode, string>> = {
+  en: {
+    CHI: 'Chill gamer',
+    SPO: 'Digital Athlete',
+    EXP: 'The explorer',
+    HIS: 'Retro Gamer',
+    LOY: 'Loyal Wolf',
+    MOB: 'Mobile Gamer',
+    TRE: 'Mainstreamer',
+    STO: 'Story taster',
+    SOC: 'Social Gamer',
+    SHO: 'Weapon specialist',
+  },
+  ar: {
+    CHI: 'اللاعب الرائق',
+    SPO: 'الرياضي الرقمي',
+    EXP: 'المستكشف',
+    HIS: 'مؤرخ الألعاب',
+    LOY: 'اللاعب الوفي',
+    MOB: 'اللاعب النقال',
+    TRE: 'لاعب الهبة',
+    STO: 'متذوق القصة',
+    SOC: 'اللاعب الاجتماعي',
+    SHO: 'خبير التسلح',
+  },
+};
+
 const isSegmentCode = (value: string | null): value is SegmentCode =>
   !!value && Object.prototype.hasOwnProperty.call(segmentImageFiles.ar, value);
 
@@ -96,12 +123,14 @@ function ResultContent() {
   const topGameLabel = isRTL ? 'أكثر لعبة لعبتها:' : 'Top game:';
 
   const segmentCode = isSegmentCode(segmentParam) ? segmentParam : null;
-  const displayCode = segmentCode || '—';
-  const displayLabel = segmentLabel || '—';
   const languageKey: LanguageKey = language === 'ar' ? 'ar' : 'en';
+  const displayLabel = segmentCode
+    ? segmentLabels[languageKey][segmentCode]
+    : segmentLabel || '—';
   const imageFolder = languageKey === 'ar' ? 'arabic' : 'english';
   const imageUrl = segmentCode ? `/gamerTest/${imageFolder}/${segmentImageFiles[languageKey][segmentCode]}` : null;
   const contentAlign = imageUrl ? textAlign : 'text-center';
+  const typeAlignment = isRTL ? 'w-full text-right' : 'w-full text-left';
 
   const currentUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
@@ -187,7 +216,7 @@ function ResultContent() {
             <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_0%_100%,rgba(203,1,182,0.18),transparent_60%)]" />
             <div
               className={`relative flex flex-col lg:flex-row items-center gap-8 lg:gap-12 ${
-                isRTL ? 'lg:flex-row-reverse' : ''
+                isRTL ? '' : 'lg:flex-row-reverse'
               }`}
             >
               {imageUrl && (
@@ -205,41 +234,23 @@ function ResultContent() {
 
               <div className={`w-full ${imageUrl ? 'lg:w-[48%]' : 'max-w-2xl mx-auto'} space-y-6 ${contentAlign}`}>
                 <div className="space-y-3">
-                  <p
-                    className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.35em] text-white/60 ${fontFamily} ${iconDirection}`}
-                  >
-                    <IconSpark className="h-3.5 w-3.5 text-[#ec0144]" aria-hidden="true" />
-                    <span>{isRTL ? 'نتيجة الاختبار' : 'Quiz Result'}</span>
-                  </p>
                   <h1 className={`text-3xl sm:text-4xl md:text-5xl font-bold ${fontFamily}`}>
                     {headingText}
                   </h1>
                   <p className={`text-lg text-gray-200 ${fontFamily}`}>{subText}</p>
                 </div>
 
-                <div
-                  className={`flex flex-col sm:flex-row items-center gap-4 ${
-                    isRTL ? 'sm:flex-row-reverse' : ''
-                  }`}
-                >
-                  <div className="relative shrink-0">
-                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-[#ec0144] bg-[#ec0144]/10 flex items-center justify-center text-2xl sm:text-3xl font-bold text-white tracking-widest">
-                      {displayCode}
-                    </div>
-                    <div className="absolute inset-0 rounded-full border border-[#ec0144]/40 animate-pulse" />
-                  </div>
-                  <div className="space-y-2">
-                    <p
-                      className={`text-xl sm:text-2xl font-semibold ${fontFamily} bg-gradient-to-r from-white via-[#f5c3d9] to-white text-transparent bg-clip-text`}
-                    >
-                      {displayLabel}
+                <div className={`flex flex-col gap-2 ${typeAlignment}`}>
+                  <p
+                    className={`text-xl sm:text-2xl font-semibold ${fontFamily} bg-gradient-to-r from-white via-[#f5c3d9] to-white text-transparent bg-clip-text`}
+                  >
+                    {displayLabel}
+                  </p>
+                  {topGame && (
+                    <p className={`text-sm sm:text-base text-gray-400 ${fontFamily}`}>
+                      {topGameLabel} {topGame}
                     </p>
-                    {topGame && (
-                      <p className={`text-sm sm:text-base text-gray-400 ${fontFamily}`}>
-                        {topGameLabel} {topGame}
-                      </p>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 {!segmentCode && (
@@ -248,43 +259,42 @@ function ResultContent() {
                   </p>
                 )}
 
-                <div className={`flex flex-wrap justify-center lg:justify-start gap-3`}>
-                  <button
-                    onClick={handleShare}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold bg-[#ec0144]/15 hover:bg-[#ec0144]/25 border border-[#ec0144]/40 transition ${iconDirection}`}
-                  >
-                    <IconShare className="h-4 w-4" aria-hidden="true" />
-                    <span>{isRTL ? 'مشاركة' : 'Share'}</span>
-                  </button>
-                  <button
-                    onClick={handleCopy}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold bg-white/10 hover:bg-white/15 border border-white/15 transition ${iconDirection}`}
-                  >
-                    <IconCopy className="h-4 w-4" aria-hidden="true" />
-                    <span>{copied ? (isRTL ? 'تم النسخ!' : 'Copied!') : isRTL ? 'نسخ الرابط' : 'Copy Link'}</span>
-                  </button>
-                  <button
-                    onClick={handleDownload}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold bg-white/10 hover:bg-white/15 border border-white/15 transition ${iconDirection}`}
-                  >
-                    <IconDownload className="h-4 w-4" aria-hidden="true" />
-                    <span>{isRTL ? 'تحميل الصورة' : 'Download'}</span>
-                  </button>
+                <div className={`flex ${isRTL ? 'justify-end' : 'justify-start'}`}>
+                  <div className="flex w-full sm:max-w-xs flex-col gap-3">
+                    <button
+                      onClick={handleShare}
+                      className={`inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full font-semibold bg-[#ec0144]/15 hover:bg-[#ec0144]/25 border border-[#ec0144]/40 transition ${iconDirection}`}
+                    >
+                      <IconShare className="h-4 w-4" aria-hidden="true" />
+                      <span>{isRTL ? 'مشاركة' : 'Share'}</span>
+                    </button>
+                    <button
+                      onClick={handleCopy}
+                      className={`inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full font-semibold bg-white/10 hover:bg-white/15 border border-white/15 transition ${iconDirection}`}
+                    >
+                      <IconCopy className="h-4 w-4" aria-hidden="true" />
+                      <span>{copied ? (isRTL ? 'تم النسخ!' : 'Copied!') : isRTL ? 'نسخ الرابط' : 'Copy Link'}</span>
+                    </button>
+                    <button
+                      onClick={handleDownload}
+                      className={`inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full font-semibold bg-white/10 hover:bg-white/15 border border-white/15 transition ${iconDirection}`}
+                    >
+                      <IconDownload className="h-4 w-4" aria-hidden="true" />
+                      <span>{isRTL ? 'تحميل الصورة' : 'Download'}</span>
+                    </button>
+                    <Link
+                      href="/"
+                      className={`mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-semibold bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] shadow-lg shadow-primary-pink/30 ${iconDirection}`}
+                    >
+                      <IconHome className="h-4 w-4" aria-hidden="true" />
+                      <span>Home</span>
+                    </Link>
+                  </div>
                 </div>
 
                 {actionError && (
                   <p className={`text-sm sm:text-base text-red-300 ${fontFamily}`}>{actionError}</p>
                 )}
-
-                <div className="flex justify-center lg:justify-start">
-                  <Link
-                    href="/"
-                    className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] shadow-lg shadow-primary-pink/30 ${iconDirection}`}
-                  >
-                    <IconHome className="h-4 w-4" aria-hidden="true" />
-                    <span>Home</span>
-                  </Link>
-                </div>
               </div>
             </div>
           </div>

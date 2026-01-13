@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher';
+import { AccountMenu } from './Header';
 
 const MinimalNavBar = () => {
   return (
@@ -19,7 +20,8 @@ const MinimalNavBar = () => {
         </Link>
         
         {/* Language Switcher */}
-        <div className="flex items-center">
+        <div className="flex items-center gap-3">
+          <AccountMenu />
           <LanguageSwitcher />
         </div>
       </div>

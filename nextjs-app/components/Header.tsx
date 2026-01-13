@@ -1,12 +1,95 @@
 "use client";
 
 import Link from 'next/link';
-import { FaBars } from 'react-icons/fa';
-import { useState, useEffect, useRef } from 'react';
+import { FaBars, FaMars, FaVenus } from 'react-icons/fa';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import type { FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
+import { supabase } from '@/app/lib/supabase-browser';
+
+const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
+
+type GamerTypeResult = { gamerType: string | null; gamerCode: string | null };
+type LanguageKey = 'ar' | 'en';
+type SegmentCode = 'MOB' | 'SHO' | 'SPO' | 'LOY' | 'HIS' | 'EXP' | 'TRE' | 'SOC' | 'STO' | 'CHI';
+
+const getEmailSuggestions = (value: string) => {
+  const trimmed = value.trim();
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0) return [];
+  const local = trimmed.slice(0, atIndex);
+  const domainInput = trimmed.slice(atIndex + 1).toLowerCase();
+  if (EMAIL_DOMAINS.includes(domainInput)) return [];
+  return EMAIL_DOMAINS.filter((domain) => domain.startsWith(domainInput)).map(
+    (domain) => `${local}@${domain}`
+  );
+};
+
+const GAMER_TYPE_CODE_LOOKUP: Record<string, SegmentCode> = {
+  'mobile gamer': 'MOB',
+  'weapons expert': 'SHO',
+  'weapon specialist': 'SHO',
+  'digital athlete': 'SPO',
+  'loyal wolf': 'LOY',
+  'retro gamer': 'HIS',
+  'the explorer': 'EXP',
+  explorer: 'EXP',
+  mainstreamer: 'TRE',
+  'social gamer': 'SOC',
+  'story taster': 'STO',
+  'chill gamer': 'CHI',
+  'اللاعب النقال': 'MOB',
+  'خبير التسلح': 'SHO',
+  'الرياضي الرقمي': 'SPO',
+  'اللاعب الوفي': 'LOY',
+  'مؤرخ الألعاب': 'HIS',
+  'المستكشف': 'EXP',
+  'لاعب الهبة': 'TRE',
+  'اللاعب الاجتماعي': 'SOC',
+  'متذوق القصة': 'STO',
+  'اللاعب الرائق': 'CHI',
+};
+
+const isSegmentCode = (value: string | null): value is SegmentCode =>
+  !!value && Object.prototype.hasOwnProperty.call(GAMER_TYPE_LABELS.en, value);
+
+const GAMER_TYPE_LABELS: Record<LanguageKey, Record<SegmentCode, string>> = {
+  en: {
+    CHI: 'Chill gamer',
+    SPO: 'Digital Athlete',
+    EXP: 'The explorer',
+    HIS: 'Retro Gamer',
+    LOY: 'Loyal Wolf',
+    MOB: 'Mobile Gamer',
+    TRE: 'Mainstreamer',
+    STO: 'Story taster',
+    SOC: 'Social Gamer',
+    SHO: 'Weapon specialist',
+  },
+  ar: {
+    CHI: 'اللاعب الرائق',
+    SPO: 'الرياضي الرقمي',
+    EXP: 'المستكشف',
+    HIS: 'مؤرخ الألعاب',
+    LOY: 'اللاعب الوفي',
+    MOB: 'اللاعب النقال',
+    TRE: 'لاعب الهبة',
+    STO: 'متذوق القصة',
+    SOC: 'اللاعب الاجتماعي',
+    SHO: 'خبير التسلح',
+  },
+};
+
+const resolveGamerCode = (gamerType: string | null, gamerCode: string | null): SegmentCode | null => {
+  if (isSegmentCode(gamerCode)) return gamerCode;
+  if (!gamerType) return null;
+  const key = gamerType.trim().toLowerCase();
+  return GAMER_TYPE_CODE_LOOKUP[key] ?? null;
+};
 
 // Logo component - smaller size
 const Logo = () => (
@@ -23,23 +106,245 @@ const Logo = () => (
   </Link>
 );
 
-const AccountMenu = ({ className = '' }: { className?: string }) => {
+export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const { language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [view, setView] = useState<'sign-in' | 'create' | 'profile'>('sign-in');
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInStatus, setSignInStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [signInFeedback, setSignInFeedback] = useState('');
+  const [createFirstName, setCreateFirstName] = useState('');
+  const [createLastName, setCreateLastName] = useState('');
+  const [createEmail, setCreateEmail] = useState('');
+  const [createGender, setCreateGender] = useState('');
+  const [createAge, setCreateAge] = useState('');
+  const [createStudy, setCreateStudy] = useState('');
+  const [createAttended, setCreateAttended] = useState('');
+  const [createStatus, setCreateStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [createFeedback, setCreateFeedback] = useState('');
+  const [profile, setProfile] = useState<{
+    fullName: string;
+    email: string;
+    gamerType: string | null;
+    gamerCode: string | null;
+  } | null>(null);
+  const storageKey = 'gamingplus-account';
+  const [mounted, setMounted] = useState(false);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const signInEmailRef = useRef<HTMLInputElement | null>(null);
+  const createFirstNameRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const stored = window.localStorage.getItem(storageKey);
+    if (!stored) return;
+    try {
+      const parsed = JSON.parse(stored) as {
+        fullName?: string;
+        email?: string;
+        gamerType?: string | null;
+        gamerCode?: string | null;
+      };
+      if (parsed?.email) {
+        const gamerType = parsed.gamerType ?? null;
+        setProfile({
+          fullName: parsed.fullName || parsed.email,
+          email: parsed.email,
+          gamerType,
+          gamerCode: resolveGamerCode(gamerType, parsed.gamerCode ?? null),
+        });
+      }
+    } catch (error) {
+      console.error('Failed to restore account', error);
+      window.localStorage.removeItem(storageKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (view === 'sign-in') {
+      signInEmailRef.current?.focus();
+    } else if (view === 'create') {
+      createFirstNameRef.current?.focus();
+    }
+  }, [isOpen, view]);
+
+  const buttonLabel = language === 'ar' ? 'تسجيل الدخول' : 'Sign in';
+  const signInTitle = language === 'ar' ? 'تسجيل الدخول' : 'Sign in';
+  const createTitle = language === 'ar' ? 'إنشاء حساب' : 'Create account';
+  const profileTitle = language === 'ar' ? 'حسابك' : 'Your account';
+  const signInDescription =
+    language === 'ar'
+      ? 'أدخل بريدك الإلكتروني لتسجيل الدخول.'
+      : 'Enter your email to sign in.';
+  const createDescription =
+    language === 'ar'
+      ? 'أكمل البيانات التالية لإنشاء حساب جديد.'
+      : 'Fill out the details below to create a new account.';
+  const profileDescription =
+    language === 'ar'
+      ? 'هذه هي بيانات حسابك المسجلة.'
+      : 'Here is your saved account information.';
+  const emailLabel = language === 'ar' ? 'البريد الإلكتروني' : 'Email';
+  const firstNameLabel = language === 'ar' ? 'الاسم الأول' : 'First name';
+  const lastNameLabel = language === 'ar' ? 'اسم العائلة' : 'Last name';
+  const genderLabel = language === 'ar' ? 'الجنس' : 'Gender';
+  const ageLabel = language === 'ar' ? 'العمر' : 'Age';
+  const studyLabel = language === 'ar' ? 'الدراسة' : 'Study';
+  const fullNameLabel = language === 'ar' ? 'الاسم الكامل' : 'Full name';
+  const gamerTypeLabel = language === 'ar' ? 'نوع اللاعب' : 'Gamer type';
+  const typeDetailsLabel = language === 'ar' ? 'وصف النوع' : 'Type description';
+  const checkGamerTypeLabel =
+    language === 'ar' ? 'تحقق من نوعك كلاعب' : 'Check your gamer type';
+  const signOutLabel = language === 'ar' ? 'تسجيل الخروج' : 'Sign out';
+  const attendedLabel =
+    language === 'ar'
+      ? 'هل حضرت النسخة الأولى من Gaming+؟'
+      : 'Did you attend the first Gaming+ edition?';
+  const signInSubmitLabel = language === 'ar' ? 'تسجيل الدخول' : 'Sign in';
+  const createSubmitLabel = language === 'ar' ? 'إنشاء حساب' : 'Create account';
+  const loadingLabel = language === 'ar' ? 'جارٍ الإرسال...' : 'Sending link...';
+  const signInHelperText =
+    language === 'ar'
+      ? 'سنتحقق من البريد الإلكتروني المسجل.'
+      : 'We will check your registered email.';
+  const createHelperText =
+    language === 'ar' ? 'سيتم إنشاء حسابك مباشرة.' : 'Your account will be created immediately.';
+  const signInSuccessMessage =
+    language === 'ar'
+      ? 'تم تسجيل الدخول بنجاح.'
+      : 'Signed in successfully.';
+  const signInErrorMessage =
+    language === 'ar'
+      ? 'تعذر تسجيل الدخول. تحقق من البريد وحاول مرة أخرى.'
+      : 'Could not sign in. Check the email and try again.';
+  const signInNotRegisteredMessage =
+    language === 'ar' ? 'البريد الإلكتروني غير مسجل.' : 'Email is not registered.';
+  const createErrorMessage =
+    language === 'ar'
+      ? 'تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.'
+      : 'Could not create the account. Check the details and try again.';
+  const toggleSignInLabel = language === 'ar' ? 'تسجيل الدخول' : 'Sign in';
+  const toggleCreateLabel = language === 'ar' ? 'إنشاء حساب' : 'Create account';
+  const isSignIn = view === 'sign-in';
+  const isProfile = view === 'profile';
+  const ageOptions = [
+    { value: 'under_18', label: language === 'ar' ? 'أقل من 18' : 'Under 18' },
+    { value: '18_30', label: language === 'ar' ? '18 إلى 30' : '18 to 30' },
+    { value: 'above_30', label: language === 'ar' ? 'أكثر من 30' : 'Above 30' },
+  ];
+  const studyOptions = [
+    {
+      value: 'kfupm_student',
+      label: language === 'ar' ? 'طالب في جامعة الملك فهد' : 'KFUPM student',
+    },
+    {
+      value: 'school_student',
+      label: language === 'ar' ? 'طالب مدرسة' : 'School student',
+    },
+    {
+      value: 'non_kfupm_student',
+      label: language === 'ar' ? 'طالب غير تابع لجامعة الملك فهد' : 'Non-KFUPM student',
+    },
+    {
+      value: 'non_student',
+      label: language === 'ar' ? 'غير طالب' : 'Non-student',
+    },
+    {
+      value: 'faculty_family',
+      label: language === 'ar' ? 'هيئة التدريس وعائلاتهم' : 'Faculty and their family',
+    },
+    {
+      value: 'other',
+      label: language === 'ar' ? 'أخرى' : 'Other',
+    },
+  ];
+  const attendedOptions = [
+    { value: 'yes', label: language === 'ar' ? 'نعم' : 'Yes' },
+    { value: 'no', label: language === 'ar' ? 'لا' : 'No' },
+  ];
+  const signInSuggestions = useMemo(() => getEmailSuggestions(signInEmail), [signInEmail]);
+  const createSuggestions = useMemo(() => getEmailSuggestions(createEmail), [createEmail]);
+  const languageKey: LanguageKey = language === 'ar' ? 'ar' : 'en';
+  const resolvedGamerCode = resolveGamerCode(profile?.gamerType ?? null, profile?.gamerCode ?? null);
+  const hasGamerType = Boolean(resolvedGamerCode || profile?.gamerType);
+  const gamerTypeDisplay = resolvedGamerCode
+    ? GAMER_TYPE_LABELS[languageKey][resolvedGamerCode]
+    : profile?.gamerType ?? null;
+  const typeDetailsHref =
+    resolvedGamerCode && gamerTypeDisplay
+      ? `/gamerTest/result?segment=${resolvedGamerCode}&label=${encodeURIComponent(gamerTypeDisplay)}`
+      : '/gamerTest';
+
+  const resetSignIn = useCallback(() => {
+    setSignInEmail('');
+    setSignInStatus('idle');
+    setSignInFeedback('');
+  }, []);
+
+  const resetCreate = useCallback(() => {
+    setCreateFirstName('');
+    setCreateLastName('');
+    setCreateEmail('');
+    setCreateGender('');
+    setCreateAge('');
+    setCreateStudy('');
+    setCreateAttended('');
+    setCreateStatus('idle');
+    setCreateFeedback('');
+  }, []);
+
+  const handleOpen = useCallback(() => {
+    setIsOpen(true);
+    setView(profile ? 'profile' : 'sign-in');
+    resetSignIn();
+    resetCreate();
+  }, [profile, resetCreate, resetSignIn]);
+
+  const handleClose = useCallback(() => {
+    setIsOpen(false);
+    setView('sign-in');
+    resetSignIn();
+    resetCreate();
+  }, [resetCreate, resetSignIn]);
+
+  const handleSignOut = useCallback(() => {
+    setProfile(null);
+    setView('sign-in');
+    resetSignIn();
+    resetCreate();
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(storageKey);
+    }
+  }, [resetCreate, resetSignIn, storageKey]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!profile) {
+      window.localStorage.removeItem(storageKey);
+      window.dispatchEvent(new Event('gamingplus-account-updated'));
+      return;
+    }
+    window.localStorage.setItem(storageKey, JSON.stringify(profile));
+    window.dispatchEvent(new Event('gamingplus-account-updated'));
+  }, [profile, storageKey]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+        handleClose();
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsOpen(false);
+        handleClose();
       }
     };
 
@@ -50,54 +355,672 @@ const AccountMenu = ({ className = '' }: { className?: string }) => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [handleClose, isOpen]);
 
-  const accountLabel = language === 'ar' ? 'الحساب' : 'Account';
-  const profileLabel = language === 'ar' ? 'الملف الشخصي' : 'Profile';
-  const buttonLabel = language === 'ar' ? 'قائمة الحساب' : 'Account menu';
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleOpenEvent = () => handleOpen();
+    window.addEventListener('gamingplus-account-open', handleOpenEvent);
+    return () => {
+      window.removeEventListener('gamingplus-account-open', handleOpenEvent);
+    };
+  }, [handleOpen]);
+
+  const fetchGamerType = useCallback(async (email: string): Promise<GamerTypeResult> => {
+    const fallbackLookup = async (): Promise<GamerTypeResult> => {
+      const { data, error } = await supabase
+        .from('gamer_test_submissions')
+        .select('gamer_segment_label,gamer_segment_code')
+        .ilike('email', email)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error('Fallback gamer type lookup failed', error);
+        return { gamerType: null, gamerCode: null };
+      }
+
+      const gamerType = data?.[0]?.gamer_segment_label ?? null;
+      const gamerCode = resolveGamerCode(gamerType, data?.[0]?.gamer_segment_code ?? null);
+      if (gamerType) {
+        const { error: updateError } = await supabase
+          .from('visitors')
+          .update({ gamerType })
+          .eq('email', email);
+        if (updateError) {
+          console.error('Failed to update visitor gamer type', updateError);
+        }
+      }
+
+      return { gamerType, gamerCode };
+    };
+
+    try {
+      const response = await fetch('/api/gamer-type', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        return await fallbackLookup();
+      }
+
+      const data = await response.json();
+      const gamerType = typeof data?.gamerType === 'string' ? data.gamerType : null;
+      const gamerCode = resolveGamerCode(
+        gamerType,
+        typeof data?.gamerCode === 'string' ? data.gamerCode : null
+      );
+      if (gamerType || gamerCode) {
+        return { gamerType, gamerCode };
+      }
+      return await fallbackLookup();
+    } catch (error) {
+      console.error('Failed to fetch gamer type', error);
+      return await fallbackLookup();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || !profile?.email) return;
+    let isCancelled = false;
+
+    const refreshGamerType = async () => {
+      const result = await fetchGamerType(profile.email);
+      if (isCancelled || (!result.gamerType && !result.gamerCode)) return;
+
+      setProfile((current) => {
+        if (!current) return current;
+        const nextGamerType = result.gamerType ?? current.gamerType;
+        const nextGamerCode = result.gamerCode ?? current.gamerCode;
+        if (nextGamerType === current.gamerType && nextGamerCode === current.gamerCode) {
+          return current;
+        }
+        return { ...current, gamerType: nextGamerType, gamerCode: nextGamerCode };
+      });
+    };
+
+    refreshGamerType();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [fetchGamerType, isOpen, profile?.email, profile?.gamerType]);
+
+  const handleSignInSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedEmail = signInEmail.trim().toLowerCase();
+    if (!trimmedEmail) {
+      return;
+    }
+
+    setSignInStatus('loading');
+    setSignInFeedback('');
+
+    const { data, error } = await supabase
+      .from('visitors')
+      .select('first_name,last_name,email,gamerType')
+      .eq('email', trimmedEmail)
+      .limit(1);
+
+    if (error) {
+      setSignInStatus('error');
+      setSignInFeedback(language === 'ar' ? signInErrorMessage : error.message || signInErrorMessage);
+      return;
+    }
+
+    const record = data?.[0];
+    if (!record) {
+      setSignInStatus('error');
+      setSignInFeedback(signInNotRegisteredMessage);
+      return;
+    }
+
+    const gamerType = record.gamerType ?? null;
+    setProfile({
+      fullName: `${record.first_name || ''} ${record.last_name || ''}`.trim() || record.email,
+      email: record.email,
+      gamerType,
+      gamerCode: resolveGamerCode(gamerType, null),
+    });
+    setSignInStatus('success');
+    setSignInFeedback(signInSuccessMessage);
+    handleClose();
+
+    const gamerResult = await fetchGamerType(trimmedEmail);
+    if (gamerResult.gamerType || gamerResult.gamerCode) {
+      setProfile((current) => {
+        if (!current) return current;
+        const nextGamerType = gamerResult.gamerType ?? current.gamerType;
+        const nextGamerCode = gamerResult.gamerCode ?? current.gamerCode;
+        return { ...current, gamerType: nextGamerType, gamerCode: nextGamerCode };
+      });
+    }
+  };
+
+  const handleCreateSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedEmail = createEmail.trim().toLowerCase();
+    if (!trimmedEmail) {
+      return;
+    }
+
+    setCreateStatus('loading');
+    setCreateFeedback('');
+
+    const attendedValue =
+      createAttended === 'yes' ? true : createAttended === 'no' ? false : null;
+
+    const { error: insertError } = await supabase.from('visitors').insert({
+      first_name: createFirstName.trim(),
+      last_name: createLastName.trim(),
+      email: trimmedEmail,
+      gender: createGender,
+      registration_source: 'account_modal',
+      age: createAge || null,
+      study: createStudy,
+      first_gamingPlus: attendedValue,
+    });
+
+    if (insertError) {
+      const isDuplicate = insertError.code === '23505' || /duplicate/i.test(insertError.message);
+      if (!isDuplicate) {
+        setCreateStatus('error');
+        setCreateFeedback(
+          language === 'ar' ? createErrorMessage : insertError.message || createErrorMessage
+        );
+        return;
+      }
+
+      // Allow existing records without failing the flow.
+    }
+
+    setProfile({
+      fullName: `${createFirstName.trim()} ${createLastName.trim()}`.trim(),
+      email: trimmedEmail,
+      gamerType: null,
+      gamerCode: null,
+    });
+    handleClose();
+
+    const gamerResult = await fetchGamerType(trimmedEmail);
+    if (gamerResult.gamerType || gamerResult.gamerCode) {
+      setProfile((current) => {
+        if (!current) return current;
+        const nextGamerType = gamerResult.gamerType ?? current.gamerType;
+        const nextGamerCode = gamerResult.gamerCode ?? current.gamerCode;
+        return { ...current, gamerType: nextGamerType, gamerCode: nextGamerCode };
+      });
+    }
+  };
 
   return (
-    <div ref={menuRef} className={`relative ${className}`}>
+    <div className={`relative ${className}`}>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-haspopup="menu"
+        onClick={handleOpen}
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={buttonLabel}
         className="flex items-center justify-center text-white transition-transform duration-200 hover:scale-105"
       >
         <img src="/icons8-account-48.png" alt="" className="h-10 w-10" aria-hidden="true" />
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="absolute right-0 mt-3 w-44 rounded-xl border border-white/10 bg-dark-bg/95 shadow-lg shadow-primary-pink/20 backdrop-blur-md z-50 overflow-hidden divide-y divide-white/10"
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-          >
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className={`w-full px-4 py-3 text-left text-sm text-white hover:bg-gray-800/60 transition-all duration-200 ${
-                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-              }`}
-            >
-              {accountLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className={`w-full px-4 py-3 text-left text-sm text-white hover:bg-gray-800/60 transition-all duration-200 ${
-                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-              }`}
-            >
-              {profileLabel}
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mounted
+        ? createPortal(
+            <AnimatePresence>
+              {isOpen && (
+                <motion.div
+                  className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-md px-4 py-6"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <motion.div
+                    ref={modalRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={isProfile ? profileTitle : isSignIn ? signInTitle : createTitle}
+                    className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl border border-white/10 bg-dark-bg/95 p-6 sm:p-8 shadow-2xl shadow-primary-pink/20"
+                    initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.98, y: 6 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3
+                          className={`text-xl font-semibold text-white ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          }`}
+                        >
+                          {isProfile ? profileTitle : isSignIn ? signInTitle : createTitle}
+                        </h3>
+                        <p className="mt-1 text-sm text-white/70">
+                          {isSignIn ? signInDescription : isProfile ? profileDescription : createDescription}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleClose}
+                        className="text-white/70 hover:text-white transition-colors"
+                        aria-label={language === 'ar' ? 'إغلاق' : 'Close'}
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {!isProfile ? (
+                      <div className="mt-6 grid grid-cols-2 gap-2 rounded-full bg-white/5 p-1">
+                        <button
+                          type="button"
+                          onClick={() => setView('sign-in')}
+                          aria-pressed={isSignIn}
+                          className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          } ${isSignIn ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
+                        >
+                          {toggleSignInLabel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setView('create')}
+                          aria-pressed={!isSignIn}
+                          className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          } ${!isSignIn ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
+                        >
+                          {toggleCreateLabel}
+                        </button>
+                      </div>
+                    ) : null}
+
+                    <form
+                      className={`mt-6 space-y-4 ${isSignIn ? '' : 'hidden'}`}
+                      onSubmit={handleSignInSubmit}
+                      aria-hidden={!isSignIn}
+                    >
+                        <label className="block text-xs text-white/60">{emailLabel}</label>
+                        <div>
+                          <input
+                            ref={signInEmailRef}
+                            type="email"
+                            required
+                            disabled={signInStatus === 'loading'}
+                            value={signInEmail}
+                            onChange={(event) => {
+                              setSignInEmail(event.target.value);
+                              if (signInStatus !== 'idle') {
+                                setSignInStatus('idle');
+                                setSignInFeedback('');
+                              }
+                            }}
+                            dir="ltr"
+                            autoComplete="email"
+                            placeholder="name@example.com"
+                            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                          />
+                          <AnimatePresence>
+                            {signInSuggestions.length ? (
+                              <motion.div
+                                className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap pb-2"
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -4 }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                              >
+                                {signInSuggestions.map((option) => {
+                                  const domainLabel = option.split('@')[1] || option;
+                                  return (
+                                    <button
+                                      key={option}
+                                      type="button"
+                                      onMouseDown={(event) => {
+                                        event.preventDefault();
+                                        setSignInEmail(option);
+                                        if (signInStatus !== 'idle') {
+                                          setSignInStatus('idle');
+                                          setSignInFeedback('');
+                                        }
+                                      }}
+                                      className="shrink-0 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+                                    >
+                                      {domainLabel}
+                                    </button>
+                                  );
+                                })}
+                              </motion.div>
+                            ) : null}
+                          </AnimatePresence>
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={signInStatus === 'loading'}
+                          className={`w-full rounded-full px-4 py-3 text-sm font-semibold text-white transition-all duration-300 ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          } ${signInStatus === 'loading' ? 'opacity-70 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary-pink/30'}`}
+                          style={{
+                            background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)',
+                          }}
+                        >
+                          {signInStatus === 'loading' ? loadingLabel : signInSubmitLabel}
+                        </button>
+                      </form>
+                    <form
+                      className={`mt-6 space-y-4 ${view === 'create' ? '' : 'hidden'}`}
+                      onSubmit={handleCreateSubmit}
+                      aria-hidden={view !== 'create'}
+                    >
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <label className="block text-xs text-white/60">{firstNameLabel}</label>
+                            <input
+                              ref={createFirstNameRef}
+                              type="text"
+                              required
+                              disabled={createStatus === 'loading'}
+                              value={createFirstName}
+                              onChange={(event) => {
+                                setCreateFirstName(event.target.value);
+                                if (createStatus !== 'idle') {
+                                  setCreateStatus('idle');
+                                  setCreateFeedback('');
+                                }
+                              }}
+                              className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs text-white/60">{lastNameLabel}</label>
+                            <input
+                              type="text"
+                              required
+                              disabled={createStatus === 'loading'}
+                              value={createLastName}
+                              onChange={(event) => {
+                                setCreateLastName(event.target.value);
+                                if (createStatus !== 'idle') {
+                                  setCreateStatus('idle');
+                                  setCreateFeedback('');
+                                }
+                              }}
+                              className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs text-white/60">{emailLabel}</label>
+                          <div className="mt-2">
+                            <input
+                              type="email"
+                              required
+                              disabled={createStatus === 'loading'}
+                              value={createEmail}
+                              onChange={(event) => {
+                                setCreateEmail(event.target.value);
+                                if (createStatus !== 'idle') {
+                                  setCreateStatus('idle');
+                                  setCreateFeedback('');
+                                }
+                              }}
+                              dir="ltr"
+                              autoComplete="email"
+                              placeholder="name@example.com"
+                              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                            />
+                            <AnimatePresence>
+                              {createSuggestions.length ? (
+                                <motion.div
+                                  className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap pb-2"
+                                  initial={{ opacity: 0, y: -4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -4 }}
+                                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                                >
+                                  {createSuggestions.map((option) => {
+                                    const domainLabel = option.split('@')[1] || option;
+                                    return (
+                                      <button
+                                        key={option}
+                                        type="button"
+                                        onMouseDown={(event) => {
+                                          event.preventDefault();
+                                          setCreateEmail(option);
+                                          if (createStatus !== 'idle') {
+                                            setCreateStatus('idle');
+                                            setCreateFeedback('');
+                                          }
+                                        }}
+                                        className="shrink-0 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+                                      >
+                                        {domainLabel}
+                                      </button>
+                                    );
+                                  })}
+                                </motion.div>
+                              ) : null}
+                            </AnimatePresence>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs text-white/60">{genderLabel}</label>
+                          <div className="mt-2 grid grid-cols-2 gap-3">
+                            {[
+                              {
+                                value: 'male',
+                                label: language === 'ar' ? 'ذكر' : 'Male',
+                                icon: <FaMars className="text-lg" aria-hidden="true" />,
+                              },
+                              {
+                                value: 'female',
+                                label: language === 'ar' ? 'أنثى' : 'Female',
+                                icon: <FaVenus className="text-lg" aria-hidden="true" />,
+                              },
+                            ].map((option) => {
+                              const isSelected = createGender === option.value;
+                              return (
+                                <label
+                                  key={option.value}
+                                  className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm transition-all ${
+                                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                  } ${
+                                    isSelected
+                                      ? 'border-primary-pink/60 bg-primary-pink/10 text-white shadow-lg shadow-primary-pink/10'
+                                      : 'border-white/10 bg-black/40 text-white/70 hover:border-white/30 hover:text-white'
+                                  } ${createStatus === 'loading' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="gender"
+                                    value={option.value}
+                                    required
+                                    disabled={createStatus === 'loading'}
+                                    checked={isSelected}
+                                    onChange={() => {
+                                      setCreateGender(option.value);
+                                      if (createStatus !== 'idle') {
+                                        setCreateStatus('idle');
+                                        setCreateFeedback('');
+                                      }
+                                    }}
+                                    className="sr-only"
+                                  />
+                                  {option.icon}
+                                  <span>{option.label}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs text-white/60">{ageLabel}</label>
+                          <select
+                            required
+                            disabled={createStatus === 'loading'}
+                            value={createAge}
+                            onChange={(event) => {
+                              setCreateAge(event.target.value);
+                              if (createStatus !== 'idle') {
+                                setCreateStatus('idle');
+                                setCreateFeedback('');
+                              }
+                            }}
+                            className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                          >
+                            <option value="" disabled>
+                              {language === 'ar' ? 'اختر' : 'Select'}
+                            </option>
+                            {ageOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs text-white/60">{studyLabel}</label>
+                          <select
+                            required
+                            disabled={createStatus === 'loading'}
+                            value={createStudy}
+                            onChange={(event) => {
+                              setCreateStudy(event.target.value);
+                              if (createStatus !== 'idle') {
+                                setCreateStatus('idle');
+                                setCreateFeedback('');
+                              }
+                            }}
+                            className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                          >
+                            <option value="" disabled>
+                              {language === 'ar' ? 'اختر' : 'Select'}
+                            </option>
+                            {studyOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs text-white/60">{attendedLabel}</label>
+                          <select
+                            required
+                            disabled={createStatus === 'loading'}
+                            value={createAttended}
+                            onChange={(event) => {
+                              setCreateAttended(event.target.value);
+                              if (createStatus !== 'idle') {
+                                setCreateStatus('idle');
+                                setCreateFeedback('');
+                              }
+                            }}
+                            className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white focus:border-primary-pink/60 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                          >
+                            <option value="" disabled>
+                              {language === 'ar' ? 'اختر' : 'Select'}
+                            </option>
+                            {attendedOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={createStatus === 'loading'}
+                          className={`w-full rounded-full px-4 py-3 text-sm font-semibold text-white transition-all duration-300 ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          } ${createStatus === 'loading' ? 'opacity-70 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary-pink/30'}`}
+                          style={{
+                            background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)',
+                          }}
+                        >
+                          {createStatus === 'loading' ? loadingLabel : createSubmitLabel}
+                        </button>
+                      </form>
+
+                    {isProfile ? (
+                      <div className="mt-6 space-y-4">
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                          <p className="text-xs text-white/60">{fullNameLabel}</p>
+                          <p className="mt-1 text-sm text-white">
+                            {profile?.fullName || '--'}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                          <p className="text-xs text-white/60">{emailLabel}</p>
+                          <p className="mt-1 text-sm text-white">{profile?.email || '--'}</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                          <p className="text-xs text-white/60">{gamerTypeLabel}</p>
+                          {hasGamerType ? (
+                            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-sm text-white">{gamerTypeDisplay ?? '--'}</p>
+                              <Link
+                                href={typeDetailsHref}
+                                className={`inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/70 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white ${
+                                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                }`}
+                              >
+                                {typeDetailsLabel}
+                              </Link>
+                            </div>
+                          ) : (
+                            <Link
+                              href="/gamerTest"
+                              className="mt-1 inline-flex text-sm font-semibold text-primary-pink hover:text-primary-pink/80 transition-colors"
+                            >
+                              {checkGamerTypeLabel}
+                            </Link>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          className={`w-full rounded-full border border-white/10 px-4 py-2 text-xs font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          }`}
+                        >
+                          {signOutLabel}
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        {(isSignIn ? signInFeedback : createFeedback) ? (
+                          <p
+                            className={`mt-4 text-sm ${
+                              (isSignIn ? signInStatus : createStatus) === 'error'
+                                ? 'text-red-300'
+                                : 'text-emerald-300'
+                            }`}
+                          >
+                            {isSignIn ? signInFeedback : createFeedback}
+                          </p>
+                        ) : null}
+
+                        <p className="mt-4 text-xs text-white/50">
+                          {isSignIn ? signInHelperText : createHelperText}
+                        </p>
+                      </>
+                    )}
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
+          )
+        : null}
     </div>
   );
 };

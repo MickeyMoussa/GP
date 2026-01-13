@@ -49,37 +49,38 @@ const initialState: FormState = {
 };
 
 const educationLevels = [
-  { value: 'primary', label: { ar: 'ابتدائي', en: 'Primary' } },
-  { value: 'middle', label: { ar: 'متوسط', en: 'Middle' } },
-  { value: 'high', label: { ar: 'ثانوي', en: 'High School' } },
-  { value: 'university', label: { ar: 'جامعي', en: 'University' } },
-  { value: 'graduate', label: { ar: 'خريج', en: 'Graduate' } },
+  { value: 'kfupm_student', label: { ar: 'طالب في جامعة الملك فهد', en: 'KFUPM student' } },
+  { value: 'school_student', label: { ar: 'طالب مدرسة', en: 'School student' } },
+  { value: 'non_kfupm_student', label: { ar: 'طالب غير تابع لجامعة الملك فهد', en: 'Non-KFUPM student' } },
+  { value: 'non_student', label: { ar: 'غير طالب', en: 'Non-student' } },
+  { value: 'faculty_family', label: { ar: 'هيئة التدريس وعائلاتهم', en: 'Faculty and their family' } },
+  { value: 'other', label: { ar: 'أخرى', en: 'Other' } },
 ];
 
 const segmentLabels: Record<LanguageKey, Record<SegmentCode, string>> = {
   en: {
     MOB: 'Mobile Gamer',
-    SHO: 'Shooter Specialist',
-    SPO: 'Digital Athlete (Sports)',
-    LOY: 'Loyal Gamer',
-    HIS: 'Historian / Nostalgic',
-    EXP: 'Explorer',
-    TRE: 'Trend Follower',
+    SHO: 'Weapons Expert',
+    SPO: 'Digital Athlete',
+    LOY: 'Loyal Wolf',
+    HIS: 'Retro Gamer',
+    EXP: 'The explorer',
+    TRE: 'Mainstreamer',
     SOC: 'Social Gamer',
-    STO: 'Story-Driven',
-    CHI: 'Chill Gamer',
+    STO: 'Story taster',
+    CHI: 'Chill gamer',
   },
   ar: {
-    MOB: 'لاعب جوال',
-    SHO: 'متخصص تصويب',
-    SPO: 'رياضي رقمي (رياضة)',
-    LOY: 'لاعب وفيّ',
-    HIS: 'نوستالجي / محب القديم',
-    EXP: 'مستكشف',
-    TRE: 'متابع الترند',
-    SOC: 'لاعب اجتماعي',
-    STO: 'محب القصة',
-    CHI: 'لاعب هادئ',
+    MOB: 'اللاعب النقال',
+    SHO: 'خبير التسلح',
+    SPO: 'الرياضي الرقمي',
+    LOY: 'اللاعب الوفي',
+    HIS: 'مؤرخ الألعاب',
+    EXP: 'المستكشف',
+    TRE: 'لاعب الهبة',
+    SOC: 'اللاعب الاجتماعي',
+    STO: 'متذوق القصة',
+    CHI: 'اللاعب الرائق',
   },
 };
 
@@ -563,6 +564,7 @@ function GamerTestContent() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<SubmissionStatus | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [accountProfile, setAccountProfile] = useState<{ fullName: string; email: string } | null>(null);
   const languageKey = language as LanguageKey;
 
   const labels = useMemo(() => {
@@ -611,6 +613,14 @@ function GamerTestContent() {
         ar: 'تم إرسال إجاباتك بنجاح!',
         en: 'Answers submitted successfully!',
       },
+      infoTitle: {
+        ar: 'أكمل معلوماتك',
+        en: 'Fill your information',
+      },
+      infoAction: {
+        ar: 'تسجيل الدخول / إنشاء حساب',
+        en: 'Sign in / Create account',
+      },
       failure: {
         ar: 'حدث خطأ أثناء إرسال الإجابات. حاول مرة أخرى.',
         en: 'Something went wrong while submitting. Please try again.',
@@ -623,6 +633,11 @@ function GamerTestContent() {
   const fontFamily = isRTL ? 'font-mokhtar' : 'font-sinter';
   const formDirection = isRTL ? 'rtl' : 'ltr';
   const textAlign = isRTL ? 'text-right' : 'text-left';
+  const isSignedIn = !!accountProfile?.email;
+  const openAccountModal = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new Event('gamingplus-account-open'));
+  }, []);
 
   useEffect(() => {
     const caseKey = searchParams.get('case')?.toUpperCase();
@@ -633,6 +648,77 @@ function GamerTestContent() {
     setErrors({});
     setStatus(null);
   }, [searchParams]);
+
+  const loadAccountProfile = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const stored = window.localStorage.getItem('gamingplus-account');
+    if (!stored) {
+      setAccountProfile(null);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(stored) as { fullName?: string; email?: string };
+      if (!parsed?.email) {
+        setAccountProfile(null);
+        return;
+      }
+      setAccountProfile({
+        fullName: parsed.fullName || parsed.email,
+        email: parsed.email,
+      });
+      setFormData((prev) => ({
+        ...prev,
+        playerName: parsed.fullName || prev.playerName,
+        email: parsed.email || prev.email,
+      }));
+    } catch (error) {
+      console.error('Failed to restore account profile', error);
+      setAccountProfile(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAccountProfile();
+  }, [loadAccountProfile]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleAccountUpdate = () => loadAccountProfile();
+    window.addEventListener('gamingplus-account-updated', handleAccountUpdate);
+    return () => {
+      window.removeEventListener('gamingplus-account-updated', handleAccountUpdate);
+    };
+  }, [loadAccountProfile]);
+
+  useEffect(() => {
+    if (!accountProfile?.email) return;
+    let isCancelled = false;
+
+    const fetchVisitorInfo = async () => {
+    const { data, error } = await supabase
+      .from('visitors')
+      .select('first_gamingPlus,study')
+      .eq('email', accountProfile.email)
+      .limit(1);
+
+    if (error || isCancelled) return;
+    const record = data?.[0];
+    if (!record) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      attendedFirstEdition:
+        record.first_gamingPlus === true ? 'yes' : record.first_gamingPlus === false ? 'no' : prev.attendedFirstEdition,
+      educationLevel: record.study && !prev.educationLevel ? record.study : prev.educationLevel,
+    }));
+    };
+
+    fetchVisitorInfo();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [accountProfile?.email]);
 
   const clearError = useCallback((key: string) => {
     setErrors((prev) => {
@@ -660,7 +746,9 @@ function GamerTestContent() {
   const validate = () => {
     const newErrors: Record<string, string> = {};
 
-    const requiredInfoFields: Array<keyof FormState> = ['playerName', 'email', 'educationLevel', 'attendedFirstEdition'];
+    const requiredInfoFields: Array<keyof FormState> = isSignedIn
+      ? []
+      : ['playerName', 'email', 'educationLevel', 'attendedFirstEdition'];
 
     requiredInfoFields.forEach((field) => {
       if (!formData[field]) {
@@ -784,15 +872,26 @@ function GamerTestContent() {
     setStatus(null);
 
     const segmentResult = calculateSegmentResult();
-    const stageLabel =
-      educationLevels.find((item) => item.value === formData.educationLevel)?.label[languageKey] ||
-      formData.educationLevel;
+    const submissionName =
+      accountProfile?.fullName?.trim() || formData.playerName.trim() || accountProfile?.email || '';
+    const submissionEmail =
+      (accountProfile?.email || formData.email.trim()).toLowerCase();
+    const stageLabel = formData.educationLevel
+      ? educationLevels.find((item) => item.value === formData.educationLevel)?.label[languageKey] ||
+        formData.educationLevel
+      : languageKey === 'ar'
+        ? 'غير محدد'
+        : 'Not provided';
+    const attendedValue =
+      formData.attendedFirstEdition === ''
+        ? null
+        : formData.attendedFirstEdition === 'yes';
 
     const payload = {
-      full_name: formData.playerName.trim(),
-      email: formData.email.trim().toLowerCase(),
+      full_name: submissionName,
+      email: submissionEmail,
       stage: stageLabel,
-      attended_gplus1: formData.attendedFirstEdition === 'yes',
+      attended_gplus1: attendedValue,
       answers: formData.answers,
       gamer_segment_code: segmentResult.winnerCode,
       gamer_segment_label: segmentResult.winnerLabel,
@@ -821,6 +920,14 @@ function GamerTestContent() {
       console.log('raw', segmentResult.rawScores);
       console.log('norm', segmentResult.normalizedScores);
       console.log('winner', segmentResult.winnerCode, segmentResult.winnerLabel, 'appliedQ12?', segmentResult.appliedQ12);
+
+      if (isSignedIn && submissionEmail) {
+        await fetch('/api/gamer-type', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: submissionEmail }),
+        });
+      }
 
       setFormData({ ...initialState, answers: {} });
       router.push(
@@ -865,48 +972,66 @@ function GamerTestContent() {
             dir={formDirection}
             className="bg-black/50 rounded-3xl backdrop-blur-md border border-white/10 shadow-2xl shadow-primary-pink/10 p-6 sm:p-10 space-y-8"
           >
-            <section className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <FormField
-                id="playerName"
-                label={labels.playerName[languageKey]}
-                value={formData.playerName}
-                onChange={(value) => handleChange('playerName', value)}
-                inputMode="text"
-                error={errors.playerName}
-                language={languageKey}
-              />
-              <FormField
-                id="email"
-                label={labels.email[languageKey]}
-                value={formData.email}
-                onChange={(value) => handleChange('email', value)}
-                type="email"
-                inputMode="email"
-                error={errors.email}
-                language={languageKey}
-              />
-              <SelectField
-                id="educationLevel"
-                label={labels.educationLevel[languageKey]}
-                value={formData.educationLevel}
-                onChange={(value) => handleChange('educationLevel', value)}
-                options={educationLevels.map((item) => ({ label: item.label[languageKey], value: item.value }))}
-                error={errors.educationLevel}
-                language={languageKey}
-              />
-              <SelectField
-                id="attendedFirstEdition"
-                label={labels.attendedFirstEdition[languageKey]}
-                value={formData.attendedFirstEdition}
-                onChange={(value) => handleChange('attendedFirstEdition', value)}
-                options={[
-                  { label: labels.yes[languageKey], value: 'yes' },
-                  { label: labels.no[languageKey], value: 'no' },
-                ]}
-                error={errors.attendedFirstEdition}
-                language={languageKey}
-              />
-            </section>
+            {!isSignedIn ? (
+              <section className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6">
+                <div className={`mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${textAlign}`}>
+                  <p className={`text-base sm:text-lg font-semibold text-white ${fontFamily}`}>
+                    {labels.infoTitle[languageKey]}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openAccountModal}
+                    className={`self-start rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white/80 transition-all hover:border-white/40 hover:text-white ${
+                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                    }`}
+                  >
+                    {labels.infoAction[languageKey]}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <FormField
+                    id="playerName"
+                    label={labels.playerName[languageKey]}
+                    value={formData.playerName}
+                    onChange={(value) => handleChange('playerName', value)}
+                    inputMode="text"
+                    error={errors.playerName}
+                    language={languageKey}
+                  />
+                  <FormField
+                    id="email"
+                    label={labels.email[languageKey]}
+                    value={formData.email}
+                    onChange={(value) => handleChange('email', value)}
+                    type="email"
+                    inputMode="email"
+                    error={errors.email}
+                    language={languageKey}
+                  />
+                  <SelectField
+                    id="educationLevel"
+                    label={labels.educationLevel[languageKey]}
+                    value={formData.educationLevel}
+                    onChange={(value) => handleChange('educationLevel', value)}
+                    options={educationLevels.map((item) => ({ label: item.label[languageKey], value: item.value }))}
+                    error={errors.educationLevel}
+                    language={languageKey}
+                  />
+                  <SelectField
+                    id="attendedFirstEdition"
+                    label={labels.attendedFirstEdition[languageKey]}
+                    value={formData.attendedFirstEdition}
+                    onChange={(value) => handleChange('attendedFirstEdition', value)}
+                    options={[
+                      { label: labels.yes[languageKey], value: 'yes' },
+                      { label: labels.no[languageKey], value: 'no' },
+                    ]}
+                    error={errors.attendedFirstEdition}
+                    language={languageKey}
+                  />
+                </div>
+              </section>
+            ) : null}
 
             <section className="space-y-6">
               {questions.map((question) => (
