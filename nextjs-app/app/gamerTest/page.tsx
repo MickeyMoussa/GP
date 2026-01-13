@@ -15,7 +15,7 @@ type AnswerMap = Record<string, string>;
 
 interface FormState {
   playerName: string;
-  phone: string;
+  email: string;
   educationLevel: string;
   attendedFirstEdition: string;
   answers: AnswerMap;
@@ -41,7 +41,7 @@ interface Question {
 
 const initialState: FormState = {
   playerName: '',
-  phone: '',
+  email: '',
   educationLevel: '',
   attendedFirstEdition: '',
   answers: {},
@@ -101,7 +101,7 @@ const allSegments: SegmentCode[] = ['MOB', 'SHO', 'SPO', 'LOY', 'HIS', 'EXP', 'T
 const testCases: Record<string, FormState> = {
   MOB: {
     playerName: 'Test MOB',
-    phone: '0500000000',
+    email: 'test.mob@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -123,7 +123,7 @@ const testCases: Record<string, FormState> = {
   },
   SHO: {
     playerName: 'Test SHO',
-    phone: '0500000001',
+    email: 'test.sho@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -145,7 +145,7 @@ const testCases: Record<string, FormState> = {
   },
   SPO: {
     playerName: 'Test SPO',
-    phone: '0500000002',
+    email: 'test.spo@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -167,7 +167,7 @@ const testCases: Record<string, FormState> = {
   },
   LOY: {
     playerName: 'Test LOY',
-    phone: '0500000003',
+    email: 'test.loy@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -189,7 +189,7 @@ const testCases: Record<string, FormState> = {
   },
   HIS: {
     playerName: 'Test HIS',
-    phone: '0500000004',
+    email: 'test.his@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -211,7 +211,7 @@ const testCases: Record<string, FormState> = {
   },
   EXP: {
     playerName: 'Test EXP',
-    phone: '0500000005',
+    email: 'test.exp@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -233,7 +233,7 @@ const testCases: Record<string, FormState> = {
   },
   TRE: {
     playerName: 'Test TRE',
-    phone: '0500000006',
+    email: 'test.tre@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -255,7 +255,7 @@ const testCases: Record<string, FormState> = {
   },
   SOC: {
     playerName: 'Test SOC',
-    phone: '0500000007',
+    email: 'test.soc@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -277,7 +277,7 @@ const testCases: Record<string, FormState> = {
   },
   STO: {
     playerName: 'Test STO',
-    phone: '0500000008',
+    email: 'test.sto@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -299,7 +299,7 @@ const testCases: Record<string, FormState> = {
   },
   CHI: {
     playerName: 'Test CHI',
-    phone: '0500000009',
+    email: 'test.chi@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -321,7 +321,7 @@ const testCases: Record<string, FormState> = {
   },
   TIE: {
     playerName: 'Test TIE',
-    phone: '0500000010',
+    email: 'test.tie@gamingplus.gg',
     educationLevel: 'high',
     attendedFirstEdition: 'yes',
     answers: {
@@ -568,20 +568,24 @@ function GamerTestContent() {
   const labels = useMemo(() => {
     return {
       heading: {
-        ar: 'اختبر مستواك في القيمنق',
-        en: 'Test Your Gaming Knowledge',
+        ar: 'اكتشف نوعك كقيمر',
+        en: 'Discover Your Gamer Type',
       },
       subheading: {
-        ar: 'أجب عن الأسئلة التالية واكتشف مستواك.',
-        en: 'Answer the questions and see your level.',
+        ar: 'أجب على أسئلة سريعة لمعرفة أسلوب لعبك.',
+        en: 'Answer a few quick questions to see your gaming style.',
       },
       playerName: { ar: 'الاسم', en: 'Name' },
-      phone: { ar: 'رقم الجوال', en: 'Phone number' },
+      email: { ar: 'البريد الإلكتروني', en: 'Email address' },
       educationLevel: { ar: 'المرحلة الدراسية', en: 'Education stage' },
       attendedFirstEdition: { ar: 'حضرت النسخة الأولى من Gaming+ ؟', en: 'Did you attend the first Gaming+ edition?' },
       yes: { ar: 'نعم', en: 'Yes' },
       no: { ar: 'لا', en: 'No' },
       required: { ar: 'هذا الحقل مطلوب', en: 'This field is required' },
+      emailValidation: {
+        ar: 'الإيميل غير صحيح',
+        en: 'Please enter a valid email address.',
+      },
       terms: {
         ar: 'أوافق على الشروط والأحكام وسياسة الخصوصية.',
         en: 'I agree to the terms & privacy policy.',
@@ -656,13 +660,18 @@ function GamerTestContent() {
   const validate = () => {
     const newErrors: Record<string, string> = {};
 
-    const requiredInfoFields: Array<keyof FormState> = ['playerName', 'phone', 'educationLevel', 'attendedFirstEdition'];
+    const requiredInfoFields: Array<keyof FormState> = ['playerName', 'email', 'educationLevel', 'attendedFirstEdition'];
 
     requiredInfoFields.forEach((field) => {
       if (!formData[field]) {
         newErrors[field] = labels.required[languageKey];
       }
     });
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (formData.email && !emailPattern.test(formData.email)) {
+      newErrors.email = labels.emailValidation[languageKey];
+    }
 
     questions.forEach((question) => {
       if (!formData.answers[question.id]) {
@@ -781,7 +790,7 @@ function GamerTestContent() {
 
     const payload = {
       full_name: formData.playerName.trim(),
-      phone_number: formData.phone.trim(),
+      email: formData.email.trim().toLowerCase(),
       stage: stageLabel,
       attended_gplus1: formData.attendedFirstEdition === 'yes',
       answers: formData.answers,
@@ -867,12 +876,13 @@ function GamerTestContent() {
                 language={languageKey}
               />
               <FormField
-                id="phone"
-                label={labels.phone[languageKey]}
-                value={formData.phone}
-                onChange={(value) => handleChange('phone', value)}
-                inputMode="tel"
-                error={errors.phone}
+                id="email"
+                label={labels.email[languageKey]}
+                value={formData.email}
+                onChange={(value) => handleChange('email', value)}
+                type="email"
+                inputMode="email"
+                error={errors.email}
                 language={languageKey}
               />
               <SelectField

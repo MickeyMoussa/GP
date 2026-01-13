@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { FaBars } from 'react-icons/fa';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -22,6 +22,85 @@ const Logo = () => (
 </div>
   </Link>
 );
+
+const AccountMenu = ({ className = '' }: { className?: string }) => {
+  const { language } = useLanguage();
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const accountLabel = language === 'ar' ? 'الحساب' : 'Account';
+  const profileLabel = language === 'ar' ? 'الملف الشخصي' : 'Profile';
+  const buttonLabel = language === 'ar' ? 'قائمة الحساب' : 'Account menu';
+
+  return (
+    <div ref={menuRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-label={buttonLabel}
+        className="flex items-center justify-center text-white transition-transform duration-200 hover:scale-105"
+      >
+        <img src="/icons8-account-48.png" alt="" className="h-10 w-10" aria-hidden="true" />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className="absolute right-0 mt-3 w-44 rounded-xl border border-white/10 bg-dark-bg/95 shadow-lg shadow-primary-pink/20 backdrop-blur-md z-50 overflow-hidden divide-y divide-white/10"
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+          >
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className={`w-full px-4 py-3 text-left text-sm text-white hover:bg-gray-800/60 transition-all duration-200 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
+            >
+              {accountLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className={`w-full px-4 py-3 text-left text-sm text-white hover:bg-gray-800/60 transition-all duration-200 ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
+            >
+              {profileLabel}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
 
 // Modern mobile navigation menu with NEW colors and Arabic font support
 const MobileMenu = ({ 
@@ -242,7 +321,7 @@ const MobileMenu = ({
             </a>
             <a href="https://www.tiktok.com/@kfupmgaming" className="p-2.5 rounded-full bg-gray-800/30 backdrop-blur-sm border border-white/10 hover:bg-paradise/20 transition-all duration-300" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
                 <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" className="text-gray-400" aria-hidden="true">
-                    <path d="M9 12.15v-1.09c-.33-.08-.68-.12-1.05-.12-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5c0-.1-.01-.2-.02-.3v-7.66h2.61c.27 1.3 1.33 2.31 2.66 2.55v-2.52c-1.28 0-2.37-.94-2.55-2.21h-2.72v10.86c0 2.76-2.24 5-5 5s-5-2.24-5-5c0-2.65 2.07-4.81 4.68-4.96v2.43c-1.3.14-2.32 1.24-2.32 2.58 0 1.43 1.16 2.59 2.59 2.59s2.59-1.16 2.59-2.59c-.01-.26-.05-.51-.12-.76z"/>
+                    <path d="M12.525.005h3.007a6.46 6.46 0 0 0 1.527 3.398 6.473 6.473 0 0 0 3.101 1.952v3.2a9.7 9.7 0 0 1-3.9-.958v6.364a6.005 6.005 0 1 1-5.874-5.998v3.227a2.767 2.767 0 1 0 2.747 2.747V.005Z"/>
                 </svg>
             </a>
             <a href="https://www.linkedin.com/company/kfupmgaming" className="p-2.5 rounded-full bg-gray-800/30 backdrop-blur-sm border border-white/10 hover:bg-paradise/20 transition-all duration-300" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
@@ -297,11 +376,11 @@ export default function Header() {
     <>
       {/* Desktop Header */}
       <header className="hidden lg:block fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-primary-pink/10">
-        <div className="container mx-auto px-4 py-2 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-2 flex items-center justify-between relative">
           <Logo />
           
           {/* Desktop Navigation with Arabic font support */}
-          <nav className="flex items-center gap-2 xl:gap-3">
+          <nav className="absolute left-1/2 -translate-x-1/2 inset-y-0 flex items-center gap-2 xl:gap-3">
             {navLinks.map((link, index) => {
               const isActive = activeSection === link.id;
               const resolvedHref = resolveNavLink(link.href, pathname);
@@ -348,7 +427,10 @@ export default function Header() {
                 </Link>
               );
             })}
-            
+          </nav>
+
+          <div className="flex items-center gap-2 xl:gap-3">
+            <AccountMenu />
             {/* Register Button */}
             <motion.div
               whileHover={{ scale: 1.04 }}
@@ -356,7 +438,7 @@ export default function Header() {
             >
               <Link
                 href="/hackathon"
-                className={`px-5 py-2 rounded-full text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-pink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
+                className={`px-4 py-3 rounded-full text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-pink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}
                 style={{
@@ -367,12 +449,13 @@ export default function Header() {
               </Link>
             </motion.div>
             <LanguageSwitcher />
-          </nav>
+          </div>
         </div>
       </header>
 
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-3 right-3 z-50">
+      <div className="lg:hidden fixed top-3 right-3 z-50 flex items-center gap-2">
+        <AccountMenu />
         <motion.button 
           className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-primary-pink/20 hover:border-primary-pink/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
           onClick={() => toggleMenu()}
