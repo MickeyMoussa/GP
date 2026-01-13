@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { FaGamepad, FaVideo, FaTrophy, FaUsers, FaLightbulb, FaLandmark, FaChartLine } from 'react-icons/fa';
 import { useTranslation } from '../hooks/useLanguage';

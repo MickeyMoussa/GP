@@ -1,3 +1,5 @@
+'use client';
+
 import { FaQuoteLeft, FaQuoteRight } from 'react-icons/fa';
 import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';

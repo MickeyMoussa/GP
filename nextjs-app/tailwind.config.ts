@@ -9,6 +9,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        'primary-pink': '#ec0144',
+        'secondary-purple': '#cb01b6',
+        'accent-cyan': '#03e0de',
+        'accent-green': '#21d083',
         'paradise': '#EF3A5D',
         'game-dev': '#0DDD61',
         'content-blue': '#006BFF',
@@ -28,12 +32,17 @@ const config: Config = {
       },
       animation: {
         'float': 'float 3s ease-in-out infinite',
+        'shimmer': 'shimmer 2s linear infinite',
       },
       keyframes: {
         float: {
           '0%, 100%': { transform: 'translateY(0px)' },
           '50%': { transform: 'translateY(-10px)' },
-        }
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '200% 0' },
+          '100%': { backgroundPosition: '-200% 0' },
+        },
       },
     },
   },

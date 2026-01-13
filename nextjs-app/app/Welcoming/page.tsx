@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
-import BackgroundParticles from '@/components/BackgroundParticles';
+import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 import SearchableDropdown from '../../components/SearchableDropdown';
 
 // Create a separate component that uses the translation hook
@@ -197,7 +197,7 @@ function TemplatePageContent() {
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative">
       {/* Use MinimalNavBar instead of full Header */}
       <MinimalNavBar />
-      <BackgroundParticles />
+      <BackgroundParticlesClient />
       
       {/* Main content with top padding to account for fixed header */}
       <div className="container mx-auto px-4 py-16 pt-20 relative z-10">

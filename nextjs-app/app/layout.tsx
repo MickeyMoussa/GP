@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Cairo } from "next/font/google";
 import "./globals.css";
-import "@fontsource-variable/cairo";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "./providers";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  variable: "--font-cairo",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
 
 export const metadata: Metadata = {
   title: "Gaming+",
@@ -60,10 +49,10 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
-      { url: "/gaming-plus-kfupm-logo-bg.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.png", sizes: "192x192", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
-    apple: [{ url: "/gaming-plus-kfupm-logo-bg.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -95,10 +84,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl">
       <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Sinter:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -108,10 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <meta name="google" content="notranslate" />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased`}
-        style={{ fontFamily: '"Sinter", var(--font-cairo), "Cairo", system-ui, sans-serif' }}
-      >
+      <body className="antialiased font-sinter" style={{ fontFamily: '"Sinter", "KOSans", "Mokhtar", system-ui, sans-serif' }}>
         <Providers>{children}</Providers>
         <Analytics />
       </body>

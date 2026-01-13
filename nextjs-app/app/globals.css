@@ -24,6 +24,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+1EE00-1EEFF;
 }
 
 @font-face {
@@ -32,6 +33,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+1EE00-1EEFF;
 }
 
 /* Load Sinter font family - Updated paths */
@@ -241,6 +243,24 @@
   :root {
     --background: var(--dark-bg);
     --foreground: #fcfcfc;
+  }
+}
+
+/* Performance-friendly fallbacks for users preferring reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl {
+    --tw-backdrop-blur: blur(0);
+    backdrop-filter: none !important;
   }
 }
 
@@ -872,21 +892,21 @@
 }
 
 .font-mokhtar {
-  font-family: "KOSans","Mokhtar", "Sinter",serif;
+  font-family: "KOSans","Mokhtar","Sinter",serif;
 }
 
 /* For Arabic content - use Mokhtar font */
 .font-arabic {
-  font-family: "KOSans","Mokhtar", serif;
+  font-family: "KOSans","Mokhtar","Sinter", serif;
 }
 
 /* Legacy font class names for compatibility */
 .font-cairo {
-  font-family: "KOSans","Mokhtar", serif;
+  font-family: "KOSans","Mokhtar","Sinter", serif;
 }
 
 .font-objektiv-arabic {
-  font-family: "KOSans","Mokhtar", serif;
+  font-family: "KOSans","Mokhtar","Sinter", serif;
 }
 
 /* Updated main background gradients with NEW colors */
@@ -1308,4 +1328,50 @@ body {
 
 html {
   overflow-x: hidden;
+}
+
+/* Shared UI primitives (forms / cards) */
+.glass-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 30px 120px -60px rgba(0, 0, 0, 0.85);
+}
+
+.input-underline {
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.input-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(to right, #ec0144, #cb01b6, #ec0144);
+  transition: transform 300ms ease;
+  pointer-events: none;
+}
+
+.input-underline:focus-within {
+  border-bottom-color: transparent;
+}
+
+.input-underline:focus-within::after {
+  transform: scaleX(1);
+}
+
+.input-underline--error {
+  border-bottom-color: rgba(251, 113, 133, 0.85);
+}
+
+.input-error-text {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: rgba(251, 113, 133, 0.9);
 }
