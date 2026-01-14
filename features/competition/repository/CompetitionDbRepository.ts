@@ -13,7 +13,7 @@ export class CompetitionDbRepository implements CompetitionRepository {
         email: data.email,
         city: data.city,
         discord: data.discord,
-        competitions: data.competitions, // jsonb
+        competitions: data.competitions, 
         team_name: data.teamName || null,
         is_leader: data.isLeader === "yes",
         

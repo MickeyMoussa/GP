@@ -3,7 +3,7 @@ export type Track = {
   icon: string;
   name: string;
 
-  requiresTeam: boolean;
+  requiresTeam?: boolean;
 
-  allowedGender: "male" | "female" | "both";
+  allowedGender?: "male" | "female" | "both";
 };
