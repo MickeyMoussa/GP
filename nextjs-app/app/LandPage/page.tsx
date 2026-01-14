@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Script from 'next/script';
 import Link from 'next/link';
-import { motion, type Variants } from 'framer-motion';
 
 import Header from '../../components/Header';
 import Hero from '../../components/Hero';
@@ -20,47 +18,9 @@ import FlipCountdown from '../../components/FlipCountdown';
 import SavvyMasterclass from '../../components/SavvyMasterclass';
 import { useTranslation, translations } from '../../hooks/useLanguage';
 
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-
 export default function LandingPage() {
-  const [showContent, setShowContent] = useState(false);
-  const { t, language } = useTranslation(); // "ar" | "en" from your toggle
+  const { t, language } = useTranslation();
   const fontClass = language === 'ar' ? 'font-mokhtar' : 'font-sinter';
-  const cardVariants: Variants = {
-    hidden: { opacity: 0, y: 40 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: easeOutCubic },
-    },
-  };
-
-  // Reveal content after passing hero
-  useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY > window.innerHeight * 0.7) setShowContent(true);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Smooth in-page anchors
-  useEffect(() => {
-    const onAnchorClick = (e: any) => {
-      const el = (e.target as HTMLElement).closest('a');
-      if (!el) return;
-      const href = el.getAttribute('href');
-      if (!href || !href.startsWith('#')) return;
-      e.preventDefault();
-      const target = document.querySelector(href);
-      if (!target) return;
-      const top = target.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top - 50, behavior: 'smooth' });
-      if (href !== '#hero') setShowContent(true);
-    };
-    document.addEventListener('click', onAnchorClick);
-    return () => document.removeEventListener('click', onAnchorClick);
-  }, []);
 
   return (
     <>
@@ -110,7 +70,7 @@ export default function LandingPage() {
         })}
       </Script>
 
-      <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-hidden">
+      <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-clip">
         <header>
           <div className="fixed inset-0 bg-main-gradient z-0" />
           <BackgroundParticlesClient />
@@ -119,7 +79,7 @@ export default function LandingPage() {
         <div className="relative z-10 w-full">
           <Header />
 
-          <main role="main" className="w-full overflow-x-hidden">
+          <main role="main" className="w-full">
             {/* Hero */}
             <section id="hero" className="h-screen w-full" aria-label="Hero Section">
               <Hero />
@@ -161,29 +121,16 @@ export default function LandingPage() {
               className="w-full pt-32 px-4 sm:px-8 lg:px-16"
               aria-label="Savvy Masterclass"
             >
-              <motion.div
-                variants={cardVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-              >
-                <SavvyMasterclass />
-              </motion.div>
+              <SavvyMasterclass />
             </section>
 
             {/* Hackathon Brief highlight */}
             <section
               id="hackathon-brief"
               aria-label="Hackathon Brief"
-              className={`w-full overflow-x-hidden px-4 sm:px-8 lg:px-16 py-16 ${fontClass}`}
+              className={`w-full px-4 sm:px-8 lg:px-16 py-16 ${fontClass}`}
             >
-              <motion.div
-                variants={cardVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-8 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.7)]"
-              >
+              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-8 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.7)]">
                 <div className="space-y-3 text-center">
                   <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
                     {t('hackathonIntro.briefTitle')}
@@ -215,34 +162,30 @@ export default function LandingPage() {
                     {t('hackathonIntro.briefButton')}
                   </Link>
                 </div>
-              </motion.div>
+              </div>
             </section>
 
-            {/* Sections that fade in after scroll */}
-            <div
-              className={`transition-all duration-1000 w-full ${
-                showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'
-              }`}
-            >
-              <section id="about" aria-label="About Gaming+" className="w-full overflow-x-hidden">
+            {/* Sections - no animation */}
+            <div className="w-full">
+              <section id="about" aria-label="About Gaming+" className="w-full">
                 <About />
               </section>
 
-              <section id="features" aria-label="Event Features" className="w-full overflow-x-hidden">
+              <section id="features" aria-label="Event Features" className="w-full">
                 <Features />
               </section>
 
-              <section id="stats" aria-label="Gaming Statistics" className="w-full overflow-x-hidden">
+              <section id="stats" aria-label="Gaming Statistics" className="w-full">
                 <Stats />
               </section>
 
-              <section id="cta" aria-label="Call to Action" className="w-full overflow-x-hidden">
+              <section id="cta" aria-label="Call to Action" className="w-full">
                 <CTA />
               </section>
             </div>
           </main>
 
-          <footer className="w-full overflow-x-hidden">
+          <footer className="w-full">
             <Footer />
           </footer>
 

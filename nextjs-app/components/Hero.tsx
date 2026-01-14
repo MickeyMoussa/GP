@@ -1,12 +1,11 @@
 "use client";
 
 import Image from 'next/image';
-import { motion, type Variants } from 'framer-motion';
 import { useTranslation } from '../hooks/useLanguage';
-import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
 export default function Hero() {
   const { t, language } = useTranslation();
+  
   const sectionRef = useSectionAnimation();
   
   // Simplified, optimized animation variants
@@ -43,7 +42,7 @@ export default function Hero() {
   };
 
   return(
-    <section ref={sectionRef} id="hero" className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden section-hidden py-8 sm:py-0">
+    <section id="hero" className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden py-8 sm:py-0">
       {/* Simplified background elements */}
       <div className="absolute top-0 left-0 w-full h-full opacity-5 z-0">
         <div className="absolute top-[15%] left-[10%] w-32 h-32 sm:w-48 md:w-64 sm:h-48 md:h-64 rounded-full bg-primary-pink blur-[60px] sm:blur-[120px]" />
@@ -83,8 +82,58 @@ export default function Hero() {
               {t('hero.description')}
             </p>
 
+            <div className="flex flex-wrap gap-4 justify-center md:justify-start px-2 sm:px-0">
+              <a 
+                href="#about" 
+                className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary-pink/30 bg-gradient-to-t from-primary-pink to-secondary-purple px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg text-white backdrop-blur-sm transition-all duration-300 min-w-[200px] justify-center hover:opacity-90 ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}
+              >
+                <span className="flex items-center justify-center gap-2">
+                  <svg 
+                    xmlns="http://www.w3.org/2000/svg" 
+                    className="h-4 w-4 sm:h-5 sm:w-5" 
+                    fill="none" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  <span className="relative">{t('hero.discoverMore')}</span>
+                </span>
+              </a>
+            </div>
+
+            <div className="flex justify-center mt-6 sm:mt-8">
+              <div 
+                className="flex flex-col items-center cursor-pointer" 
+                onClick={() => window.scrollTo({top: window.innerHeight, behavior: 'smooth'})}
+              >
+                <svg 
+                  className="w-5 h-5 sm:w-6 sm:h-6" 
+                  fill="none" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  strokeWidth="2" 
+                  viewBox="0 0 24 24" 
+                  stroke="url(#scrollArrowGradient)"
+                >
+                  <defs>
+                    <linearGradient id="scrollArrowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#cb01b6" />
+                      <stop offset="100%" stopColor="#ec0144" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
           </motion.div>
           
+          {/* Image */}
+          <div className="order-1 md:order-2 flex justify-center">
+            <div className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center">
           {/* Larger image with simplified animations */}
           <motion.div 
             className="order-1 md:order-2 flex flex-col items-center gap-6 sm:gap-8 -mt-14"
@@ -146,24 +195,8 @@ export default function Hero() {
                 className="order-1 sm:order-2 relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center"
               >
               <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
-              <motion.div 
-                className="relative flex items-center justify-center"
-                whileHover={{ 
-                  scale: 1.05
-                }}
-                transition={{ duration: 0.3 }}
-              >
-                <motion.div
-                  className="w-full"
-                  whileHover={{ 
-                    rotate: [0, -3, 3, 0],
-                    scale: 1.03
-                  }}
-                  transition={{ 
-                    duration: 0.6,
-                    ease: "easeInOut"
-                  }}
-                >
+              <div className="relative flex items-center justify-center">
+                <div className="w-full">
                   <Image 
                     src="/Secondary logo.png" 
                     alt="Gaming Plus KFUPM" 
@@ -172,6 +205,11 @@ export default function Hero() {
                     className="object-contain w-full h-auto hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
                     priority
                   />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
                 </motion.div>
               </motion.div>
               </motion.div>
