@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "node ../node_modules/eslint/bin/eslint.js .",
+    "postinstall": "node scripts/patch-next-server-external-packages.js"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.2.5",

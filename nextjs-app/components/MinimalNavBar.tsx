@@ -4,9 +4,13 @@ import { motion } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher';
 import { AccountMenu } from './Header';
 
-const MinimalNavBar = () => {
+type MinimalNavBarProps = {
+  className?: string;
+};
+
+const MinimalNavBar = ({ className = '' }: MinimalNavBarProps) => {
   return (
-    <header className="fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-primary-pink/10">
+    <header className={`fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-primary-pink/10 ${className}`}>
       <div className="container mx-auto px-4 py-3 flex justify-between items-center">
         {/* Home Logo/Button */}
         <Link href="/" className="flex items-center group">

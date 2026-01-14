@@ -7,7 +7,7 @@ import { FaCalendarAlt, FaClock, FaMapMarkerAlt } from "react-icons/fa";
 import type { CSSProperties } from "react";
 
 const cardShell =
-  "relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-b from-[#24131e]/90 via-[#1a1018]/95 to-[#0f0a11]/95 shadow-[0_30px_90px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl";
+  "relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-b from-[#25101b]/95 via-[#170b13]/98 to-[#0d070c]/98 shadow-[0_30px_90px_-40px_rgba(236,1,68,0.25)]";
 
 const committees = [
   "Project Management Office (PMO)",
@@ -24,19 +24,19 @@ const eventDetails = [
     label: "Location",
     value: "King Fahd University of Petroleum & Minerals Dhahran, Saudi Arabia",
     icon: FaMapMarkerAlt,
-    accent: "from-[#ED0047] to-[#FF2491]",
+    accent: "from-[#ec0144] to-[#cb01b6]",
   },
   {
     label: "Date",
     value: "January 28 - 31, 2026",
     icon: FaCalendarAlt,
-    accent: "from-[#B219FF] to-[#FF80F0]",
+    accent: "from-[#cb01b6] to-[#ff2491]",
   },
   {
     label: "Time",
     value: "09:00 AM - 11:00 PM",
     icon: FaClock,
-    accent: "from-[#B219FF] to-[#FF26BD]",
+    accent: "from-[#ec0144] to-[#cb01b6]",
   },
 ];
 
@@ -65,7 +65,7 @@ export default function InfoPage() {
         backgroundSize: "contain",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
-        filter: "drop-shadow(0 0 12px rgba(237,0,71,0.55))",
+        filter: "drop-shadow(0 0 12px rgba(236,1,68,0.55))",
       }}
     />
   );
@@ -73,7 +73,7 @@ export default function InfoPage() {
   const patternSvg = encodeURIComponent(`
     <svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'>
       <rect width='80' height='80' fill='none'/>
-      <g fill='rgba(237,0,71,0.12)'>
+      <g fill='rgba(236,1,68,0.12)'>
         <rect x='36' y='12' width='8' height='56' rx='2'/>
         <rect x='12' y='36' width='56' height='8' rx='2'/>
       </g>
@@ -81,17 +81,18 @@ export default function InfoPage() {
   `);
 
   const backgroundStyle: CSSProperties = {
-    backgroundColor: "#0b090f",
+    backgroundColor: "#0b060a",
     backgroundImage: `
       url("data:image/svg+xml,${patternSvg}"),
-      radial-gradient(circle at 15% 20%, rgba(237,0,71,0.12), transparent 30%),
-      radial-gradient(circle at 80% 0%, rgba(178,25,255,0.08), transparent 26%),
-      radial-gradient(circle at 12% 78%, rgba(255,36,145,0.08), transparent 30%),
-      linear-gradient(135deg, rgba(17,10,18,0.9), rgba(9,6,12,0.92))
+      radial-gradient(circle at 12% 18%, rgba(236,1,68,0.18), transparent 35%),
+      radial-gradient(circle at 82% 12%, rgba(203,1,182,0.16), transparent 35%),
+      radial-gradient(circle at 20% 80%, rgba(255,36,145,0.14), transparent 32%),
+      radial-gradient(circle at 85% 75%, rgba(236,1,68,0.12), transparent 30%),
+      linear-gradient(140deg, rgba(10,6,10,0.96), rgba(18,9,16,0.98))
     `,
-    backgroundSize: "72px 72px, 100% 100%, 100% 100%, 100% 100%, 100% 100%",
-    backgroundRepeat: "repeat, no-repeat, no-repeat, no-repeat, no-repeat",
-    backgroundBlendMode: "soft-light, normal, normal, normal, normal",
+    backgroundSize: "72px 72px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%",
+    backgroundRepeat: "repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat",
+    backgroundBlendMode: "soft-light, screen, screen, screen, screen, normal",
   };
 
   const textAlign = "text-left";
@@ -99,8 +100,8 @@ export default function InfoPage() {
 
   return (
     <div className="min-h-screen relative text-white" style={backgroundStyle}>
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/50 via-[#0f0b13]/85 to-[#05040a]/95" />
-      <MinimalNavBar />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/60 via-[#140a12]/85 to-[#09060b]/95" />
+      <MinimalNavBar className="backdrop-blur-none bg-[#0b060a]/95" />
 
       <main
         className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 space-y-8"
@@ -125,13 +126,13 @@ export default function InfoPage() {
 
         <section className={`${cardShell} p-7 sm:p-10`} dir="ltr">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(178,25,255,0.05),transparent_40%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(237,0,71,0.08),transparent_40%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(203,1,182,0.1),transparent_45%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(236,1,68,0.1),transparent_45%)]" />
             <div className="absolute inset-0 rounded-[32px] border border-white/5" />
           </div>
 
           <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#B219FF] to-[#ED0047] bg-[length:200%_100%] animate-shimmer" />
+            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ec0144] to-[#cb01b6] bg-[length:200%_100%]" />
             <span
               className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
               style={{ fontFamily: '"Sinter", sans-serif' }}
@@ -147,13 +148,13 @@ export default function InfoPage() {
         <section className="grid md:grid-cols-2 gap-6">
           <div className={`${cardShell} p-7 sm:p-9`} dir="ltr">
             <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(178,25,255,0.04),transparent_40%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(203,1,182,0.1),transparent_45%)]" />
               <div className="absolute inset-0 rounded-[32px] border border-white/5" />
             </div>
 
             <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#B219FF] to-[#FF2491] bg-[length:200%_100%] animate-shimmer" />
-            <span
+              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ff2491] to-[#cb01b6] bg-[length:200%_100%]" />
+              <span
                 className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
                 style={{ fontFamily: '"Sinter", sans-serif' }}
               >
@@ -178,13 +179,13 @@ export default function InfoPage() {
 
           <div className={`${cardShell} p-7 sm:p-9`} dir="ltr">
             <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(236,1,68,0.05),transparent_45%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(203,1,182,0.1),transparent_45%)]" />
               <div className="absolute inset-0 rounded-[32px] border border-white/5" />
             </div>
 
             <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ED0047] via-[#B219FF] to-[#FF26BD] bg-[length:200%_100%] animate-shimmer" />
-            <span
+              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ff2491] bg-[length:200%_100%]" />
+              <span
                 className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
                 style={{ fontFamily: '"Sinter", sans-serif' }}
               >
@@ -208,7 +209,7 @@ export default function InfoPage() {
                     <p className="text-lg sm:text-xl font-semibold text-white leading-relaxed">{value}</p>
                   </div>
                   <span
-                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} shadow-[0_0_20px_rgba(236,1,68,0.25)]`}
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} shadow-[0_0_20px_rgba(236,1,68,0.35)]`}
                   >
                     <Icon className="text-xl" />
                   </span>
@@ -220,13 +221,13 @@ export default function InfoPage() {
 
         <section className={`${cardShell} p-7 sm:p-10`}>
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(178,25,255,0.05),transparent_40%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_80%,rgba(237,0,71,0.06),transparent_42%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(203,1,182,0.1),transparent_45%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_80%,rgba(236,1,68,0.1),transparent_45%)]" />
             <div className="absolute inset-0 rounded-[32px] border border-white/5" />
           </div>
 
           <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-12 rounded-full bg-gradient-to-r from-[#B219FF] to-[#ED0047] bg-[length:200%_100%] animate-shimmer" />
+            <span className="h-1 w-12 rounded-full bg-gradient-to-r from-[#cb01b6] to-[#ec0144] bg-[length:200%_100%]" />
             <span
               className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
               style={{ fontFamily: '"Sinter", sans-serif' }}
