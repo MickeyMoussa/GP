@@ -2,39 +2,84 @@
 
 import Footer from "@/components/Footer";
 import MinimalNavBar from "@/components/MinimalNavBar";
-import { translations } from "@/hooks/useLanguage";
+import { useTranslation } from "@/hooks/useLanguage";
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt } from "react-icons/fa";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 
 const cardShell =
-  "relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-b from-[#25101b]/95 via-[#170b13]/98 to-[#0d070c]/98 shadow-[0_30px_90px_-40px_rgba(236,1,68,0.25)]";
+  "relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#25101b]/96 via-[#170b13]/98 to-[#0d070c]/98 shadow-[0_30px_90px_-50px_rgba(236,1,68,0.28)]";
+
+const miniCard =
+  "relative overflow-hidden rounded-2xl border border-white/10 bg-[#140a12]/92 shadow-[0_18px_60px_-40px_rgba(236,1,68,0.3)]";
+
+const infoLabels = {
+  about: { en: "About", ar: "عن" },
+  eventDetails: { en: "Event Details", ar: "تفاصيل الحدث" },
+  committees: { en: "Gaming+ Committees", ar: "لجان قيمنق+" },
+  goals: { en: "Gaming+ Goals", ar: "أهداف قيمنق+" },
+};
 
 const committees = [
-  "Project Management Office (PMO)",
-  "Partnerships & Public Relations",
-  "Marketing & Media",
-  "Technology",
-  "Competitions & Stage",
-  "Events & Exhibitions",
-  "Operations & Logistics",
+  {
+    id: "pmo",
+    en: "Project Management Office (PMO)",
+    ar: "مكتب إدارة المشاريع (PMO)",
+  },
+  {
+    id: "partnerships",
+    en: "Partnerships & Public Relations",
+    ar: "الشراكات والعلاقات العامة",
+  },
+  {
+    id: "marketing",
+    en: "Marketing & Media",
+    ar: "التسويق والإعلام",
+  },
+  {
+    id: "technology",
+    en: "Technology",
+    ar: "التقنية",
+  },
+  {
+    id: "competitions",
+    en: "Competitions & Stage",
+    ar: "المسابقات والمنصة",
+  },
+  {
+    id: "events",
+    en: "Events & Exhibitions",
+    ar: "الفعاليات والمعارض",
+  },
+  {
+    id: "operations",
+    en: "Operations & Logistics",
+    ar: "العمليات واللوجستيات",
+  },
 ];
 
 const eventDetails = [
   {
-    label: "Location",
-    value: "King Fahd University of Petroleum & Minerals Dhahran, Saudi Arabia",
+    key: "location",
+    label: { en: "Location", ar: "الموقع" },
+    value: {
+      en: "King Fahd University of Petroleum & Minerals Dhahran, Saudi Arabia",
+      ar: "جامعة الملك فهد للبترول والمعادن، الظهران، المملكة العربية السعودية",
+    },
     icon: FaMapMarkerAlt,
     accent: "from-[#ec0144] to-[#cb01b6]",
   },
   {
-    label: "Date",
-    value: "January 28 - 31, 2026",
+    key: "date",
+    label: { en: "Date", ar: "التاريخ" },
+    value: { en: "January 28 - 31, 2026", ar: "28 - 31 يناير 2026" },
     icon: FaCalendarAlt,
     accent: "from-[#cb01b6] to-[#ff2491]",
   },
   {
-    label: "Time",
-    value: "09:00 AM - 11:00 PM",
+    key: "time",
+    label: { en: "Time", ar: "الوقت" },
+    value: { en: "09:00 AM - 11:00 PM", ar: "09:00 صباحًا - 11:00 مساءً" },
     icon: FaClock,
     accent: "from-[#ec0144] to-[#cb01b6]",
   },
@@ -52,8 +97,12 @@ const goalKeys = [
 ];
 
 export default function InfoPage() {
-  const t = (key: string) => translations[key]?.en ?? key;
-  const isRtl = false;
+  const { t, language } = useTranslation();
+  const isRtl = language === "ar";
+  const pick = (value: { en: string; ar: string }) => (isRtl ? value.ar : value.en);
+  const orderFormatter = new Intl.NumberFormat(isRtl ? "ar" : "en-US", {
+    minimumIntegerDigits: 2,
+  });
 
   const PlusIcon = () => (
     <span
@@ -68,6 +117,29 @@ export default function InfoPage() {
         filter: "drop-shadow(0 0 12px rgba(236,1,68,0.55))",
       }}
     />
+  );
+
+  const SectionTitle = ({ title, accent }: { title: string; accent: string }) => (
+    <div
+      className={`inline-flex items-center gap-3 ${
+        isRtl ? "flex-row-reverse justify-end text-right" : "justify-start text-left"
+      }`}
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      <span
+        className={`h-1 w-10 rounded-full ${
+          isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
+        } ${accent} bg-[length:200%_100%]`}
+      />
+      <span
+        className={`text-2xl sm:text-3xl font-extrabold text-white ${
+          isRtl ? "tracking-normal" : "uppercase tracking-[0.12em]"
+        }`}
+        style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
+      >
+        {title}
+      </span>
+    </div>
   );
 
   const patternSvg = encodeURIComponent(`
@@ -95,8 +167,7 @@ export default function InfoPage() {
     backgroundBlendMode: "soft-light, screen, screen, screen, screen, normal",
   };
 
-  const textAlign = "text-left";
-  const rowDirection = "flex-row";
+  const textAlign = isRtl ? "text-right" : "text-left";
 
   return (
     <div className="min-h-screen relative text-white" style={backgroundStyle}>
@@ -105,157 +176,158 @@ export default function InfoPage() {
 
       <main
         className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 space-y-8"
-        dir="ltr"
+        dir={isRtl ? "rtl" : "ltr"}
       >
-        <header className="flex justify-start items-start text-left">
-          <div className="flex flex-col items-start gap-2">
-            <p
-              className="text-sm sm:text-base tracking-[0.35em] uppercase text-white"
-              style={{ fontFamily: '"Sinter", sans-serif' }}
-            >
-              About
-            </p>
-            <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-white"
-              style={{ fontFamily: '"Sinter", sans-serif' }}
-            >
-              Gaming+
-            </h1>
-          </div>
-        </header>
-
-        <section className={`${cardShell} p-7 sm:p-10`} dir="ltr">
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(203,1,182,0.1),transparent_45%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(236,1,68,0.1),transparent_45%)]" />
-            <div className="absolute inset-0 rounded-[32px] border border-white/5" />
-          </div>
-
-          <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ec0144] to-[#cb01b6] bg-[length:200%_100%]" />
+        <header className="space-y-5">
+          <div
+            className={`flex flex-wrap items-center gap-4 text-[clamp(24px,3.2vw,40px)] leading-none ${
+              isRtl ? "flex-row-reverse" : ""
+            }`}
+          >
             <span
-              className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
-              style={{ fontFamily: '"Sinter", sans-serif' }}
+              className={`text-white ${
+                isRtl ? "font-bold tracking-normal" : "font-extrabold tracking-[0.14em] uppercase"
+              }`}
+              style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
             >
-              Mission & Vision
+              {pick(infoLabels.about)}
             </span>
+            <span className="h-[0.9em] w-px bg-gradient-to-b from-[#ec0144] via-[#cb01b6] to-[#ff2491]" />
+            <div className="relative">
+              <div className="absolute -inset-x-6 -inset-y-3 rounded-full bg-gradient-to-r from-[#ec0144]/18 via-[#cb01b6]/18 to-transparent blur-2xl" />
+              <Image
+                src="/Secondary logo.png"
+                alt="Gaming+"
+                width={1000}
+                height={200}
+                className="relative h-[1em] w-auto max-w-full drop-shadow-[0_14px_36px_rgba(236,1,68,0.25)]"
+                priority
+              />
+            </div>
           </div>
-          <p className={`mt-4 sm:mt-6 text-lg sm:text-xl leading-8 text-gray-100/90 ${textAlign}`} dir="ltr">
+          <p className={`text-lg sm:text-xl leading-8 text-gray-100/90 ${textAlign}`}>
             {t("about.visionDescription")}
           </p>
-        </section>
+        </header>
 
-        <section className="grid md:grid-cols-2 gap-6">
-          <div className={`${cardShell} p-7 sm:p-9`} dir="ltr">
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(203,1,182,0.1),transparent_45%)]" />
-              <div className="absolute inset-0 rounded-[32px] border border-white/5" />
-            </div>
-
-            <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ff2491] to-[#cb01b6] bg-[length:200%_100%]" />
-              <span
-                className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
-                style={{ fontFamily: '"Sinter", sans-serif' }}
-              >
-                Gaming+ Committees
-              </span>
-            </div>
-
-            <ul className={`mt-6 space-y-3 ${textAlign}`} dir="ltr">
-              {committees.map((item) => (
-                <li
-                  key={item}
-                  className={`flex ${rowDirection} items-start gap-3 text-lg sm:text-xl text-gray-100`}
-                >
-                  <span className="mt-0.5">
-                    <PlusIcon />
-                  </span>
-                  <span className="font-semibold text-left" dir="ltr">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className={`${cardShell} p-7 sm:p-9`} dir="ltr">
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(203,1,182,0.1),transparent_45%)]" />
-              <div className="absolute inset-0 rounded-[32px] border border-white/5" />
-            </div>
-
-            <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ff2491] bg-[length:200%_100%]" />
-              <span
-                className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
-                style={{ fontFamily: '"Sinter", sans-serif' }}
-              >
-                Event Details
-              </span>
-            </div>
-
-            <div className="mt-6 space-y-4">
-              {eventDetails.map(({ label, value, icon: Icon, accent }) => (
+        <section className="space-y-4">
+          <SectionTitle
+            title={pick(infoLabels.eventDetails)}
+            accent="from-[#ec0144] via-[#cb01b6] to-[#ff2491]"
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            {eventDetails.map(({ key, label, value, icon: Icon, accent }) => (
+              <div key={key} className={`${miniCard} p-5 sm:p-6`}>
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/60 via-[#cb01b6]/60 to-transparent" />
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_15%,rgba(255,36,145,0.16),transparent_55%)]" />
                 <div
-                  key={label}
-                  className={`flex ${rowDirection} items-center justify-between gap-4 rounded-2xl bg-white/5 px-5 py-5 border border-white/10`}
+                  className={`relative flex items-start justify-between gap-4 ${
+                    isRtl ? "flex-row-reverse" : ""
+                  }`}
                 >
-                  <div className="text-left" dir="ltr">
+                  <div className={textAlign}>
                     <p
-                      className="text-base sm:text-lg uppercase tracking-wide text-white font-bold"
-                      style={{ fontFamily: '"Sinter", sans-serif' }}
+                      className={`text-xs ${
+                        isRtl
+                          ? "font-semibold text-white/70"
+                          : "uppercase tracking-[0.3em] text-white/60"
+                      } ${textAlign}`}
+                      style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
                     >
-                      {label}
+                      {pick(label)}
                     </p>
-                    <p className="text-lg sm:text-xl font-semibold text-white leading-relaxed">{value}</p>
+                    <p className="mt-2 text-base sm:text-lg font-semibold text-white leading-relaxed">
+                      {pick(value)}
+                    </p>
                   </div>
                   <span
-                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} shadow-[0_0_20px_rgba(236,1,68,0.35)]`}
+                    className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} shadow-[0_0_20px_rgba(236,1,68,0.35)]`}
                   >
                     <Icon className="text-xl" />
                   </span>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </section>
 
+        <section className={`${cardShell} p-7 sm:p-9`}>
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/60 via-[#cb01b6]/60 to-transparent" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(203,1,182,0.18),transparent_55%)]" />
+
+          <SectionTitle
+            title={pick(infoLabels.committees)}
+            accent="from-[#ff2491] to-[#cb01b6]"
+          />
+
+          <ul className={`mt-6 grid gap-3 sm:grid-cols-2 ${textAlign}`}>
+            {committees.map((item) => (
+              <li
+                key={item.id}
+                className={`flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-base sm:text-lg text-gray-100 ${
+                  isRtl ? "flex-row-reverse" : ""
+                }`}
+              >
+                <span className="mt-0.5">
+                  <PlusIcon />
+                </span>
+                <span className="font-semibold">{pick(item)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className={`${cardShell} p-7 sm:p-10`}>
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(203,1,182,0.1),transparent_45%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_80%,rgba(236,1,68,0.1),transparent_45%)]" />
-            <div className="absolute inset-0 rounded-[32px] border border-white/5" />
-          </div>
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#cb01b6]/60 via-[#ec0144]/60 to-transparent" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_85%_15%,rgba(236,1,68,0.18),transparent_55%)]" />
 
-          <div className="inline-flex items-center gap-3 justify-start text-left" dir="ltr">
-            <span className="h-1 w-12 rounded-full bg-gradient-to-r from-[#cb01b6] to-[#ec0144] bg-[length:200%_100%]" />
-            <span
-              className="uppercase text-white tracking-[0.12em] text-2xl sm:text-3xl font-extrabold"
-              style={{ fontFamily: '"Sinter", sans-serif' }}
-            >
-              Gaming+ Goals
-            </span>
-          </div>
+          <SectionTitle
+            title={pick(infoLabels.goals)}
+            accent="from-[#cb01b6] to-[#ec0144]"
+          />
 
-          <div className="mt-7 space-y-6">
-            {goalKeys.map((key, index) => {
-              const title = t(`about.${key}Title`);
-              const description = t(`about.${key}Description`);
-              return (
-                <div
-                  key={key}
-                  className={`flex ${rowDirection} gap-4 border-b border-white/10 pb-5 last:border-0 last:pb-0`}
-                >
-                  <span className="mt-0.5">
-                    <PlusIcon />
-                  </span>
-                  <div className={`space-y-2 ${textAlign}`} dir="ltr">
-                    <h3 className="text-xl sm:text-2xl font-semibold text-white">{title}</h3>
-                    <p className="text-lg sm:text-xl leading-relaxed text-gray-100/90">{description}</p>
+          <div className="mt-8 relative">
+            <div
+              className={`absolute ${isRtl ? "right-6" : "left-6"} top-2 bottom-2 w-px bg-gradient-to-b from-[#ec0144]/70 via-[#cb01b6]/50 to-[#ff2491]/20`}
+            />
+            <div className="space-y-6">
+              {goalKeys.map((key, index) => {
+                const title = t(`about.${key}Title`);
+                const description = t(`about.${key}Description`);
+                const order = orderFormatter.format(index + 1);
+                return (
+                  <div
+                    key={key}
+                    className={`relative ${isRtl ? "pr-14" : "pl-14"}`}
+                  >
+                    <span
+                      className={`absolute ${isRtl ? "right-6 translate-x-1/2" : "left-6 -translate-x-1/2"} top-6 -translate-y-1/2 h-4 w-4 rounded-full bg-gradient-to-br from-[#ec0144] via-[#cb01b6] to-[#ff2491] shadow-[0_0_12px_rgba(236,1,68,0.45)] ring-2 ring-white/10`}
+                    />
+                    <span
+                      className={`absolute ${isRtl ? "right-6" : "left-6"} top-6 -translate-y-1/2 h-px w-10 ${
+                        isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
+                      } from-[#cb01b6]/80 to-transparent`}
+                    />
+
+                    <div className="relative rounded-2xl border border-white/10 bg-white/5 px-6 py-5">
+                      <span
+                        className={`absolute ${isRtl ? "left-5" : "right-5"} top-5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] text-white/60 ${
+                          isRtl ? "tracking-normal" : "tracking-[0.35em]"
+                        }`}
+                      >
+                        {order}
+                      </span>
+                      <div className={`space-y-2 ${textAlign}`}>
+                        <h3 className="text-xl sm:text-2xl font-semibold text-white">{title}</h3>
+                        <p className="text-lg sm:text-xl leading-relaxed text-gray-100/90">
+                          {description}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <span className="text-sm text-white/30 mt-1">{index + 1}</span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </section>
       </main>
