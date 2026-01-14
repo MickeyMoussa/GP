@@ -1,7 +1,9 @@
 "use client";
 
 import Image from 'next/image';
+import { motion, Variants } from 'framer-motion';
 import { useTranslation } from '../hooks/useLanguage';
+import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
 export default function Hero() {
   const { t, language } = useTranslation();
@@ -57,7 +59,7 @@ export default function Hero() {
           initial="hidden"
           animate="visible"
         >
-          {/* Simplified text content */}
+          {/* Text content */}
           <motion.div 
             className={`${language === 'ar' ? 'text-center md:text-right' : 'text-center md:text-left'} order-2 md:order-1`}
             variants={textVariants}
@@ -128,13 +130,9 @@ export default function Hero() {
                 </svg>
               </div>
             </div>
-          </div>
           </motion.div>
           
           {/* Image */}
-          <div className="order-1 md:order-2 flex justify-center">
-            <div className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center">
-          {/* Larger image with simplified animations */}
           <motion.div 
             className="order-1 md:order-2 flex flex-col items-center gap-6 sm:gap-8 -mt-14"
             variants={imageVariants}
@@ -162,56 +160,52 @@ export default function Hero() {
                   transition={{ duration: 0.2 }}
                 >
                   <span className="relative inline-block pb-10">
-                  <span
-                    className={`block text-base sm:text-lg font-semibold ${
-                      language === 'ar' ? 'tracking-normal' : 'tracking-[0.2em] uppercase'
-                    }`}
-                  >
-                    {t('hero.discoverMore')}
+                    <span
+                      className={`block text-base sm:text-lg font-semibold ${
+                        language === 'ar' ? 'tracking-normal' : 'tracking-[0.2em] uppercase'
+                      }`}
+                    >
+                      {t('hero.discoverMore')}
+                    </span>
+                    <span className="absolute left-0 right-0 bottom-5 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent transition-colors duration-300 group-hover:via-primary-pink/60" />
+                    <span className="absolute left-1/2 bottom-1 h-6 w-px -translate-x-1/2 bg-primary-pink/70 transition-colors duration-300 group-hover:bg-primary-pink" />
+                    <motion.svg 
+                      className="absolute left-1/2 bottom-[-6px] h-5 w-5 sm:h-6 sm:w-6 -translate-x-1/2 text-[#ff00b9]"
+                      fill="none" 
+                      strokeLinecap="round" 
+                      strokeLinejoin="round" 
+                      strokeWidth="2" 
+                      viewBox="0 0 24 24" 
+                      stroke="currentColor"
+                      animate={{ y: [0, 6, 0] }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                      }}
+                    >
+                      <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                    </motion.svg>
                   </span>
-                  <span className="absolute left-0 right-0 bottom-5 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent transition-colors duration-300 group-hover:via-primary-pink/60" />
-                  <span className="absolute left-1/2 bottom-1 h-6 w-px -translate-x-1/2 bg-primary-pink/70 transition-colors duration-300 group-hover:bg-primary-pink" />
-                  <motion.svg 
-                    className="absolute left-1/2 bottom-[-6px] h-5 w-5 sm:h-6 sm:w-6 -translate-x-1/2 text-[#ff00b9]"
-                    fill="none" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth="2" 
-                    viewBox="0 0 24 24" 
-                    stroke="currentColor"
-                    animate={{ y: [0, 6, 0] }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                  >
-                    <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                  </motion.svg>
-                </span>
                 </motion.div>
               </motion.div>
+              
               <motion.div 
                 className="order-1 sm:order-2 relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center"
               >
-              <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
-              <div className="relative flex items-center justify-center">
-                <div className="w-full">
-                  <Image 
-                    src="/Secondary logo.png" 
-                    alt="Gaming Plus KFUPM" 
-                    width={500}
-                    height={500}
-                    className="object-contain w-full h-auto hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
-                    priority
-                  />
+                <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
+                <div className="relative flex items-center justify-center">
+                  <div className="w-full">
+                    <Image 
+                      src="/Secondary logo.png" 
+                      alt="Gaming Plus KFUPM" 
+                      width={500}
+                      height={500}
+                      className="object-contain w-full h-auto hover:drop-shadow-[0_0_25px_rgba(236,1,68,0.5)] transition-all duration-500"
+                      priority
+                    />
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-                </motion.div>
-              </motion.div>
               </motion.div>
             </motion.a>
           </motion.div>
