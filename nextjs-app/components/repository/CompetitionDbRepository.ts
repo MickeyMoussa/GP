@@ -1,6 +1,6 @@
 import { CompetitionRepository } from "./CompetitionRepository";
 import { CompetitionFormData } from "../types/CompetitionFormData";
-import { supabase } from "../../../lib/supabase"; 
+import { supabase } from "@/lib/supabase";
 
 export class CompetitionDbRepository implements CompetitionRepository {
   async create(data: CompetitionFormData): Promise<void> {
