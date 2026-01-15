@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import Image from 'next/image';
+import NextImage from 'next/image';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
@@ -73,7 +73,7 @@ function TemplatePageContent() {
       }
       
       // Load the background image based on selected template language
-      const img = new Image();
+      const img = new window.Image();
       img.crossOrigin = "anonymous";
       
       // Create a promise to wait for image to load
@@ -341,7 +341,7 @@ function TemplatePageContent() {
                 {t('template.imageReady')}
               </h3>
               <div className="flex justify-center mb-6">
-                <Image
+                <NextImage
                   src={generatedImage}
                   alt="Generated Gaming Plus Image"
                   width={1200}

@@ -42,7 +42,11 @@ const subscribeToLanguage = (callback: () => void) => {
 };
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const language = useSyncExternalStore(subscribeToLanguage, getStoredLanguage, () => 'ar');
+  const language = useSyncExternalStore<Language>(
+    subscribeToLanguage,
+    getStoredLanguage,
+    getStoredLanguage
+  );
 
   const setLanguage = (lang: Language) => {
     if (typeof window === 'undefined') return;
