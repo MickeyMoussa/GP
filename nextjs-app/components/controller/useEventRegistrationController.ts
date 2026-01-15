@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from "react";
-import { EventRegistrationService } from"@/features/competition/services/EventRegistrationService ";
-import { EventRegistrationData } from "@/features/competition/repository/EventRegistrationDbRepository";
+import { EventRegistrationService } from "@/components/services/EventRegistrationService";
+import { EventRegistrationData } from "@/components/repository/EventRegistrationDbRepository";
 
 export function useEventRegistrationController() {
   const [loading, setLoading] = useState(false);

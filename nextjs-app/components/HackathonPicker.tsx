@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Track } from "../types/Track";
+import { Track } from "@/components/types/Track";
 
 type Props = {
   items: Track[];

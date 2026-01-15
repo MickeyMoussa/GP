@@ -2,14 +2,14 @@
 
 import { FormEvent, useState } from "react";
 
-import TextInput from "@/features/competition/components/TextInput";
-import Checkbox from "@/nextjs-app/components/Checkbox";
-import SubmitButton from "@/features/competition/components/SubmitButton";
-import HackathonPicker from "@/features/competition/components/HackathonPicker";
-import PhoneInput from "@/features/competition/components/PhoneInput";
-import SubmissionSuccess from "@/features/competition/components/SubmissionSuccess";
+import TextInput from "@/components/TextInput";
+import Checkbox from "@/components/Checkbox";
+import SubmitButton from "@/components/SubmitButton";
+import HackathonPicker from "@/components/HackathonPicker";
+import PhoneInput from "@/components/PhoneInput";
+import SubmissionSuccess from "@/components/SubmissionSuccess";
 
-import { EVENT_DATES } from "@/features/competition/constants/eventDates";
+import { EVENT_DATES } from "@/components/constants/eventDates";
 
 type EventRegistrationData = {
   firstName: string;

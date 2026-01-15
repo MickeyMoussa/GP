@@ -1,4 +1,4 @@
-import { Track } from "@/features/competition/types/Track";
+import { Track } from "@/components/types/Track";
 
 export const EVENT_DATES: Track[] = [
   {

@@ -38,7 +38,7 @@ export default function CompetitionForm({
     : [];
 
   const hasTeamCompetition = selectedCompetitions.some((id) =>
-  COMPETITIONS.find((c) => c.id === id)?.requiresTeam
+  COMPETITIONS.find((competition: Track) => competition.id === id)?.requiresTeam
 );
 
 
@@ -47,7 +47,6 @@ export default function CompetitionForm({
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    COMPETITIONS.find((competition: Track) => competition.id === id)?.requiresTeam
 
     const phone =
   String(formData.get("countryCode") || "") +

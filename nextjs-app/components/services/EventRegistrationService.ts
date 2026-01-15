@@ -1,7 +1,7 @@
 import {
   EventRegistrationData,
   EventRegistrationDbRepository,
-} from "@/features/competition/repository/EventRegistrationDbRepository";
+} from "@/components/repository/EventRegistrationDbRepository";
 
 export class EventRegistrationService {
   constructor(
