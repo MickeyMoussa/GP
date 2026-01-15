@@ -1,6 +1,6 @@
 'use client';
 
-import CompetitionForm from "@/features/competition/components/CompetitionForm";
+import CompetitionForm from "@/nextjs-app/components/CompetitionForm";
 import { useCompetitionController } from "@/features/competition/controller/useCompetitionController";
 
 export default function CompetitionPage() {

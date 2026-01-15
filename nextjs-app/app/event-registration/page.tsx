@@ -1,6 +1,6 @@
 'use client';
 
-import EventRegistrationForm from "@/features/competition/components/EventRegistrationForm";
+import EventRegistrationForm from "@/nextjs-app/components/EventRegistrationForm";
 import { useEventRegistrationController } from "@/features/competition/controller/useEventRegistrationController";
 
 export default function EventRegistrationPage() {

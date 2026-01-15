@@ -1,17 +1,16 @@
 'use client';
 
 import { FormEvent, useState } from "react";
-import { CompetitionFormData } from "../types/CompetitionFormData";
-import { COMPETITIONS } from "../constants/competitions";
-import Checkbox from "./Checkbox";
-import SubmitButton from "./SubmitButton";
-import TextInput from "./TextInput";
-import TeamMembers from "./TeamMembers";
-import TeamStatus from "./TeamStatus";
-import HackathonPicker from "./HackathonPicker";
-import { parseTeamMembers } from "../controller/parseTeamMembers";
-import PhoneInput from "./PhoneInput";
-import SubmissionSuccess from "./SubmissionSuccess";
+import { CompetitionFormData } from "@/components/types/CompetitionFormData";
+import { COMPETITIONS } from "@/components/constants/competitions";
+import Checkbox from "@/components/Checkbox";
+import SubmitButton from "@/components/SubmitButton";
+import TextInput from "@/components/TextInput";
+import TeamStatus from "@/components/TeamStatus";
+import HackathonPicker from "@/components/HackathonPicker";
+import PhoneInput from "@/components/PhoneInput";
+import SubmissionSuccess from "@/components/SubmissionSuccess";
+import type { Track } from "@/components/types/Track";
 
 type Props = {
   onSubmit: (data: CompetitionFormData) => void;
@@ -32,9 +31,9 @@ export default function CompetitionForm({
 
   const visibleCompetitions = gender
     ? COMPETITIONS.filter(
-        (c) =>
-          c.allowedGender === "both" ||
-          c.allowedGender === gender
+        (competition: Track) =>
+          competition.allowedGender === "both" ||
+          competition.allowedGender === gender
       )
     : [];
 
@@ -48,7 +47,7 @@ export default function CompetitionForm({
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const members = parseTeamMembers(formData);
+    COMPETITIONS.find((competition: Track) => competition.id === id)?.requiresTeam
 
     const phone =
   String(formData.get("countryCode") || "") +

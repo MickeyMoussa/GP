@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 
 import TextInput from "@/features/competition/components/TextInput";
-import Checkbox from "@/features/competition/components/Checkbox";
+import Checkbox from "@/nextjs-app/components/Checkbox";
 import SubmitButton from "@/features/competition/components/SubmitButton";
 import HackathonPicker from "@/features/competition/components/HackathonPicker";
 import PhoneInput from "@/features/competition/components/PhoneInput";
