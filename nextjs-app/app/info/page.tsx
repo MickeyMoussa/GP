@@ -19,6 +19,73 @@ const detailCard =
 const contentLayer = "relative z-10";
 const textShadow = "drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]";
 
+type TitleProps = {
+  title: string;
+  accent: string;
+  isRtl: boolean;
+};
+
+const PlusIcon = () => (
+  <span
+    className="inline-block h-7 w-7 shrink-0"
+    role="presentation"
+    aria-hidden
+    style={{
+      backgroundImage: 'url("/plus.svg")',
+      backgroundSize: "contain",
+      backgroundRepeat: "no-repeat",
+      backgroundPosition: "center",
+      filter: "drop-shadow(0 0 12px rgba(236,1,68,0.55))",
+    }}
+  />
+);
+
+const SectionTitle = ({ title, accent, isRtl }: TitleProps) => (
+  <div
+    className={`inline-flex items-center gap-3 ${
+      isRtl ? "justify-end text-right" : "justify-start text-left"
+    } ${contentLayer}`}
+    dir={isRtl ? "rtl" : "ltr"}
+  >
+    <span
+      className={`h-1 w-10 rounded-full ${
+        isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
+      } ${accent} bg-[length:200%_100%]`}
+    />
+    <span
+      className={`text-2xl sm:text-3xl font-extrabold text-white ${
+        isRtl ? "tracking-normal" : "uppercase tracking-[0.12em]"
+      } ${textShadow}`}
+      style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
+    >
+      {title}
+    </span>
+  </div>
+);
+
+const PanelTitle = ({ title, accent, isRtl }: TitleProps) => (
+  <div
+    className={`inline-flex items-center gap-3 ${
+      isRtl ? "justify-end text-right" : "justify-start text-left"
+    } ${contentLayer}`}
+    dir={isRtl ? "rtl" : "ltr"}
+  >
+    <span
+      className={`h-1 w-8 rounded-full ${
+        isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
+      } ${accent} bg-[length:200%_100%]`}
+    />
+    <span
+      className={`text-lg sm:text-xl font-extrabold text-white ${
+        isRtl ? "tracking-normal" : "uppercase tracking-[0.2em]"
+      } ${textShadow}`}
+      style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
+    >
+      {title}
+    </span>
+  </div>
+);
+
 const infoLabels = {
   about: { en: "About", ar: "معلومات عن" },
   eventDetails: { en: "Event Details", ar: "تفاصيل الحدث" },
@@ -112,67 +179,6 @@ export default function InfoPage() {
     minimumIntegerDigits: 2,
   });
 
-  const PlusIcon = () => (
-    <span
-      className="inline-block h-7 w-7 shrink-0"
-      role="presentation"
-      aria-hidden
-      style={{
-        backgroundImage: 'url("/plus.svg")',
-        backgroundSize: "contain",
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center",
-        filter: "drop-shadow(0 0 12px rgba(236,1,68,0.55))",
-      }}
-    />
-  );
-
-  const SectionTitle = ({ title, accent }: { title: string; accent: string }) => (
-    <div
-      className={`inline-flex items-center gap-3 ${
-        isRtl ? "justify-end text-right" : "justify-start text-left"
-      } ${contentLayer}`}
-      dir={isRtl ? "rtl" : "ltr"}
-    >
-      <span
-        className={`h-1 w-10 rounded-full ${
-          isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
-        } ${accent} bg-[length:200%_100%]`}
-      />
-      <span
-        className={`text-2xl sm:text-3xl font-extrabold text-white ${
-          isRtl ? "tracking-normal" : "uppercase tracking-[0.12em]"
-        } ${textShadow}`}
-        style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
-      >
-        {title}
-      </span>
-    </div>
-  );
-
-  const PanelTitle = ({ title, accent }: { title: string; accent: string }) => (
-    <div
-      className={`inline-flex items-center gap-3 ${
-        isRtl ? "justify-end text-right" : "justify-start text-left"
-      } ${contentLayer}`}
-      dir={isRtl ? "rtl" : "ltr"}
-    >
-      <span
-        className={`h-1 w-8 rounded-full ${
-          isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
-        } ${accent} bg-[length:200%_100%]`}
-      />
-      <span
-        className={`text-lg sm:text-xl font-extrabold text-white ${
-          isRtl ? "tracking-normal" : "uppercase tracking-[0.2em]"
-        } ${textShadow}`}
-        style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
-      >
-        {title}
-      </span>
-    </div>
-  );
-
   const patternSvg = encodeURIComponent(`
     <svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'>
       <rect width='80' height='80' fill='none'/>
@@ -265,6 +271,7 @@ export default function InfoPage() {
               <SectionTitle
                 title={visionTitle}
                 accent="from-[#ec0144] via-[#cb01b6] to-[#ff2491]"
+                isRtl={isRtl}
               />
               <p
                 className={`mt-4 text-lg sm:text-xl leading-8 text-gray-100/90 ${textAlign} ${textShadow}`}
@@ -284,6 +291,7 @@ export default function InfoPage() {
               <PanelTitle
                 title={pick(infoLabels.committees)}
                 accent="from-[#ff2491] to-[#cb01b6]"
+                isRtl={isRtl}
               />
 
               <ul className={`mt-6 space-y-4 ${textAlign}`}>
@@ -310,6 +318,7 @@ export default function InfoPage() {
               <PanelTitle
                 title={pick(infoLabels.eventDetails)}
                 accent="from-[#ec0144] via-[#cb01b6] to-[#ff2491]"
+                isRtl={isRtl}
               />
 
               <div className="mt-6 space-y-4">
@@ -359,6 +368,7 @@ export default function InfoPage() {
           <SectionTitle
             title={pick(infoLabels.goals)}
             accent="from-[#cb01b6] to-[#ec0144]"
+            isRtl={isRtl}
           />
 
           <div className="mt-8 relative">

@@ -3,13 +3,12 @@
 import { useEffect, useState } from "react";
 import BackgroundParticlesClient from "../../../components/BackgroundParticlesClient";
 import MinimalNavBar from "../../../components/MinimalNavBar";
-import { useLanguage, useTranslation } from "@/hooks/useLanguage";
+import { useLanguage } from "@/hooks/useLanguage";
 import clsx from "clsx";
 import Link from "next/link";
 
 export default function GGJAboutPage() {
   const { language } = useLanguage();
-  const { t } = useTranslation();
   const isArabic = language === 'ar';
   const [lowEffectMode, setLowEffectMode] = useState(false);
 

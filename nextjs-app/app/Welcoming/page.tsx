@@ -1,24 +1,36 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 import SearchableDropdown from '../../components/SearchableDropdown';
+import type { Member } from '@/lib/supabase';
 
 // Create a separate component that uses the translation hook
 function TemplatePageContent() {
   const { t, language } = useTranslation();
   const [name, setName] = useState('');
-  const [selectedMember, setSelectedMember] = useState<any>(null);
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [generatedImage, setGeneratedImage] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [templateLanguage, setTemplateLanguage] = useState<'ar' | 'en'>('ar'); // New state for template language
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const selectedDisplayName = selectedMember
+    ? language === 'ar'
+      ? `${selectedMember.Ar_First_Name || selectedMember.En_First_Name} ${selectedMember.Ar_Last_Name || selectedMember.En_Last_Name || ''}`.trim()
+      : `${selectedMember.En_First_Name} ${selectedMember.En_Last_Name || ''}`.trim()
+    : '';
+  const selectedRole = selectedMember
+    ? language === 'ar'
+      ? selectedMember.Ar_Role || selectedMember.En_Role || ''
+      : selectedMember.En_Role || selectedMember.Ar_Role || ''
+    : '';
 
   // Handle name and member selection from dropdown
-  const handleNameChange = (nameValue: string, memberData?: any) => {
+  const handleNameChange = (nameValue: string, memberData?: Member | null) => {
     setName(nameValue);
     setSelectedMember(memberData || null);
   };
@@ -92,8 +104,6 @@ function TemplatePageContent() {
       // Show both Arabic and English roles in both versions
       const arRole = selectedMember.Ar_Role;
       const enRole = selectedMember.En_Role;
-      
-      console.log('Display Data:', { displayName, arRole, enRole, selectedMember }); // Debug log
       
       // Set text rendering properties
       ctx.textBaseline = 'middle';
@@ -171,10 +181,10 @@ function TemplatePageContent() {
       ctx.fillText(name, canvas.width / 2, 180);
       
       // Add role text
-      if (selectedMember?.Role) {
+      if (selectedRole) {
         ctx.fillStyle = '#21d083';
         ctx.font = language === 'ar' ? 'bold 24px "mokhtar", "Cairo", Arial' : 'bold 24px "Sinter", Arial';
-        ctx.fillText(selectedMember.Role, canvas.width / 2, 220);
+        ctx.fillText(selectedRole, canvas.width / 2, 220);
       }
       
       const imageDataUrl = canvas.toDataURL('image/png');
@@ -279,10 +289,10 @@ function TemplatePageContent() {
                 <div className={`mt-3 p-3 bg-green-900/20 border border-green-500/30 rounded text-green-400 text-sm ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}>
-                  ✓ {language === 'ar' ? 'تم اختيار:' : 'Selected:'} {selectedMember.First_Name} {selectedMember.Last_Name}
-                  {selectedMember.Role && (
+                  ✓ {language === 'ar' ? 'تم اختيار:' : 'Selected:'} {selectedDisplayName}
+                  {selectedRole && (
                     <span className="block text-xs text-green-300 mt-1">
-                      {language === 'ar' ? 'الدور:' : 'Role:'} {selectedMember.Role}
+                      {language === 'ar' ? 'الدور:' : 'Role:'} {selectedRole}
                     </span>
                   )}
                 </div>
@@ -331,9 +341,12 @@ function TemplatePageContent() {
                 {t('template.imageReady')}
               </h3>
               <div className="flex justify-center mb-6">
-                <img
+                <Image
                   src={generatedImage}
                   alt="Generated Gaming Plus Image"
+                  width={1200}
+                  height={630}
+                  unoptimized
                   className="max-w-full h-auto rounded-lg shadow-xl border-2 border-accent-green/30"
                 />
               </div>

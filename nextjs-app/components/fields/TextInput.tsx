@@ -2,7 +2,7 @@
 
 import { useState, type InputHTMLAttributes } from "react";
 import clsx from "clsx";
-import { useLanguage, useTranslation } from "@/hooks/useLanguage";
+import { useLanguage } from "@/hooks/useLanguage";
 
 type Props = {
   label: string;
@@ -36,7 +36,6 @@ export default function TextInput({
   const [value, setValue] = useState("");
   const [touched, setTouched] = useState(false);
   const { language } = useLanguage();
-  const { t } = useTranslation();
   const isArabic = language === 'ar';
   const forceLTR = type === "email" || type === "tel" || type === "url";
   const inputDir = forceLTR ? "ltr" : isArabic ? "rtl" : "ltr";

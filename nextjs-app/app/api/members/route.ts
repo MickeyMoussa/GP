@@ -1,7 +1,25 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { supabase } from '../../../lib/supabase';
 
-export async function GET(request: NextRequest) {
+type CommitteeId = number | string;
+
+type MemberRow = {
+  Member_Id: number | string;
+  En_First_Name: string | null;
+  Ar_First_Name: string | null;
+  En_Last_Name: string | null;
+  Ar_Last_Name: string | null;
+  En_Role: string | null;
+  Ar_Role: string | null;
+  'Committee ID': CommitteeId | null;
+};
+
+type CommitteeRow = {
+  'Committe Id': CommitteeId;
+  Name: string | null;
+};
+
+export async function GET() {
   try {
     console.log('Starting to fetch members from API...');
     
@@ -29,8 +47,14 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch committee data separately
-    const committeeIds = [...new Set(result.data?.map(m => m["Committee ID"]).filter(Boolean))];
-    let committees: any[] = [];
+    const committeeIds = [
+      ...new Set(
+        (result.data as MemberRow[] | null | undefined)
+          ?.map((member) => member['Committee ID'])
+          .filter((id): id is CommitteeId => id !== null && id !== undefined) ?? []
+      ),
+    ];
+    let committees: CommitteeRow[] = [];
     
     if (committeeIds.length > 0) {
       const committeeResult = await supabase
@@ -42,12 +66,12 @@ export async function GET(request: NextRequest) {
         console.error('Committee fetch error:', committeeResult.error);
         // Continue without committee data
       } else {
-        committees = committeeResult.data || [];
+        committees = (committeeResult.data as CommitteeRow[] | null) || [];
       }
     }
 
     // Combine the data with proper typing
-    const membersWithCommittees = (result.data || []).map(member => ({
+    const membersWithCommittees = ((result.data as MemberRow[] | null) || []).map((member) => ({
       Member_Id: member.Member_Id,
       En_First_Name: member.En_First_Name,
       Ar_First_Name: member.Ar_First_Name,
@@ -56,7 +80,8 @@ export async function GET(request: NextRequest) {
       En_Role: member.En_Role,
       Ar_Role: member.Ar_Role,
       "Committee ID": member["Committee ID"],
-      Committee: committees.find(c => c["Committe Id"] === member["Committee ID"]) || null
+      Committee:
+        committees.find((committee) => committee['Committe Id'] === member['Committee ID']) || null,
     }));
 
     console.log('Successfully fetched members from API:', membersWithCommittees.length, 'records');
@@ -67,10 +92,10 @@ export async function GET(request: NextRequest) {
       count: membersWithCommittees.length
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('API error fetching members:', error);
     return NextResponse.json(
-      { error: `Connection error: ${error?.message || String(error)}` },
+      { error: `Connection error: ${error instanceof Error ? error.message : String(error)}` },
       { status: 500 }
     );
   }

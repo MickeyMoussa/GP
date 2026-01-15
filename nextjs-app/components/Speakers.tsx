@@ -6,7 +6,6 @@ import { FaTwitter, FaLinkedin, FaGlobe } from 'react-icons/fa';
 const SpeakerCard = ({ 
   name, 
   title, 
-  bio, 
   image, 
   track,
   social,
@@ -14,7 +13,6 @@ const SpeakerCard = ({
 }: { 
   name: string; 
   title: string; 
-  bio: string; 
   image?: string; 
   track: 'game-dev' | 'content' | 'general';
   social: { twitter?: string; linkedin?: string; website?: string; };
@@ -200,7 +198,13 @@ export default function Speakers() {
             نخبة من الخبراء والمتخصصين في مجال صناعة وتطوير الألعاب
           </p>
         </motion.div>
-        
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {speakers.map((speaker, index) => (
+            <SpeakerCard key={speaker.name} {...speaker} delay={index * 0.08} />
+          ))}
+        </div>
+
        
         <motion.div 
           className="text-center mt-12"

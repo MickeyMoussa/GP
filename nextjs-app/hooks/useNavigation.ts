@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from './useLanguage';
 
 export const useNavigation = () => {
@@ -10,14 +10,17 @@ export const useNavigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
   // Main navigation links used for the header
-  const navLinks = [
-    { title: t('nav.home'), href: "/", id: "hero" },
-    { title: t('nav.about'), href: "#about", id: "about" },
-    { title: t('nav.whyGaming'), href: "#why-gaming", id: "why-gaming" },
-    { title: t('nav.eventGoals'), href: "#event-goals", id: "event-goals" },
-    { title: t('nav.tracks'), href: "#game-dev", id: "game-dev" },
-    { title: t('nav.contact'), href: "#contact", id: "contact" },
-  ];
+  const navLinks = useMemo(
+    () => [
+      { title: t('nav.home'), href: "/", id: "hero" },
+      { title: t('nav.about'), href: "#about", id: "about" },
+      { title: t('nav.whyGaming'), href: "#why-gaming", id: "why-gaming" },
+      { title: t('nav.eventGoals'), href: "#event-goals", id: "event-goals" },
+      { title: t('nav.tracks'), href: "#game-dev", id: "game-dev" },
+      { title: t('nav.contact'), href: "#contact", id: "contact" },
+    ],
+    [t]
+  );
   
   // Enhanced scroll event handler to update progress and active section
   useEffect(() => {
@@ -26,8 +29,6 @@ export const useNavigation = () => {
     
     // Define a more accurate threshold for section detection
     const SECTION_THRESHOLD = 100; // pixels from top of viewport
-    const SECTION_VISIBILITY_THRESHOLD = 0.3; // 30% of section height must be visible
-    
     // Function to calculate which section is most visible in the viewport
     const calculateMostVisibleSection = () => {
       const sections = navLinks.map(link => link.id);

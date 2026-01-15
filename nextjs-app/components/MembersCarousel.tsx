@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Member {
@@ -20,16 +21,10 @@ interface Committee {
 
 interface MembersCarouselProps {
   committee: Committee;
-  onCommitteeChange?: () => void;
 }
 
-export function MembersCarousel({ committee, onCommitteeChange }: MembersCarouselProps) {
+export function MembersCarousel({ committee }: MembersCarouselProps) {
   const [memberCarouselIndex, setMemberCarouselIndex] = useState(0);
-
-  // Reset carousel when committee changes
-  useEffect(() => {
-    setMemberCarouselIndex(0);
-  }, [committee.name]);
 
   const handleMemberPrev = () => {
     setMemberCarouselIndex((prev) => {
@@ -169,16 +164,20 @@ export function MembersCarousel({ committee, onCommitteeChange }: MembersCarouse
                     style={{ borderColor: committee.color + '80' }}
                   >
                     <div className="w-36 h-36 mx-auto mb-4 relative">
-                      <img 
-                        src="/Pixel Circle.png" 
-                        alt="pixel background" 
-                        className="w-full h-full object-contain absolute inset-0"
+                      <Image
+                        src="/Pixel Circle.png"
+                        alt="pixel background"
+                        fill
+                        sizes="144px"
+                        className="object-contain"
                         style={{ filter: `drop-shadow(0 0 15px ${committee.color}60)` }}
                       />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <img 
+                        <Image
                           src="/portrait.png"
                           alt={member.name}
+                          width={160}
+                          height={160}
                           className="w-40 h-40 rounded-full object-cover"
                         />
                       </div>
@@ -202,9 +201,9 @@ export function MembersCarousel({ committee, onCommitteeChange }: MembersCarouse
                           className="transition-all hover:scale-110"
                         >
                           {social.platform === 'linkedin' ? (
-                            <img src="/linkedin.png" alt="LinkedIn" className="w-5 h-5" />
+                            <Image src="/linkedin.png" alt="LinkedIn" width={20} height={20} />
                           ) : (
-                            <img src="/twitter.png" alt="Twitter" className="w-5 h-5" />
+                            <Image src="/twitter.png" alt="Twitter" width={20} height={20} />
                           )}
                         </a>
                       ))}

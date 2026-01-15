@@ -11,7 +11,7 @@ import NotesInput from "@/components/fields/NotesInput";
 import Checkbox from "@/components/fields/Checkbox";
 import SubmitButton from "@/components/fields/SubmitButton";
 import TextInput from "@/components/fields/TextInput";
-import { useLanguage, useTranslation } from "@/hooks/useLanguage";
+import { useLanguage } from "@/hooks/useLanguage";
 
 const BackgroundParticlesClient = dynamic(
   () => import("@/components/BackgroundParticlesClient"),
@@ -27,7 +27,6 @@ const COMPETITIONS = [
 
 export default function CompetitionPage() {
   const { language } = useLanguage();
-  const { t } = useTranslation();
   const isArabic = language === "ar";
   const [lowEffectMode, setLowEffectMode] = useState(false);
 

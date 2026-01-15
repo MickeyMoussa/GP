@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
@@ -67,16 +68,20 @@ export default function MembersPage() {
             <div className="max-w-sm mx-auto">
               <div className="glass-card p-6" style={{ position: 'relative', zIndex: 1 }}>
                 <div className="w-40 h-40 mx-auto mb-6 relative">
-                  <img 
-                    src="/Pixel Circle.png" 
-                    alt="pixel background" 
-                    className="w-full h-full object-contain absolute inset-0"
+                  <Image
+                    src="/Pixel Circle.png"
+                    alt="pixel background"
+                    fill
+                    sizes="160px"
+                    className="object-contain"
                     style={{ filter: 'drop-shadow(0 0 20px #21D08360)' }}
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <img 
+                    <Image
                       src="/portrait.png"
                       alt="Salman Aladwan"
+                      width={192}
+                      height={192}
                       className="w-48 h-48 rounded-full object-cover"
                     />
                   </div>
@@ -94,7 +99,7 @@ export default function MembersPage() {
           <CommitteesCarousel onSelectCommittee={setSelectedCommittee} />
           
           {selectedCommittee && selectedCommittee.members.length > 0 && (
-            <MembersCarousel committee={selectedCommittee} />
+            <MembersCarousel key={selectedCommittee.name} committee={selectedCommittee} />
           )}
         </div>
       </div>

@@ -27,7 +27,7 @@ export function useCompetitionController() {
 
       await service.submitCompetition(data);
       setSuccess(true);
-    } catch (e) {
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

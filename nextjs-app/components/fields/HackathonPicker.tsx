@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { Info, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation, useLanguage } from "@/hooks/useLanguage";
 
@@ -32,17 +32,12 @@ export default function HackathonPicker({
   const isArabic = language === "ar";
   const [modalTrackId, setModalTrackId] = useState<string | null>(null);
   const [isModalAnimating, setIsModalAnimating] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  // Mount check for portal
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const canUseDOM = typeof document !== "undefined";
 
   // Navigate using functional state update to always get latest value
-  const handleNavigatePrev = () => {
+  const handleNavigatePrev = useCallback(() => {
     setModalTrackId((currentId) => {
       if (!currentId) return null;
       const currentIndex = hackathons.findIndex((h) => h.id === currentId);
@@ -50,9 +45,9 @@ export default function HackathonPicker({
       const newIndex = (currentIndex - 1 + hackathons.length) % hackathons.length;
       return hackathons[newIndex].id;
     });
-  };
+  }, [hackathons]);
 
-  const handleNavigateNext = () => {
+  const handleNavigateNext = useCallback(() => {
     setModalTrackId((currentId) => {
       if (!currentId) return null;
       const currentIndex = hackathons.findIndex((h) => h.id === currentId);
@@ -60,7 +55,7 @@ export default function HackathonPicker({
       const newIndex = (currentIndex + 1) % hackathons.length;
       return hackathons[newIndex].id;
     });
-  };
+  }, [hackathons]);
 
   // Open modal with animation
   const openModal = (trackId: string) => {
@@ -89,11 +84,19 @@ export default function HackathonPicker({
           break;
         case "ArrowLeft":
           e.preventDefault();
-          isArabic ? handleNavigateNext() : handleNavigatePrev();
+          if (isArabic) {
+            handleNavigateNext();
+          } else {
+            handleNavigatePrev();
+          }
           break;
         case "ArrowRight":
           e.preventDefault();
-          isArabic ? handleNavigatePrev() : handleNavigateNext();
+          if (isArabic) {
+            handleNavigatePrev();
+          } else {
+            handleNavigateNext();
+          }
           break;
       }
     };
@@ -104,7 +107,7 @@ export default function HackathonPicker({
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [modalTrackId, isArabic]);
+  }, [modalTrackId, isArabic, handleNavigateNext, handleNavigatePrev]);
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -197,12 +200,20 @@ export default function HackathonPicker({
                 onTouchEnd={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  isArabic ? handleNavigateNext() : handleNavigatePrev();
+                  if (isArabic) {
+                    handleNavigateNext();
+                  } else {
+                    handleNavigatePrev();
+                  }
                 }}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  isArabic ? handleNavigateNext() : handleNavigatePrev();
+                  if (isArabic) {
+                    handleNavigateNext();
+                  } else {
+                    handleNavigatePrev();
+                  }
                 }}
                 className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none"
                 aria-label={isArabic ? "المسار السابق" : "Previous track"}
@@ -216,12 +227,20 @@ export default function HackathonPicker({
                 onTouchEnd={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  isArabic ? handleNavigatePrev() : handleNavigateNext();
+                  if (isArabic) {
+                    handleNavigatePrev();
+                  } else {
+                    handleNavigateNext();
+                  }
                 }}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  isArabic ? handleNavigatePrev() : handleNavigateNext();
+                  if (isArabic) {
+                    handleNavigatePrev();
+                  } else {
+                    handleNavigateNext();
+                  }
                 }}
                 className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none"
                 aria-label={isArabic ? "المسار التالي" : "Next track"}
@@ -360,7 +379,6 @@ export default function HackathonPicker({
                     ? "border-[#ec0144] bg-gradient-to-br from-[#ec0144]/10 to-[#cb01b6]/10 shadow-[0_0_30px_-10px_rgba(236,1,68,0.4)]"
                     : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/8 active:scale-[0.98]"
                 )}
-                aria-pressed={isSelected}
                 role="radio"
                 aria-checked={isSelected}
                 tabIndex={index === 0 || isSelected ? 0 : -1}
@@ -426,7 +444,7 @@ export default function HackathonPicker({
       )}
 
       {/* Render modal in portal to ensure it's at viewport level */}
-      {mounted && modalContent && createPortal(modalContent, document.body)}
+      {canUseDOM && modalContent && createPortal(modalContent, document.body)}
     </section>
   );
 }

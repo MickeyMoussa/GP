@@ -6,7 +6,7 @@ import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 
 function RegistrationClosedContent() {
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
 
   return (
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative">

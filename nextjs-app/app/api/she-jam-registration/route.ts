@@ -19,12 +19,12 @@ export async function POST(request: Request) {
       (field) => typeof payload[field] !== 'string' || payload[field].trim() === ''
     );
 
-    // if (missingField) {
-    //   return NextResponse.json(
-    //     { error: `Missing or invalid field: ${missingField}` },
-    //     { status: 400 }
-    //   );
-    // }
+    if (missingField) {
+      return NextResponse.json(
+        { error: `Missing or invalid field: ${missingField}` },
+        { status: 400 }
+      );
+    }
 
     // Validate email format
     if (!emailPattern.test(payload.email)) {

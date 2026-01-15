@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useMemo, useState, type SVGProps } from 'react';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../../components/MinimalNavBar';
@@ -68,11 +69,10 @@ const segmentLabels: Record<LanguageKey, Record<SegmentCode, string>> = {
 const isSegmentCode = (value: string | null): value is SegmentCode =>
   !!value && Object.prototype.hasOwnProperty.call(segmentImageFiles.ar, value);
 
-const IconSpark = (props: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-    <path d="M12 2l1.9 5.2L19 9l-5.1 1.8L12 16l-1.9-5.2L5 9l5.1-1.8L12 2z" />
-  </svg>
-);
+type ShareNavigator = Navigator & {
+  canShare?: (data?: ShareData) => boolean;
+  share?: (data?: ShareData) => Promise<void>;
+};
 
 const IconShare = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
@@ -153,9 +153,10 @@ function ResultContent() {
     setActionError(null);
     try {
       if (typeof navigator === 'undefined') return;
+      const shareNavigator = navigator as ShareNavigator;
       const canShareFiles =
-        'canShare' in navigator &&
-        (navigator as any).canShare?.({
+        typeof shareNavigator.canShare === 'function' &&
+        shareNavigator.canShare({
           files: [new File(['x'], 'x.png', { type: 'image/png' })],
         });
 
@@ -163,12 +164,12 @@ function ResultContent() {
         const response = await fetch(imageUrl);
         const blob = await response.blob();
         const file = new File([blob], `${segmentCode || 'result'}.png`, { type: blob.type || 'image/png' });
-        await navigator.share({ files: [file], title: 'نتيجتي', text: 'شوف نوع اللاعب عندي' });
+        await shareNavigator.share?.({ files: [file], title: 'نتيجتي', text: 'شوف نوع اللاعب عندي' });
         return;
       }
 
-      if (navigator.share) {
-        await navigator.share({ title: 'نتيجتي', text: 'شوف نوع اللاعب عندي', url: currentUrl });
+      if (typeof shareNavigator.share === 'function') {
+        await shareNavigator.share({ title: 'نتيجتي', text: 'شوف نوع اللاعب عندي', url: currentUrl });
         return;
       }
 
@@ -223,9 +224,11 @@ function ResultContent() {
                 <div className="w-full lg:w-[52%]">
                   <div className="relative rounded-3xl border border-white/10 bg-black/40 p-2 sm:p-6 shadow-[0_25px_70px_-30px_rgba(236,1,68,0.7)]">
                     <div className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-br from-[#ec0144]/30 via-transparent to-[#cb01b6]/30 blur-xl opacity-70" />
-                    <img
+                    <Image
                       src={imageUrl}
                       alt={displayLabel}
+                      width={1200}
+                      height={675}
                       className="relative w-full rounded-2xl"
                     />
                   </div>

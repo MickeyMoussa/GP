@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 export default function SubmissionSuccess() {
   return (
     <div className="
@@ -19,9 +21,11 @@ export default function SubmissionSuccess() {
         max-w-md w-full
         text-white
       ">
-        <img
+        <Image
           src="/logo.png"
           alt="Event Logo"
+          width={160}
+          height={160}
           className="mx-auto w-40 h-auto"
         />
 
@@ -37,4 +41,3 @@ export default function SubmissionSuccess() {
     </div>
   );
 }
-

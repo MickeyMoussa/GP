@@ -20,7 +20,7 @@ export function useEventRegistrationController() {
       await service.register(data);
 
       setSuccess(true);
-    } catch (err) {
+    } catch {
       setError("Failed to submit event registration");
     } finally {
       setLoading(false);

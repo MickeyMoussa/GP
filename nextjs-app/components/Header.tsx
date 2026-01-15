@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { FaBars, FaMars, FaVenus } from 'react-icons/fa';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -122,26 +123,16 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [createAttended, setCreateAttended] = useState('');
   const [createStatus, setCreateStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [createFeedback, setCreateFeedback] = useState('');
+  const storageKey = 'gamingplus-account';
   const [profile, setProfile] = useState<{
     fullName: string;
     email: string;
     gamerType: string | null;
     gamerCode: string | null;
-  } | null>(null);
-  const storageKey = 'gamingplus-account';
-  const [mounted, setMounted] = useState(false);
-  const modalRef = useRef<HTMLDivElement | null>(null);
-  const signInEmailRef = useRef<HTMLInputElement | null>(null);
-  const createFirstNameRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+  } | null>(() => {
+    if (typeof window === 'undefined') return null;
     const stored = window.localStorage.getItem(storageKey);
-    if (!stored) return;
+    if (!stored) return null;
     try {
       const parsed = JSON.parse(stored) as {
         fullName?: string;
@@ -149,20 +140,24 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         gamerType?: string | null;
         gamerCode?: string | null;
       };
-      if (parsed?.email) {
-        const gamerType = parsed.gamerType ?? null;
-        setProfile({
-          fullName: parsed.fullName || parsed.email,
-          email: parsed.email,
-          gamerType,
-          gamerCode: resolveGamerCode(gamerType, parsed.gamerCode ?? null),
-        });
-      }
+      if (!parsed?.email) return null;
+      const gamerType = parsed.gamerType ?? null;
+      return {
+        fullName: parsed.fullName || parsed.email,
+        email: parsed.email,
+        gamerType,
+        gamerCode: resolveGamerCode(gamerType, parsed.gamerCode ?? null),
+      };
     } catch (error) {
       console.error('Failed to restore account', error);
       window.localStorage.removeItem(storageKey);
+      return null;
     }
-  }, []);
+  });
+  const canUseDOM = typeof document !== 'undefined';
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const signInEmailRef = useRef<HTMLInputElement | null>(null);
+  const createFirstNameRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -566,9 +561,16 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         aria-label={buttonLabel}
         className="flex items-center justify-center text-white transition-transform duration-200 hover:scale-105"
       >
-        <img src="/icons8-account-48.png" alt="" className="h-10 w-10" aria-hidden="true" />
+        <Image
+          src="/icons8-account-48.png"
+          alt=""
+          width={40}
+          height={40}
+          className="h-10 w-10"
+          aria-hidden="true"
+        />
       </button>
-      {mounted
+      {canUseDOM
         ? createPortal(
             <AnimatePresence>
               {isOpen && (
@@ -1095,10 +1097,12 @@ const MobileMenu = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            <img 
+            <Image
               src="/gaming-plus-kfupm-logo.png"
-              alt="Gaming Plus KFUPM Logo" 
-              className="h-10 "
+              alt="Gaming Plus KFUPM Logo"
+              width={160}
+              height={40}
+              className="h-10 w-auto"
             />
           </motion.div>
           

@@ -9,7 +9,7 @@ type Props = {
 };
 
 export default function SuccessMessage({ title, message, onReset }: Props) {
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
   const isArabic = language === 'ar';
 
   return (

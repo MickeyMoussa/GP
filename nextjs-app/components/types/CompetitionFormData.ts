@@ -1,5 +1,3 @@
-import { TeamMember } from "./TeamMember";
-
 export type CompetitionFormData = {
   fullName: string;
   gender: "male" | "female";

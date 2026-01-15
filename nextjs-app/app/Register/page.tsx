@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
-import { LanguageProvider, useTranslation, useLanguage } from '../../hooks/useLanguage';
+import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 
 // Form data interface
@@ -115,34 +115,6 @@ const teamOptions = {
   ]
 };
 
-// Team name mapping for dynamic questions
-const teamNameMapping = {
-  ar: {
-    'التقنية': 'التقنية',
-    'المعرض والفعاليات':'المعرض والفعاليات',
-    'المسابقات والمسرح': 'المسابقات والمسرح',
-    'مكتب إدارة المشروع': 'مكتب إدارة المشروع',
-    'العمليات واللوجستيات': 'العمليات واللوجستيات',
-    'العلاقات العامة': 'العلاقات العامة',
-    'التسويق والإعلام': 'التسويق والإعلام'
-  },
-  en: {
-    'Tech': 'Tech',
-    'Exhibitions and Activities': 'Exhibitions and Activities',
-    'Competition and Stage': 'Competition and Stage',
-    'Project Management Offic': 'Project Management Offic',
-    'Operations and Logistics': 'Operations and Logistics',
-    'Public Relations': 'Public Relations',
-    'Marketing and Media': 'Marketing and Media'
-  }
-};
-
-// Gaming events attendance options
-const gamingEventsOptions = {
-  ar: ['نعم', 'لا'],
-  en: ['Yes', 'No']
-};
-
 // Current team status options
 const currentTeamOptions = {
   ar: ['نعم', 'لا'],
@@ -169,23 +141,11 @@ const validatePhoneNumber = (phone: string): boolean => {
 
 // Registration form component
 function RegistrationFormContent() {
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
   const router = useRouter();
   
   // Registration status - set to true to close registration
   const isRegistrationClosed = true;
-
-  // Redirect to registration closed page if registration is closed
-  useEffect(() => {
-    if (isRegistrationClosed) {
-      router.push('/registration-closed');
-    }
-  }, [router, isRegistrationClosed]);
-
-  // If registration is closed, return null to prevent flash of content
-  if (isRegistrationClosed) {
-    return null;
-  }
 
   const [currentPart, setCurrentPart] = useState(1);
   const [errors, setErrors] = useState<ValidationErrors>({});
@@ -227,6 +187,18 @@ function RegistrationFormContent() {
     stageTeamManagement: '',
     hackathonParticipation: ''
   });
+
+  // Redirect to registration closed page if registration is closed
+  useEffect(() => {
+    if (isRegistrationClosed) {
+      router.push('/registration-closed');
+    }
+  }, [router, isRegistrationClosed]);
+
+  // If registration is closed, return null to prevent flash of content
+  if (isRegistrationClosed) {
+    return null;
+  }
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -273,21 +245,6 @@ function RegistrationFormContent() {
     }
     
     return allTeams.filter(team => !selectedTeams.includes(team));
-  };
-
-  // Helper function to get dynamic question text
-  const getChoiceQuestionText = (choice: 'first' | 'second' | 'third', teamName: string) => {
-    const choiceText = {
-      first: 'الأولى',
-      second: 'الثانية', 
-      third: 'الثالثة'
-    };
-    
-    if (teamName) {
-      return `لماذا اخترت لجنة ${teamName} كرغبة ${choiceText[choice]}؟`;
-    } else {
-      return `لماذا اخترت هذا كرغبة ${choiceText[choice]}؟`;
-    }
   };
 
   // Validation for Part 1 (Personal Information)
@@ -449,8 +406,6 @@ function RegistrationFormContent() {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-
-  const validateForm = validatePart1;
 
   const handleNextPart = () => {
     if (validatePart1()) {

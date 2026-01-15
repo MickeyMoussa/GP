@@ -43,7 +43,6 @@ const initialState: FormState = {
   termsAccepted: false,
 };
 
-const countryCodes = ['+966', '+971', '+973', '+965', '+974', '+968', '+962', '+961', '+20', '+1', '+44'];
 
 export default function SheJamRegistrationPage() {
   const { language } = useTranslation();

@@ -11,7 +11,7 @@ import DateCard from "@/components/fields/DateCard";
 import Checkbox from "@/components/fields/Checkbox";
 import SubmitButton from "@/components/fields/SubmitButton";
 import SuccessMessage from "@/components/fields/SuccessMessage";
-import { useLanguage, useTranslation } from "@/hooks/useLanguage";
+import { useLanguage } from "@/hooks/useLanguage";
 
 const BackgroundParticlesClient = dynamic(
   () => import("@/components/BackgroundParticlesClient"),
@@ -29,7 +29,6 @@ const DATES: DateItem[] = [
 
 export default function EventRegistrationForm() {
   const { language } = useLanguage();
-  const { t } = useTranslation();
   const isArabic = language === "ar";
   const [lowEffectMode, setLowEffectMode] = useState(false);
 

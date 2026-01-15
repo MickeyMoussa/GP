@@ -44,7 +44,11 @@ export default function Hero() {
   };
 
   return(
-    <section id="hero" className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden py-8 sm:py-0">
+    <section
+      ref={sectionRef}
+      id="hero"
+      className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden py-8 sm:py-0"
+    >
       {/* Simplified background elements */}
       <div className="absolute top-0 left-0 w-full h-full opacity-5 z-0">
         <div className="absolute top-[15%] left-[10%] w-32 h-32 sm:w-48 md:w-64 sm:h-48 md:h-64 rounded-full bg-primary-pink blur-[60px] sm:blur-[120px]" />

@@ -1256,3 +1256,5 @@ const QuestionCard = memo(({ question, value, onChange, language, error }: Quest
     </div>
   );
 });
+
+QuestionCard.displayName = 'QuestionCard';

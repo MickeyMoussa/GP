@@ -7,7 +7,6 @@ import Checkbox from "@/components/Checkbox";
 import SubmitButton from "@/components/SubmitButton";
 import HackathonPicker from "@/components/HackathonPicker";
 import PhoneInput from "@/components/PhoneInput";
-import SubmissionSuccess from "@/components/SubmissionSuccess";
 
 import { EVENT_DATES } from "@/components/constants/eventDates";
 

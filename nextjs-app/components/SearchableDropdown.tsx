@@ -7,19 +7,18 @@ import { useTranslation } from '../hooks/useLanguage';
 
 interface SearchableDropdownProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, member?: Member | null) => void;
   placeholder?: string;
 }
 
 export default function SearchableDropdown({ value, onChange, placeholder }: SearchableDropdownProps) {
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState(value);
   const [members, setMembers] = useState<Member[]>([]);
   const [filteredMembers, setFilteredMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch members from API endpoint
@@ -47,9 +46,9 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
         setMembers(result.data);
         setError(null);
 
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('Error fetching members:', error);
-        setError(`Failed to load members: ${error?.message || String(error)}`);
+        setError(`Failed to load members: ${error instanceof Error ? error.message : String(error)}`);
         setMembers([]);
       } finally {
         setLoading(false);
@@ -97,8 +96,7 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
     const fullName = `${firstName}${lastName ? ` ${lastName}` : ''}`;
     
     setSearchTerm(fullName);
-    setSelectedMember(m);
-    onChange(fullName);
+    onChange(fullName, m);
     setIsOpen(false);
   };
 
@@ -112,22 +110,13 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
       const fullName = `${firstName}${lastName ? ` ${lastName}` : ''}`;
       return fullName === v;
     });
-    setSelectedMember(matchingMember || null);
-    onChange(v);
+    onChange(v, matchingMember || null);
     setIsOpen(true);
   };
 
   const handleInputFocus = () => {
     setIsOpen(true);
   };
-
-  // Store selected member in parent component
-  useEffect(() => {
-    if (selectedMember && onChange) {
-      // Pass the selected member data to parent
-      (onChange as any)(searchTerm, selectedMember);
-    }
-  }, [selectedMember]);
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -224,7 +213,7 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
               <div className={`px-4 py-3 text-gray-400 ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
                 {searchTerm ? (
                   <>
-                    {language === 'ar' ? 'لا توجد نتائج لـ' : 'No results for'} "{searchTerm}"
+                    {language === 'ar' ? 'لا توجد نتائج لـ' : 'No results for'} &quot;{searchTerm}&quot;
                     <div className="text-xs mt-1">
                       Total members in database: {members.length}
                     </div>

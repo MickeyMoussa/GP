@@ -1,11 +1,5 @@
 "use client";
-import React, {
-  CSSProperties,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 
 type Lang = "ar" | "en";
 type Size = "sm" | "md" | "lg";
@@ -89,7 +83,9 @@ export default function FlipCountdown({
     window.addEventListener("orientationchange", recalc);
 
     // Safari/iOS: recalc after webfonts load
-    (document as any).fonts?.ready?.then?.(recalc);
+    if ("fonts" in document) {
+      document.fonts.ready.then(recalc);
+    }
 
     recalc();
 
@@ -105,9 +101,9 @@ export default function FlipCountdown({
   const currentLabels = labels[lang];
   const direction = rtl !== undefined ? rtl : lang === "ar";
 
-  const styleVars: CSSProperties = {
-    ["--gp-a" as any]: accent.from,
-    ["--gp-b" as any]: accent.to,
+  const styleVars: CSSProperties & { "--gp-a": string; "--gp-b": string } = {
+    "--gp-a": accent.from,
+    "--gp-b": accent.to,
     // reserve correct height so nothing clips when scaled
     height: autoFit ? rowH * scale : undefined,
   };
@@ -242,22 +238,23 @@ function Colon() {
 function FlipCard({ value }: { value: string }) {
   const [prev, setPrev] = useState(value);
   const [flipping, setFlipping] = useState(false);
-  const first = useRef(true);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      setPrev(value);
-      return;
-    }
-    if (value !== prev) {
+    if (value === prev) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const frame = requestAnimationFrame(() => {
       setFlipping(true);
-      const t = setTimeout(() => {
+      timer = setTimeout(() => {
         setPrev(value);
         setFlipping(false);
       }, 600);
-      return () => clearTimeout(t);
-    }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
   }, [value, prev]);
 
   return (

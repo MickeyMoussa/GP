@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 
 export type Language = 'ar' | 'en';
 
@@ -10,21 +16,43 @@ interface LanguageContextType {
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LANGUAGE_STORAGE_KEY = 'language';
+const LANGUAGE_EVENT = 'gamingplus-language-change';
+
+const getStoredLanguage = (): Language => {
+  if (typeof window === 'undefined') return 'ar';
+  const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language | null;
+  return stored === 'ar' || stored === 'en' ? stored : 'ar';
+};
+
+const subscribeToLanguage = (callback: () => void) => {
+  if (typeof window === 'undefined') return () => undefined;
+  const handler = (event?: Event) => {
+    if (event && 'key' in event && event.key && event.key !== LANGUAGE_STORAGE_KEY) {
+      return;
+    }
+    callback();
+  };
+  window.addEventListener('storage', handler as EventListener);
+  window.addEventListener(LANGUAGE_EVENT, handler as EventListener);
+  return () => {
+    window.removeEventListener('storage', handler as EventListener);
+    window.removeEventListener(LANGUAGE_EVENT, handler as EventListener);
+  };
+};
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('ar');
+  const language = useSyncExternalStore(subscribeToLanguage, getStoredLanguage, () => 'ar');
+
+  const setLanguage = (lang: Language) => {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+    window.dispatchEvent(new Event(LANGUAGE_EVENT));
+  };
 
   useEffect(() => {
-    // Load language from localStorage on mount
-    const savedLanguage = localStorage.getItem('language') as Language;
-    if (savedLanguage && (savedLanguage === 'ar' || savedLanguage === 'en')) {
-      setLanguage(savedLanguage);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Save language to localStorage and update document direction
-    localStorage.setItem('language', language);
+    if (typeof document === 'undefined') return;
+    // Update document direction
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = language;
     document.documentElement.setAttribute('translate', 'no');

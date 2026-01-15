@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
@@ -9,12 +10,34 @@ import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 function SuccessPageContent() {
   const { language } = useTranslation();
   const [showConfetti, setShowConfetti] = useState(false);
+  const [confettiPieces, setConfettiPieces] = useState<
+    Array<{ left: number; color: string; rotate: number; duration: number; delay: number }>
+  >([]);
+  const [viewportHeight, setViewportHeight] = useState(0);
 
   useEffect(() => {
-    // Trigger confetti animation on page load
-    setShowConfetti(true);
-    const timer = setTimeout(() => setShowConfetti(false), 3000);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const frame = requestAnimationFrame(() => {
+      // Trigger confetti animation on page load
+      setShowConfetti(true);
+      setViewportHeight(window.innerHeight + 10);
+      setConfettiPieces(
+        Array.from({ length: 50 }, (_, i) => ({
+          left: Math.random() * 100,
+          color: i % 3 === 0 ? '#ec0144' : i % 3 === 1 ? '#00d4ff' : '#00ff88',
+          rotate: 360 * Math.random(),
+          duration: 2 + Math.random() * 2,
+          delay: Math.random() * 0.5,
+        }))
+      );
+      timer = setTimeout(() => setShowConfetti(false), 3000);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
   }, []);
 
   return (
@@ -25,24 +48,24 @@ function SuccessPageContent() {
       {/* Confetti Animation */}
       {showConfetti && (
         <div className="fixed inset-0 z-20 pointer-events-none">
-          {[...Array(50)].map((_, i) => (
+          {confettiPieces.map((piece, i) => (
             <motion.div
               key={i}
               className="absolute w-3 h-3 bg-primary-pink rounded-full"
               style={{
-                left: `${Math.random() * 100}%`,
-                backgroundColor: i % 3 === 0 ? '#ec0144' : i % 3 === 1 ? '#00d4ff' : '#00ff88',
+                left: `${piece.left}%`,
+                backgroundColor: piece.color,
               }}
               initial={{ y: -10, opacity: 1, scale: 0 }}
               animate={{ 
-                y: window.innerHeight + 10, 
+                y: viewportHeight, 
                 opacity: 0, 
                 scale: 1,
-                rotate: 360 * Math.random()
+                rotate: piece.rotate
               }}
               transition={{ 
-                duration: 2 + Math.random() * 2,
-                delay: Math.random() * 0.5,
+                duration: piece.duration,
+                delay: piece.delay,
                 ease: "easeOut"
               }}
             />
@@ -140,13 +163,13 @@ function SuccessPageContent() {
               ) : (
                 <>
                   <p>
-                    🎮 Your application will be reviewed by the Gaming+ team and we'll contact you soon
+                    🎮 Your application will be reviewed by the Gaming+ team and we&apos;ll contact you soon
                   </p>
                   <p>
                     📧 Make sure to check your email regularly for updates
                   </p>
                   <p>
-                    🌟 We're excited about the possibility of you joining the Gaming+ team
+                    🌟 We&apos;re excited about the possibility of you joining the Gaming+ team
                   </p>
                 </>
               )}
@@ -190,10 +213,12 @@ function SuccessPageContent() {
             transition={{ duration: 0.8, delay: 1.5 }}
             className="mt-16"
           >
-            <img 
-              src="/gaming-plus-kfupm-logo.png" 
-              alt="Gaming+ Logo" 
-              className="h-16 mx-auto opacity-80 hover:opacity-100 transition-opacity duration-300"
+            <Image
+              src="/gaming-plus-kfupm-logo.png"
+              alt="Gaming+ Logo"
+              width={256}
+              height={64}
+              className="h-16 w-auto mx-auto opacity-80 hover:opacity-100 transition-opacity duration-300"
             />
           </motion.div>
         </motion.div>
