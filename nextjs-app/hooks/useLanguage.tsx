@@ -649,7 +649,7 @@ export const translations: Translations = {  // Navigation
   'hackathonBrief.focus1': { ar: 'تحويل الأفكار إلى مشاريع قابلة للنمو', en: 'Transform ideas into scalable projects' },
   'hackathonBrief.focus2': { ar: 'إرشاد مكثف من خبراء ورياديين', en: 'Intensive mentorship from experts and entrepreneurs' },
   'hackathonBrief.focus3': { ar: 'عرض المشاريع أمام محكّمين ومستثمرين', en: 'Present projects to judges and investors' },
-  'hackathonBrief.stats.days': { ar: '24 - 26 يناير', en: '24 - 26 Jan' },
+  'hackathonBrief.stats.days': { ar: '31 - 29 يناير', en: '31 - 29 Jan' },
   'hackathonBrief.stats.experts': { ar: 'العديد من المرشدين والمحكمين', en: 'Many mentors & judges' },
   'hackathonBrief.stats.teams': { ar: 'حتى 30 فريقاً', en: 'Up to 30 teams' },
   'hackathonBrief.ctaTitle': { ar: 'جاهز تنضم؟', en: 'Ready to join?' },
@@ -668,8 +668,8 @@ export const translations: Translations = {  // Navigation
 
   'hackathonIntro.briefTitle': { ar: 'هاكاثون ريادة الأعمال', en: 'Entrepreneurship Hackathon' },
   'hackathonIntro.briefBody': {
-    ar: 'تجربة تنافسية تركّز على ابتكار حلول وتحويلها إلى نماذج أعمال حقيقية، عبر مسارات ريادة الأعمال، التسويق والربح، والذكاء الاصطناعي مع البيانات، بإشراف خبراء وتحكيم متخصص.\n24–26 يناير | جامعة الملك فهد للبترول والمعادن',
-    en: 'A competitive experience focused on creating solutions and turning them into real business models, through entrepreneurship, marketing & monetization, and AI with data tracks, supervised by experts and specialized judges.\n24–26 Jan | KFUPM'
+    ar: 'تجربة تنافسية تركّز على ابتكار حلول وتحويلها إلى نماذج أعمال حقيقية، عبر مسارات ريادة الأعمال، التسويق والربح، والذكاء الاصطناعي مع البيانات، بإشراف خبراء وتحكيم متخصص.\n29–31 يناير | جامعة الملك فهد للبترول والمعادن',
+    en: 'A competitive experience focused on creating solutions and turning them into real business models, through entrepreneurship, marketing & monetization, and AI with data tracks, supervised by experts and specialized judges.\n29–31 Jan | KFUPM'
   },
   'hackathonIntro.briefButton': { ar: 'اقرأ الملخص الكامل', en: 'Read full brief' },
 
