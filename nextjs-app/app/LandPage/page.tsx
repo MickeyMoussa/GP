@@ -7,7 +7,7 @@ import Link from 'next/link';
 import Header from '../../components/Header';
 import Hero from '../../components/Hero';
 import Features from '../../components/Features';
-import About from '../../components/About';
+import InfoContent from '../../components/InfoContent';
 import Stats from '../../components/Stats';
 import CTA from '../../components/CTA';
 import Footer from '../../components/Footer';
@@ -130,8 +130,11 @@ export default function LandingPage() {
               aria-label="Hackathon Brief"
               className={`w-full px-4 sm:px-8 lg:px-16 py-16 ${fontClass}`}
             >
-              <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-8 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.7)]">
-                <div className="space-y-3 text-center">
+              <div className="relative max-w-5xl mx-auto overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_18%_18%,rgba(236,1,68,0.22),transparent_55%)]" />
+                <div className="relative z-10 space-y-8">
+                  <div className="space-y-3 text-center">
                   <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
                     {t('hackathonIntro.briefTitle')}
                   </h2>
@@ -141,26 +144,27 @@ export default function LandingPage() {
                 </div>
 
                 {/* Three focus points */}
-                <div className="grid gap-4 md:grid-cols-3">
-                  {[t('hackathonBrief.focus1'), t('hackathonBrief.focus2'), t('hackathonBrief.focus3')].map(
-                    (point, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-2xl border border-white/10 bg-white/5 px-5 py-6 text-center text-sm font-semibold text-white/85"
-                      >
-                        {point}
-                      </div>
-                    )
-                  )}
-                </div>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    {[t('hackathonBrief.focus1'), t('hackathonBrief.focus2'), t('hackathonBrief.focus3')].map(
+                      (point, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-2xl border border-white/10 bg-white/5 px-5 py-6 text-center text-sm font-semibold text-white/85"
+                        >
+                          {point}
+                        </div>
+                      )
+                    )}
+                  </div>
 
-                <div className="flex justify-center mt-8">
-                  <Link
-                    href="/hackathon/brief"
-                    className="inline-flex h-14 min-w-[240px] items-center justify-center rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] text-base font-semibold text-white shadow-lg shadow-primary-pink/40 hover:opacity-95 transition px-8"
-                  >
-                    {t('hackathonIntro.briefButton')}
-                  </Link>
+                  <div className="flex justify-center mt-8">
+                    <Link
+                      href="/hackathon/brief"
+                      className="inline-flex h-14 min-w-[240px] items-center justify-center rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] text-base font-semibold text-white shadow-lg shadow-primary-pink/40 hover:opacity-95 transition px-8"
+                    >
+                      {t('hackathonIntro.briefButton')}
+                    </Link>
+                  </div>
                 </div>
               </div>
             </section>
@@ -168,7 +172,7 @@ export default function LandingPage() {
             {/* Sections - no animation */}
             <div className="w-full">
               <section id="about" aria-label="About Gaming+" className="w-full">
-                <About />
+                <InfoContent centerHeader variant="summary" />
               </section>
 
               <section id="features" aria-label="Event Features" className="w-full">

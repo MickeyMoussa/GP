@@ -18,9 +18,11 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 const LANGUAGE_STORAGE_KEY = 'language';
 const LANGUAGE_EVENT = 'gamingplus-language-change';
+let hydrationReady = false;
 
 const getStoredLanguage = (): Language => {
   if (typeof window === 'undefined') return 'ar';
+  if (!hydrationReady) return 'ar';
   const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language | null;
   return stored === 'ar' || stored === 'en' ? stored : 'ar';
 };
@@ -45,7 +47,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const language = useSyncExternalStore<Language>(
     subscribeToLanguage,
     getStoredLanguage,
-    getStoredLanguage
+    () => 'ar'
   );
 
   const setLanguage = (lang: Language) => {
@@ -53,6 +55,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
     window.dispatchEvent(new Event(LANGUAGE_EVENT));
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || hydrationReady) return;
+    hydrationReady = true;
+    window.dispatchEvent(new Event(LANGUAGE_EVENT));
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -160,7 +168,28 @@ export const translations: Translations = {  // Navigation
   'about.visionDescription': {
     ar: 'أن يكون قيمنق جامعة الملك فهد الحدث الجامعي الأبرز والأكثر تأثيرًا في مجال الألعاب من خلال منصة متكاملة تجمع بين الإبداع، التنافس، الابتكار، والثقافة. يهدف الحدث إلى تمكين المشاركين من تطوير مهاراتهم التقنية، الإبداعية، والثقافية عبر مسارات متخصصة.',
     en: 'To make KFUPM Gaming+ the premier and most impactful university event in gaming through an integrated platform that combines creativity, competition, innovation, and culture. The event aims to empower participants to develop their technical, creative, and cultural skills through specialized tracks.'
-  },  'about.whyGamingTitle': {
+  },
+  'info.about': { ar: 'معلومات عن', en: 'About' },
+  'info.eventDetails': { ar: 'تفاصيل الحدث', en: 'Event Details' },
+  'info.committees': { ar: 'لجان قيمنق+', en: 'Gaming+ Committees' },
+  'info.goals': { ar: 'أهداف قيمنق+', en: 'Gaming+ Goals' },
+  'info.committees.pmo': { ar: 'مكتب إدارة المشاريع (PMO)', en: 'Project Management Office (PMO)' },
+  'info.committees.partnerships': { ar: 'الشراكات والعلاقات العامة', en: 'Partnerships & Public Relations' },
+  'info.committees.marketing': { ar: 'التسويق والإعلام', en: 'Marketing & Media' },
+  'info.committees.technology': { ar: 'التقنية', en: 'Technology' },
+  'info.committees.competitions': { ar: 'المسابقات والمنصة', en: 'Competitions & Stage' },
+  'info.committees.events': { ar: 'الفعاليات والمعارض', en: 'Events & Exhibitions' },
+  'info.committees.operations': { ar: 'العمليات واللوجستيات', en: 'Operations & Logistics' },
+  'info.event.locationLabel': { ar: 'الموقع', en: 'Location' },
+  'info.event.locationValue': {
+    ar: 'جامعة الملك فهد للبترول والمعادن، الظهران، المملكة العربية السعودية',
+    en: 'King Fahd University of Petroleum & Minerals Dhahran, Saudi Arabia',
+  },
+  'info.event.dateLabel': { ar: 'التاريخ', en: 'Date' },
+  'info.event.dateValue': { ar: '28 - 31 يناير 2026', en: 'January 28 - 31, 2026' },
+  'info.event.timeLabel': { ar: 'الوقت', en: 'Time' },
+  'info.event.timeValue': { ar: '09:00 صباحًا - 11:00 مساءً', en: '09:00 AM - 11:00 PM' },
+  'about.whyGamingTitle': {
     ar: 'لماذا قيمنق+ ؟',
     en: 'Why Gaming+?'
   },

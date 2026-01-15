@@ -18,18 +18,26 @@ const StatCard = ({
   const { language } = useTranslation();
   
   return (
-    <div 
-      className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
-    >
-      <div className="stats-card-container">
-        <div className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight mb-4">
-          {prefix}{number}{suffix}
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#25101b]/96 via-[#170b13]/98 to-[#0d070c]/98 p-8 text-center shadow-[0_30px_90px_-50px_rgba(236,1,68,0.28)] transition-all duration-300 hover:border-white/20">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
+      <div className="relative z-10">
+        <div className="stats-card-container">
+          <div className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight mb-4">
+            {prefix}
+            {number}
+            {suffix}
+          </div>
+          <div className="stats-card-underline"></div>
         </div>
-        <div className="stats-card-underline"></div>
+        <p
+          className={`text-gray-300 mt-2 transition-colors duration-300 ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}
+        >
+          {label}
+        </p>
       </div>
-      <p className={`text-gray-300 mt-2 group-hover:text-white transition-colors duration-300 ${
-        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-      }`}>{label}</p>
     </div>
   );
 };

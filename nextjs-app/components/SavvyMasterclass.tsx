@@ -51,7 +51,9 @@ export default function SavvyMasterclass() {
   return (
     <div className="container mx-auto px-4 sm:px-6">
       <div className="max-w-5xl mx-auto relative">
-        <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
+        <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_18%,rgba(236,1,68,0.22),transparent_55%)]" />
           <div className="relative z-10">
             {/* Free Badge - Floating */}
             <div className={`absolute top-0 ${isRTL ? 'left-0' : 'right-0'} -mt-3 sm:-mt-4 ${isRTL ? '-ml-1 sm:-ml-2' : '-mr-1 sm:-mr-2'}`}>

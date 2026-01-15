@@ -14,7 +14,6 @@ export const useNavigation = () => {
     () => [
       { title: t('nav.home'), href: "/", id: "hero" },
       { title: t('nav.about'), href: "#about", id: "about" },
-      { title: t('nav.whyGaming'), href: "#why-gaming", id: "why-gaming" },
       { title: t('nav.eventGoals'), href: "#event-goals", id: "event-goals" },
       { title: t('nav.tracks'), href: "#game-dev", id: "game-dev" },
       { title: t('nav.contact'), href: "#contact", id: "contact" },
