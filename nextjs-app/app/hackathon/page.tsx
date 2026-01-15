@@ -11,6 +11,7 @@ import Checkbox from "@/components/fields/Checkbox";
 import SubmitButton from "@/components/fields/SubmitButton";
 import SuccessMessage from "@/components/fields/SuccessMessage";
 import { useLanguage, useTranslation } from "@/hooks/useLanguage";
+import Image from "next/image";
 
 type Track = {
   id: string;
@@ -153,14 +154,14 @@ export default function HackathonPage() {
 
   const typographyClass = isArabic ? 'font-arabic' : 'font-sinter';
   const cardSurface = lowEffectMode
-    ? 'bg-gray-900/80 border border-white/12 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)]'
-    : 'bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]';
+    ? 'border border-white/12 bg-[#1b0c14]/90 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)]'
+    : 'border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]';
   const lightSurface = lowEffectMode
-    ? 'bg-gray-900/70 border border-white/12 shadow-[0_8px_24px_-18px_rgba(0,0,0,0.65)]'
-    : 'bg-white/5 backdrop-blur-sm border border-white/10 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]';
+    ? 'border border-white/12 bg-[#160b15]/90 shadow-[0_8px_24px_-18px_rgba(0,0,0,0.65)]'
+    : 'border border-white/10 bg-[#160b15]/92 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]';
   const formSurface = lowEffectMode
-    ? 'bg-gray-900/85 border border-white/12 shadow-[0_18px_70px_-45px_rgba(0,0,0,0.75)]'
-    : 'bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)]';
+    ? 'border border-white/12 bg-[#1b0c14]/92 shadow-[0_18px_70px_-45px_rgba(0,0,0,0.75)]'
+    : 'border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]';
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -199,6 +200,22 @@ export default function HackathonPage() {
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
         <div className="mx-auto max-w-5xl space-y-10">
           <header className="space-y-6">
+            <div className="flex flex-wrap items-center gap-6">
+              <Image
+                src="/gosi wh.png"
+                alt="GOSI"
+                width={280}
+                height={112}
+                className="h-24 w-auto"
+              />
+              <Image
+                src="/gaming-plus-kfupm-logo.png"
+                alt="Gaming Plus"
+                width={240}
+                height={88}
+                className="h-20 w-auto"
+              />
+            </div>
             <div className="flex flex-wrap items-center gap-3 text-sm text-white/70">
               <span className="rounded-full bg-white/10 px-4 py-1 font-semibold uppercase tracking-wide">
                 {t('hackathon.badge')}
@@ -228,19 +245,43 @@ export default function HackathonPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('hackathon.buildWindow')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.buildWindowValue')}</p>
               </div>
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('hackathon.location')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.locationValue')}</p>
               </div>
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('hackathon.teamSize')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.teamSizeValue')}</p>
               </div>
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('hackathon.focus')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.focusValue')}</p>
               </div>
@@ -249,7 +290,13 @@ export default function HackathonPage() {
           
           <form onSubmit={onSubmit}>
             <div className={`relative ${formSurface} rounded-2xl sm:rounded-3xl overflow-hidden p-0 hover:border-primary-pink/40 transition-all duration-300`}>
-              <div className="flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
+              {!lowEffectMode && (
+                <>
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                </>
+              )}
+              <div className="relative z-10 flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
                 <div>
                   <p className="text-sm text-white/60">{t('hackathon.registration')}</p>
                   <p className="text-2xl font-semibold mt-1">{t('hackathon.yourTeamAndIdea')}</p>
@@ -350,7 +397,13 @@ export default function HackathonPage() {
                 </section>
 
                 <aside className="space-y-6 sm:space-y-8">
-                  <section className={`rounded-2xl ${lightSurface} p-5 sm:p-6 space-y-4`}>
+                  <section className={`relative rounded-2xl ${lightSurface} p-5 sm:p-6 space-y-4 overflow-hidden`}>
+                    {!lowEffectMode && (
+                      <>
+                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                      </>
+                    )}
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-lg font-semibold">{t('hackathon.teamRoster')}</p>
                       <span className="text-sm text-white/60">{t('hackathon.teamRosterRange')}</span>
@@ -363,10 +416,10 @@ export default function HackathonPage() {
                 </aside>
               </div>
 
-              <div className="px-5 sm:px-6 md:px-8 lg:px-10 py-5 sm:py-6 border-t border-white/10 space-y-4">
+              <div className="relative z-10 px-5 sm:px-6 md:px-8 lg:px-10 py-5 sm:py-6 border-t border-white/10 space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="w-full sm:w-56 order-2 sm:order-1">
-                    <SubmitButton disabled={submitting}>
+                    <SubmitButton disabled={submitting} className="shadow-[0_20px_60px_-35px_rgba(236,1,68,0.7)]">
                       {submitting ? t('hackathon.submitting') : t('hackathon.register')}
                     </SubmitButton>
                   </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
@@ -28,28 +28,14 @@ interface SubmissionStatus {
   message: string;
 }
 
-const initialState: FormState = {
-  fullName: '',
-  email: '',
-  mobileNumber: '',
-  city: '',
-  specialty: '',
-  isUniStudent: '',
-  universityName: '',
-  hasTeam: '',
-  teamName: '',
-  age: '',
-  additionalInfo: '',
-  termsAccepted: false,
-};
-
-
 export default function SheJamRegistrationPage() {
   const { language } = useTranslation();
-  const [formData, setFormData] = useState<FormState>(initialState);
+  const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<SubmissionStatus | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUniStudent, setIsUniStudent] = useState('');
+  const [hasTeam, setHasTeam] = useState('');
 
   const labels = useMemo(() => {
     return {
@@ -108,11 +94,17 @@ export default function SheJamRegistrationPage() {
 
   const isRTL = language === 'ar';
 
-  const handleChange = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: undefined }));
-    setStatus(null);
-  };
+  const getFieldValue = useCallback((name: keyof FormState) => {
+    const form = formRef.current;
+    if (!form) return '';
+    const element = form.elements.namedItem(name) as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | HTMLSelectElement
+      | null;
+    if (!element) return '';
+    return element.value ?? '';
+  }, []);
 
   const validate = () => {
     const newErrors: Partial<Record<keyof FormState, string>> = {};
@@ -128,22 +120,25 @@ export default function SheJamRegistrationPage() {
     ];
 
     requiredFields.forEach((field) => {
-      if (!formData[field]) {
+      if (!getFieldValue(field)) {
         newErrors[field] = labels.required[language as LanguageKey];
       }
     });
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (formData.email && !emailPattern.test(formData.email)) {
+    const emailValue = getFieldValue('email');
+    if (emailValue && !emailPattern.test(emailValue)) {
       newErrors.email = labels.emailValidation[language as LanguageKey];
     }
 
-    const ageValue = Number(formData.age);
-    if (formData.age && (Number.isNaN(ageValue) || ageValue < 10 || ageValue > 100)) {
+    const ageValue = Number(getFieldValue('age'));
+    if (getFieldValue('age') && (Number.isNaN(ageValue) || ageValue < 10 || ageValue > 100)) {
       newErrors.age = labels.ageValidation[language as LanguageKey];
     }
 
-    if (!formData.termsAccepted) {
+    const termsAccepted = (formRef.current?.elements.namedItem('termsAccepted') as HTMLInputElement | null)
+      ?.checked ?? false;
+    if (!termsAccepted) {
       newErrors.termsAccepted = labels.termsValidation[language as LanguageKey];
     }
 
@@ -158,20 +153,22 @@ export default function SheJamRegistrationPage() {
     setIsSubmitting(true);
     setStatus(null);
 
+    const termsAccepted = (formRef.current?.elements.namedItem('termsAccepted') as HTMLInputElement | null)
+      ?.checked ?? false;
     const payload = {
-      full_name: formData.fullName.trim(),
-      email: formData.email.trim().toLowerCase(),
-      mobile_number: formData.mobileNumber.trim(),
-      city: formData.city.trim(),
-      specialty: formData.specialty.trim(),
-      is_uni_student: formData.isUniStudent === 'yes',
-      university_name: formData.universityName.trim() || null,
-      has_team: formData.hasTeam === 'yes',
-      team_name: formData.teamName.trim() || null,
-      age: Number(formData.age),
-      additional_info: formData.additionalInfo.trim() || null,
+      full_name: getFieldValue('fullName').trim(),
+      email: getFieldValue('email').trim().toLowerCase(),
+      mobile_number: getFieldValue('mobileNumber').trim(),
+      city: getFieldValue('city').trim(),
+      specialty: getFieldValue('specialty').trim(),
+      is_uni_student: getFieldValue('isUniStudent') === 'yes',
+      university_name: getFieldValue('universityName').trim() || null,
+      has_team: getFieldValue('hasTeam') === 'yes',
+      team_name: getFieldValue('teamName').trim() || null,
+      age: Number(getFieldValue('age')),
+      additional_info: getFieldValue('additionalInfo').trim() || null,
       language_preference: language,
-      terms_accepted: formData.termsAccepted,
+      terms_accepted: termsAccepted,
     };
 
     try {
@@ -185,7 +182,9 @@ export default function SheJamRegistrationPage() {
         throw new Error('Failed request');
       }
 
-      setFormData(initialState);
+      formRef.current?.reset();
+      setIsUniStudent('');
+      setHasTeam('');
       setStatus({ type: 'success', message: labels.success[language as LanguageKey] });
     } catch (error) {
       console.error('SheJam registration error:', error);
@@ -223,6 +222,7 @@ export default function SheJamRegistrationPage() {
           </header>
 
           <form
+            ref={formRef}
             onSubmit={handleSubmit}
             dir={formDirection}
             className="bg-black/50 rounded-3xl backdrop-blur-md border border-white/10 shadow-2xl shadow-primary-pink/10 p-6 sm:p-10 space-y-6 sm:space-y-8"
@@ -230,8 +230,6 @@ export default function SheJamRegistrationPage() {
             <FormField
               id="fullName"
               label={labels.fullName[language as LanguageKey]}
-              value={formData.fullName}
-              onChange={(value) => handleChange('fullName', value)}
               inputMode="text"
               error={errors.fullName}
               language={language as LanguageKey}
@@ -241,8 +239,6 @@ export default function SheJamRegistrationPage() {
               id="email"
               label={labels.email[language as LanguageKey]}
               type="email"
-              value={formData.email}
-              onChange={(value) => handleChange('email', value)}
               error={errors.email}
               language={language as LanguageKey}
             />
@@ -250,8 +246,6 @@ export default function SheJamRegistrationPage() {
             <FormField
               id="mobileNumber"
               label={labels.mobileNumber[language as LanguageKey]}
-              value={formData.mobileNumber}
-              onChange={(value) => handleChange('mobileNumber', value)}
               inputMode="tel"
               error={errors.mobileNumber}
               language={language as LanguageKey}
@@ -260,8 +254,6 @@ export default function SheJamRegistrationPage() {
             <FormField
               id="city"
               label={labels.city[language as LanguageKey]}
-              value={formData.city}
-              onChange={(value) => handleChange('city', value)}
               inputMode="text"
               error={errors.city}
               language={language as LanguageKey}
@@ -270,8 +262,6 @@ export default function SheJamRegistrationPage() {
             <FormField
               id="specialty"
               label={labels.specialty[language as LanguageKey]}
-              value={formData.specialty}
-              onChange={(value) => handleChange('specialty', value)}
               inputMode="text"
               error={errors.specialty}
               language={language as LanguageKey}
@@ -280,8 +270,8 @@ export default function SheJamRegistrationPage() {
             <SelectField
               id="isUniStudent"
               label={labels.isUniStudent[language as LanguageKey]}
-              value={formData.isUniStudent}
-              onChange={(value) => handleChange('isUniStudent', value)}
+              value={isUniStudent}
+              onChange={(value) => setIsUniStudent(value)}
               options={[
                 { label: labels.yes[language as LanguageKey], value: 'yes' },
                 { label: labels.no[language as LanguageKey], value: 'no' },
@@ -293,18 +283,16 @@ export default function SheJamRegistrationPage() {
             <FormField
               id="universityName"
               label={labels.universityName[language as LanguageKey]}
-              value={formData.universityName}
-              onChange={(value) => handleChange('universityName', value)}
               inputMode="text"
-              disabled={formData.isUniStudent !== 'yes'}
+              disabled={isUniStudent !== 'yes'}
               language={language as LanguageKey}
             />
 
             <SelectField
               id="hasTeam"
               label={labels.hasTeam[language as LanguageKey]}
-              value={formData.hasTeam}
-              onChange={(value) => handleChange('hasTeam', value)}
+              value={hasTeam}
+              onChange={(value) => setHasTeam(value)}
               options={[
                 { label: labels.yes[language as LanguageKey], value: 'yes' },
                 { label: labels.no[language as LanguageKey], value: 'no' },
@@ -316,18 +304,14 @@ export default function SheJamRegistrationPage() {
             <FormField
               id="teamName"
               label={labels.teamName[language as LanguageKey]}
-              value={formData.teamName}
-              onChange={(value) => handleChange('teamName', value)}
               inputMode="text"
-              disabled={formData.hasTeam !== 'yes'}
+              disabled={hasTeam !== 'yes'}
               language={language as LanguageKey}
             />
 
             <FormField
               id="age"
               label={labels.age[language as LanguageKey]}
-              value={formData.age}
-              onChange={(value) => handleChange('age', value)}
               inputMode="numeric"
               error={errors.age}
               language={language as LanguageKey}
@@ -336,17 +320,14 @@ export default function SheJamRegistrationPage() {
             <TextAreaField
               id="additionalInfo"
               label={labels.additionalInfo[language as LanguageKey]}
-              value={formData.additionalInfo}
-              onChange={(value) => handleChange('additionalInfo', value)}
               language={language as LanguageKey}
             />
 
             <div className={`flex items-start gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <input
                 id="terms"
+                name="termsAccepted"
                 type="checkbox"
-                checked={formData.termsAccepted}
-                onChange={(event) => handleChange('termsAccepted', event.target.checked)}
                 className="mt-1 h-5 w-5 accent-[#ec0144]"
               />
               <label
@@ -396,8 +377,6 @@ export default function SheJamRegistrationPage() {
 interface FormFieldProps {
   id: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
   error?: string;
   type?: 'text' | 'email';
   inputMode?: 'text' | 'numeric' | 'email' | 'tel';
@@ -408,8 +387,6 @@ interface FormFieldProps {
 const FormField = ({
   id,
   label,
-  value,
-  onChange,
   error,
   type = 'text',
   inputMode = 'text',
@@ -428,11 +405,10 @@ const FormField = ({
       <div className="relative">
         <input
           id={id}
+          name={id}
           type={type}
           inputMode={inputMode}
           disabled={disabled}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
           className={`w-full bg-transparent text-white placeholder:text-gray-500 focus:outline-none focus:ring-0 border-b border-white/20 transition-colors duration-200 pb-3 ${fontFamily} ${textAlign} ${
             disabled ? 'opacity-60 cursor-not-allowed' : 'focus:border-transparent'
           }`}
@@ -479,6 +455,7 @@ const SelectField = ({
       <div className="relative">
         <select
           id={id}
+          name={id}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className={`w-full bg-transparent text-white focus:outline-none focus:ring-0 border-b border-white/20 pb-3 appearance-none ${fontFamily} ${textAlign}`}
@@ -502,12 +479,10 @@ const SelectField = ({
 interface TextAreaFieldProps {
   id: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
   language: LanguageKey;
 }
 
-const TextAreaField = ({ id, label, value, onChange, language }: TextAreaFieldProps) => {
+const TextAreaField = ({ id, label, language }: TextAreaFieldProps) => {
   const isRTL = language === 'ar';
   const fontFamily = isRTL ? 'font-mokhtar' : 'font-sinter';
   const textAlign = isRTL ? 'text-right' : 'text-left';
@@ -520,8 +495,7 @@ const TextAreaField = ({ id, label, value, onChange, language }: TextAreaFieldPr
       <div className="relative">
         <textarea
           id={id}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          name={id}
           rows={4}
           className={`w-full bg-transparent text-white focus:outline-none focus:ring-0 border border-white/20 rounded-2xl px-4 py-3 resize-y min-h-[120px] ${fontFamily} ${textAlign}`}
         />

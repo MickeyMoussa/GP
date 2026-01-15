@@ -534,7 +534,7 @@ export const translations: Translations = {  // Navigation
   'hackathon.subtitle': { ar: 'اختار مسار، ضيف فريقك، واعرض فكرتك. نركز على الفرق اللي عندها نتائج واضحة، تنفيذ سريع، وتفكير إبداعي في الألعاب.', en: 'Choose a track, add your team, and pitch your concept. We\'re prioritizing teams with clear outcomes, fast execution, and creative gameplay thinking.' },
   
   'hackathon.buildWindow': { ar: 'التاريخ', en: 'Date' },
-  'hackathon.buildWindowValue': { ar: '24 - 26 يناير', en: '24 - 26 Jan' },
+  'hackathon.buildWindowValue': { ar: '29 - 31 يناير', en: '29 - 31 Jan' },
   'hackathon.location': { ar: 'الموقع', en: 'Location' },
   'hackathon.locationValue': { ar: 'جامعة الملك فهد للبترول والمعادن', en: 'KFUPM' },
   'hackathon.teamSize': { ar: 'حجم الفريق', en: 'Team size' },

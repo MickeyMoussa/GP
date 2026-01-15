@@ -36,7 +36,7 @@ export default function HackathonBriefPage() {
     {
       icon: <Calendar className="h-6 w-6" />,
       label: isArabic ? "التاريخ" : "Date",
-      value: isArabic ? "24-26 يناير 2026" : "24-26 Jan 2026",
+      value: isArabic ? "29-31 يناير 2026" : "29-31 Jan 2026",
     },
     {
       icon: <Users className="h-6 w-6" />,
@@ -78,8 +78,10 @@ export default function HackathonBriefPage() {
             {eventDetails.map((detail, idx) => (
               <div
                 key={idx}
-                className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 text-center space-y-4"
+                className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-6 text-center space-y-4 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]"
               >
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
                 <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ec0144] to-[#cb01b6] shadow-lg shadow-primary-pink/20 mx-auto">
                   <div className="text-white">
                     {detail.icon}
@@ -93,9 +95,11 @@ export default function HackathonBriefPage() {
             ))}
           </section>
 
-          <div className="space-y-5 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
+          <div className="space-y-5 relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
             <h3 className="text-lg font-semibold text-white/90 flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-2xl">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 text-2xl shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]">
                 🎮
               </span>
               {t("hackathonBrief.focusAreas")}
@@ -104,7 +108,7 @@ export default function HackathonBriefPage() {
               {focusAreas.map((focus, idx) => (
                 <div
                   key={focus}
-                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75"
+                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 px-4 py-3 text-sm text-white/75 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]"
                 >
                   <span className="text-lg">{FOCUS_ICONS[idx]}</span>
                   <p>{focus}</p>
@@ -113,10 +117,12 @@ export default function HackathonBriefPage() {
             </div>
           </div>
 
-          <div className="space-y-5 relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300">
+          <div className="space-y-5 relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
             <div className="flex items-center justify-between flex-wrap gap-3">
               <h3 className="text-lg font-semibold text-white/90 flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-2xl">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 text-2xl shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]">
                   🦈
                 </span>
                 {t("hackathonBrief.sharkTank.title")}
@@ -125,14 +131,14 @@ export default function HackathonBriefPage() {
                 {t("hackathonBrief.sharkTank.date")}
               </span>
             </div>
-            <p className="text-sm text-white/60 font-medium bg-white/5 rounded-xl px-4 py-2 border border-white/10">
+            <p className="text-sm text-white/60 font-medium bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 rounded-xl px-4 py-2 border border-white/10 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]">
               {t("hackathonBrief.sharkTank.advancement")}
             </p>
             <div className="space-y-4">
               {sharkTankPoints.map((point, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75"
+                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 px-4 py-3 text-sm text-white/75 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]"
                 >
                   <span className="text-lg">{SHARK_TANK_ICONS[idx]}</span>
                   <p>{point}</p>
@@ -141,14 +147,16 @@ export default function HackathonBriefPage() {
             </div>
           </div>
 
-          <section className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 hover:border-primary-pink/40 transition-all duration-300 space-y-6 text-center">
+          <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)] space-y-6 text-center">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
             <div className="space-y-3">
               <p className="text-sm uppercase tracking-widest text-white/50">{t("hackathonBrief.ctaTitle")}</p>
               <h4 className="text-2xl sm:text-3xl font-semibold">{t("hackathonBrief.ctaDesc")}</h4>
             </div>
             <Link
               href="/hackathon"
-              className="mx-auto inline-flex min-w-[220px] max-w-xs items-center justify-center h-12 rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 hover:opacity-95 transition"
+              className="mx-auto inline-flex min-w-[220px] max-w-xs items-center justify-center h-12 rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-sm font-semibold text-white shadow-[0_20px_60px_-35px_rgba(236,1,68,0.7)] hover:opacity-95 transition"
             >
               {t("hackathonBrief.ctaButton")}
             </Link>

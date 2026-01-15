@@ -71,8 +71,10 @@ export default function Footer() {
               />
             </Link>
             
-            <div className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group">
-              <div className={`stats-card-container text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
+            <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-6 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 group hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+              <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+              <div className={`stats-card-container relative z-10 text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
                 <h3 className={`text-2xl font-bold mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}>
@@ -80,7 +82,7 @@ export default function Footer() {
                 </h3>
                 <div className="stats-card-underline"></div>
               </div>
-              <p className={`text-gray-300 group-hover:text-white leading-relaxed mt-4 transition-colors duration-300 ${
+              <p className={`relative z-10 text-gray-300 group-hover:text-white leading-relaxed mt-4 transition-colors duration-300 ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}>
                 {t('footer.gamingPlusDescription')}
@@ -168,13 +170,15 @@ export default function Footer() {
                 <a
                   key={index}
                   href={social.href}
-                  className="group flex items-center justify-center w-11 h-11 rounded-full bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-lg hover:border-primary-pink/40 transition-all duration-300 relative overflow-hidden hover:scale-110"
+                  className="group relative flex items-center justify-center w-11 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_20px_55px_-35px_rgba(236,1,68,0.35)] transition-all duration-300 overflow-hidden hover:shadow-[0_28px_70px_-45px_rgba(236,1,68,0.45)] hover:scale-110"
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/5 to-primary-pink/10 opacity-0 group-hover:opacity-40 transition-opacity duration-300"></span>
-                  <div className="text-gray-400 group-hover:text-primary-pink transition-colors duration-300 relative z-10">
+                  <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                  <span className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_70%_25%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/10 to-primary-pink/15 opacity-0 group-hover:opacity-50 transition-opacity duration-300" />
+                  <div className="text-gray-300 group-hover:text-primary-pink transition-colors duration-300 relative z-10">
                     {social.icon}
                   </div>
                 </a>
@@ -182,8 +186,10 @@ export default function Footer() {
             </div>
 
             {/* Email */}
-            <div className="mt-8 py-4 px-6 bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl shadow-lg flex items-center justify-center md:justify-end gap-4 hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group">
-              <div className="bg-primary-pink/15 p-2.5 rounded-full shadow-inner border border-primary-pink/20 group-hover:border-primary-pink/30 transition-colors duration-300">
+            <div className="relative overflow-hidden mt-8 py-4 px-6 rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] flex items-center justify-center md:justify-end gap-4 transition-all duration-300 group hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+              <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+              <div className="relative z-10 bg-primary-pink/15 p-2.5 rounded-full shadow-inner border border-primary-pink/20 group-hover:border-primary-pink/30 transition-colors duration-300">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" className="text-white">
                   <defs>
                     <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -200,7 +206,7 @@ export default function Footer() {
                   />
                 </svg>
               </div>
-              <a href="mailto:info@gamingplus.gg" className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 ${
+              <a href="mailto:info@gamingplus.gg" className={`relative z-10 text-gray-300 hover:text-primary-pink transition-colors duration-300 ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}>
                 info@gamingplus.gg

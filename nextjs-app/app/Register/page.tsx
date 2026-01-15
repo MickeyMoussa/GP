@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
@@ -148,45 +148,29 @@ function RegistrationFormContent() {
   const isRegistrationClosed = true;
 
   const [currentPart, setCurrentPart] = useState(1);
+  const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<ValidationErrors>({});
-  const [formData, setFormData] = useState<FormData>({
-    firstName: '',
-    lastName: '',
-    universityLevel: '',
-    gender: '',
-    universityId: '',
-    major: '',
-    availability251: '',
-    phoneNumber: '',
-    countryCode: '+966', // Default to Saudi Arabia
-    email: '',
-    // Part 2 fields
-    gamingRelation: '',
-    attendedGamingEvents: '',
-    firstChoice: '',
-    firstChoiceReason: '',
-    secondChoice: '',
-    secondChoiceReason: '',
-    thirdChoice: '',
-    thirdChoiceReason: '',
-    currentTeamStatus: '',
-    currentEventAndRole: '', // New field for follow-up question
-    linkedinProfile: '',
-    resume: '',
-    cvFile: null,
-    notes: '',
-    // Committee-specific questions
-    techInterestAndExperience: '',
-    marketingTools: '',
-    contentCreationExperience: '',
-    pmoTeamManagement: '',
-    pmoFinancialManagement: '',
-    prConnections: '',
-    logisticsEventExperience: '',
-    logisticsCommunicationSkills: '',
-    stageTeamManagement: '',
-    hackathonParticipation: ''
-  });
+  const [firstChoice, setFirstChoice] = useState('');
+  const [secondChoice, setSecondChoice] = useState('');
+  const [thirdChoice, setThirdChoice] = useState('');
+  const [currentTeamStatus, setCurrentTeamStatus] = useState('');
+
+  const getFieldValue = useCallback((name: keyof FormData) => {
+    const form = formRef.current;
+    if (!form) return '';
+    const element = form.elements.namedItem(name) as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | HTMLSelectElement
+      | null;
+    if (!element) return '';
+    return element.value ?? '';
+  }, []);
+
+  const clearError = useCallback((field: keyof FormData) => {
+    if (!errors[field]) return;
+    setErrors((prev) => ({ ...prev, [field]: '' }));
+  }, [errors]);
 
   // Redirect to registration closed page if registration is closed
   useEffect(() => {
@@ -200,33 +184,33 @@ function RegistrationFormContent() {
     return null;
   }
 
-  const handleInputChange = (field: keyof FormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    
-    // Clear related choices if team selection changes to prevent duplicates
-    if (field === 'firstChoice') {
-      if (formData.secondChoice === value) {
-        setFormData(prevData => ({ ...prevData, secondChoice: '', secondChoiceReason: '' }));
-      }
-      if (formData.thirdChoice === value) {
-        setFormData(prevData => ({ ...prevData, thirdChoice: '', thirdChoiceReason: '' }));
-      }
+  const handleFirstChoiceChange = (value: string) => {
+    setFirstChoice(value);
+    if (secondChoice === value) {
+      setSecondChoice('');
     }
-    if (field === 'secondChoice') {
-      if (formData.thirdChoice === value) {
-        setFormData(prevData => ({ ...prevData, thirdChoice: '', thirdChoiceReason: '' }));
-      }
+    if (thirdChoice === value) {
+      setThirdChoice('');
     }
-    
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
-    }
+    clearError('firstChoice');
   };
 
-  // Handle file upload
-  const handleFileChange = (file: File | null) => {
-    setFormData(prev => ({ ...prev, cvFile: file }));
+  const handleSecondChoiceChange = (value: string) => {
+    setSecondChoice(value);
+    if (thirdChoice === value) {
+      setThirdChoice('');
+    }
+    clearError('secondChoice');
+  };
+
+  const handleThirdChoiceChange = (value: string) => {
+    setThirdChoice(value);
+    clearError('thirdChoice');
+  };
+
+  const handleTeamStatusChange = (value: string) => {
+    setCurrentTeamStatus(value);
+    clearError('currentTeamStatus');
   };
 
   // Helper function to get available team options (excluding already selected ones)
@@ -234,14 +218,14 @@ function RegistrationFormContent() {
     const allTeams = teamOptions[language];
     const selectedTeams: string[] = [];
     
-    if (currentChoice !== 'first' && formData.firstChoice) {
-      selectedTeams.push(formData.firstChoice);
+    if (currentChoice !== 'first' && firstChoice) {
+      selectedTeams.push(firstChoice);
     }
-    if (currentChoice !== 'second' && formData.secondChoice) {
-      selectedTeams.push(formData.secondChoice);
+    if (currentChoice !== 'second' && secondChoice) {
+      selectedTeams.push(secondChoice);
     }
-    if (currentChoice !== 'third' && formData.thirdChoice) {
-      selectedTeams.push(formData.thirdChoice);
+    if (currentChoice !== 'third' && thirdChoice) {
+      selectedTeams.push(thirdChoice);
     }
     
     return allTeams.filter(team => !selectedTeams.includes(team));
@@ -250,42 +234,50 @@ function RegistrationFormContent() {
   // Validation for Part 1 (Personal Information)
   const validatePart1 = (): boolean => {
     const newErrors: ValidationErrors = {};
+    const firstNameValue = getFieldValue('firstName').trim();
+    const lastNameValue = getFieldValue('lastName').trim();
+    const universityLevelValue = getFieldValue('universityLevel');
+    const genderValue = getFieldValue('gender');
+    const majorValue = getFieldValue('major').trim();
+    const universityIdValue = getFieldValue('universityId').trim();
+    const emailValue = getFieldValue('email').trim();
+    const phoneValue = getFieldValue('phoneNumber').trim();
 
     // Required field validation
-    if (!formData.firstName.trim()) {
+    if (!firstNameValue) {
       newErrors.firstName = language === 'ar' ? 'الاسم الأول مطلوب' : 'First name is required';
     }
-    if (!formData.lastName.trim()) {
+    if (!lastNameValue) {
       newErrors.lastName = language === 'ar' ? 'الاسم الأخير مطلوب' : 'Last name is required';
     }
-    if (!formData.universityLevel) {
+    if (!universityLevelValue) {
       newErrors.universityLevel = language === 'ar' ? 'المستوى الجامعي مطلوب' : 'University level is required';
     }
-    if (!formData.gender) {
+    if (!genderValue) {
       newErrors.gender = language === 'ar' ? 'الجنس مطلوب' : 'Gender is required';
     }
-    if (!formData.major.trim()) {
+    if (!majorValue) {
       newErrors.major = language === 'ar' ? 'التخصص مطلوب' : 'Major is required';
     }
 
     // University ID validation (must be exactly 9 digits)
-    if (!formData.universityId.trim()) {
+    if (!universityIdValue) {
       newErrors.universityId = language === 'ar' ? 'الرقم الجامعي مطلوب' : 'University ID is required';
-    } else if (!validateUniversityId(formData.universityId)) {
+    } else if (!validateUniversityId(universityIdValue)) {
       newErrors.universityId = language === 'ar' ? 'الرقم الجامعي يجب أن يكون 9 أرقام' : 'University ID must be exactly 9 digits';
     }
 
     // Email validation
-    if (!formData.email.trim()) {
+    if (!emailValue) {
       newErrors.email = language === 'ar' ? 'الإيميل مطلوب' : 'Email is required';
-    } else if (!validateEmail(formData.email)) {
+    } else if (!validateEmail(emailValue)) {
       newErrors.email = language === 'ar' ? 'الإيميل غير صحيح' : 'Please enter a valid email address';
     }
 
     // Phone number validation
-    if (!formData.phoneNumber.trim()) {
+    if (!phoneValue) {
       newErrors.phoneNumber = language === 'ar' ? 'رقم الجوال مطلوب' : 'Phone number is required';
-    } else if (!validatePhoneNumber(formData.phoneNumber)) {
+    } else if (!validatePhoneNumber(phoneValue)) {
       newErrors.phoneNumber = language === 'ar' ? 'رقم الجوال غير صحيح' : 'Please enter a valid phone number';
     }
 
@@ -296,109 +288,125 @@ function RegistrationFormContent() {
   // Validation for Part 3 (Survey)
   const validatePart3 = (): boolean => {
     const newErrors: ValidationErrors = {};
+    const gamingRelationValue = getFieldValue('gamingRelation').trim();
+    const attendedGamingEventsValue = getFieldValue('attendedGamingEvents').trim();
+    const firstChoiceReasonValue = getFieldValue('firstChoiceReason').trim();
+    const secondChoiceReasonValue = getFieldValue('secondChoiceReason').trim();
+    const thirdChoiceReasonValue = getFieldValue('thirdChoiceReason').trim();
+    const currentEventAndRoleValue = getFieldValue('currentEventAndRole').trim();
+    const techInterestAndExperienceValue = getFieldValue('techInterestAndExperience').trim();
+    const marketingToolsValue = getFieldValue('marketingTools').trim();
+    const contentCreationExperienceValue = getFieldValue('contentCreationExperience').trim();
+    const pmoTeamManagementValue = getFieldValue('pmoTeamManagement').trim();
+    const pmoFinancialManagementValue = getFieldValue('pmoFinancialManagement').trim();
+    const prConnectionsValue = getFieldValue('prConnections').trim();
+    const logisticsEventExperienceValue = getFieldValue('logisticsEventExperience').trim();
+    const logisticsCommunicationSkillsValue = getFieldValue('logisticsCommunicationSkills').trim();
+    const stageTeamManagementValue = getFieldValue('stageTeamManagement').trim();
+    const hackathonParticipationValue = getFieldValue('hackathonParticipation').trim();
 
     // Gaming relation - required
-    if (!formData.gamingRelation.trim()) {
+    if (!gamingRelationValue) {
       newErrors.gamingRelation = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
     }
 
     // Gaming events attendance - required
-    if (!formData.attendedGamingEvents.trim()) {
+    if (!attendedGamingEventsValue) {
       newErrors.attendedGamingEvents = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
     }
 
     // Team choices - required
-    if (!formData.firstChoice) {
+    if (!firstChoice) {
       newErrors.firstChoice = language === 'ar' ? 'يرجى اختيار الرغبة الأولى' : 'First choice is required';
     }
-    if (!formData.firstChoiceReason.trim()) {
+    if (!firstChoiceReasonValue) {
       newErrors.firstChoiceReason = language === 'ar' ? 'يرجى توضيح سبب الاختيار' : 'Please explain your choice';
     }
 
-    if (!formData.secondChoice) {
+    if (!secondChoice) {
       newErrors.secondChoice = language === 'ar' ? 'يرجى اختيار الرغبة الثانية' : 'Second choice is required';
     }
-    if (!formData.secondChoiceReason.trim()) {
+    if (!secondChoiceReasonValue) {
       newErrors.secondChoiceReason = language === 'ar' ? 'يرجى توضيح سبب الاختيار' : 'Please explain your choice';
     }
 
-    if (!formData.thirdChoice) {
+    if (!thirdChoice) {
       newErrors.thirdChoice = language === 'ar' ? 'يرجى اختيار الرغبة الثالثة' : 'Third choice is required';
     }
-    if (!formData.thirdChoiceReason.trim()) {
+    if (!thirdChoiceReasonValue) {
       newErrors.thirdChoiceReason = language === 'ar' ? 'يرجى توضيح سبب الاختيار' : 'Please explain your choice';
     }
 
     // Current team status - required
-    if (!formData.currentTeamStatus) {
+    if (!currentTeamStatus) {
       newErrors.currentTeamStatus = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
     }
 
     // If user answered "Yes" to current team status, follow-up question is required
-    if ((formData.currentTeamStatus === 'نعم' && language === 'ar') || 
-        (formData.currentTeamStatus === 'Yes' && language === 'en')) {
-      if (!formData.currentEventAndRole.trim()) {
+    if ((currentTeamStatus === 'نعم' && language === 'ar') || 
+        (currentTeamStatus === 'Yes' && language === 'en')) {
+      if (!currentEventAndRoleValue) {
         newErrors.currentEventAndRole = language === 'ar' ? 'يرجى توضيح الحدث والدور' : 'Please specify the event and role';
       }
     }
 
     // Committee-specific validations
-    const selectedTeams = [formData.firstChoice, formData.secondChoice, formData.thirdChoice];
+    const selectedTeams = [firstChoice, secondChoice, thirdChoice];
 
     // Tech committee questions
     if (selectedTeams.some(team => team === 'التقنية' || team === 'Tech')) {
-      if (!formData.techInterestAndExperience.trim()) {
+      if (!techInterestAndExperienceValue) {
         newErrors.techInterestAndExperience = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
 
     // Marketing committee questions
     if (selectedTeams.some(team => team === 'التسويق والإعلام' || team === 'Marketing and Media')) {
-      if (!formData.marketingTools.trim()) {
+      if (!marketingToolsValue) {
         newErrors.marketingTools = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
-      if (!formData.contentCreationExperience.trim()) {
+      if (!contentCreationExperienceValue) {
         newErrors.contentCreationExperience = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
 
     // PMO committee questions
     if (selectedTeams.some(team => team === 'مكتب إدارة المشروع' || team === 'Project Management Office')) {
-      if (!formData.pmoTeamManagement.trim()) {
+      if (!pmoTeamManagementValue) {
         newErrors.pmoTeamManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
-      if (!formData.pmoFinancialManagement.trim()) {
+      if (!pmoFinancialManagementValue) {
         newErrors.pmoFinancialManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
 
     // PR committee questions
     if (selectedTeams.some(team => team === 'العلاقات العامة' || team === 'Public Relations')) {
-      if (!formData.prConnections.trim()) {
+      if (!prConnectionsValue) {
         newErrors.prConnections = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
 
     // Logistics committee questions
     if (selectedTeams.some(team => team === 'العمليات واللوجستيات' || team === 'Operations and Logistics')) {
-      if (!formData.logisticsEventExperience.trim()) {
+      if (!logisticsEventExperienceValue) {
         newErrors.logisticsEventExperience = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
-      if (!formData.logisticsCommunicationSkills.trim()) {
+      if (!logisticsCommunicationSkillsValue) {
         newErrors.logisticsCommunicationSkills = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
 
     // Stage committee questions
     if (selectedTeams.some(team => team === 'المسابقات والمسرح' || team === 'Competition and Stage')) {
-      if (!formData.stageTeamManagement.trim()) {
+      if (!stageTeamManagementValue) {
         newErrors.stageTeamManagement = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
 
     // Exhibitions committee questions
     if (selectedTeams.some(team => team === 'المعرض والفعاليات' || team === 'Exhibitions and Activities')) {
-      if (!formData.hackathonParticipation.trim()) {
+      if (!hackathonParticipationValue) {
         newErrors.hackathonParticipation = language === 'ar' ? 'يرجى تعبئة هذا الحقل' : 'This field is required';
       }
     }
@@ -431,7 +439,7 @@ function RegistrationFormContent() {
     }
 
     // Check if at least one team choice is made
-    if (!formData.firstChoice && !formData.secondChoice && !formData.thirdChoice) {
+    if (!firstChoice && !secondChoice && !thirdChoice) {
       alert(language === 'ar' ? 
         'يجب اختيار فريق واحد على الأقل' : 
         'You must select at least one team choice'
@@ -451,45 +459,47 @@ function RegistrationFormContent() {
       const submitData = new FormData();
       
       // Add all form fields
-      submitData.append('firstName', formData.firstName.trim());
-      submitData.append('lastName', formData.lastName.trim());
-      submitData.append('universityLevel', formData.universityLevel);
-      submitData.append('gender', formData.gender);
-      submitData.append('universityId', formData.universityId);
-      submitData.append('major', formData.major.trim());
-      submitData.append('availability251', formData.availability251.trim());
-      submitData.append('phoneNumber', formData.phoneNumber.trim());
-      submitData.append('countryCode', formData.countryCode);
-      submitData.append('email', formData.email.toLowerCase().trim());
-      submitData.append('gamingRelation', formData.gamingRelation.trim());
-      submitData.append('attendedGamingEvents', formData.attendedGamingEvents.trim());
-      submitData.append('firstChoice', formData.firstChoice);
-      submitData.append('firstChoiceReason', formData.firstChoiceReason.trim());
-      submitData.append('secondChoice', formData.secondChoice);
-      submitData.append('secondChoiceReason', formData.secondChoiceReason.trim());
-      submitData.append('thirdChoice', formData.thirdChoice);
-      submitData.append('thirdChoiceReason', formData.thirdChoiceReason.trim());
-      submitData.append('currentTeamStatus', formData.currentTeamStatus);
-      submitData.append('currentEventAndRole', formData.currentEventAndRole.trim());
-      submitData.append('linkedinProfile', formData.linkedinProfile.trim());
-      submitData.append('resume', formData.resume.trim());
-      submitData.append('notes', formData.notes.trim());
+      submitData.append('firstName', getFieldValue('firstName').trim());
+      submitData.append('lastName', getFieldValue('lastName').trim());
+      submitData.append('universityLevel', getFieldValue('universityLevel'));
+      submitData.append('gender', getFieldValue('gender'));
+      submitData.append('universityId', getFieldValue('universityId').trim());
+      submitData.append('major', getFieldValue('major').trim());
+      submitData.append('availability251', getFieldValue('availability251').trim());
+      submitData.append('phoneNumber', getFieldValue('phoneNumber').trim());
+      submitData.append('countryCode', getFieldValue('countryCode'));
+      submitData.append('email', getFieldValue('email').toLowerCase().trim());
+      submitData.append('gamingRelation', getFieldValue('gamingRelation').trim());
+      submitData.append('attendedGamingEvents', getFieldValue('attendedGamingEvents').trim());
+      submitData.append('firstChoice', firstChoice);
+      submitData.append('firstChoiceReason', getFieldValue('firstChoiceReason').trim());
+      submitData.append('secondChoice', secondChoice);
+      submitData.append('secondChoiceReason', getFieldValue('secondChoiceReason').trim());
+      submitData.append('thirdChoice', thirdChoice);
+      submitData.append('thirdChoiceReason', getFieldValue('thirdChoiceReason').trim());
+      submitData.append('currentTeamStatus', currentTeamStatus);
+      submitData.append('currentEventAndRole', getFieldValue('currentEventAndRole').trim());
+      submitData.append('linkedinProfile', getFieldValue('linkedinProfile').trim());
+      submitData.append('resume', getFieldValue('resume').trim());
+      submitData.append('notes', getFieldValue('notes').trim());
       
       // Add committee-specific questions
-      submitData.append('techInterestAndExperience', formData.techInterestAndExperience.trim());
-      submitData.append('marketingTools', formData.marketingTools.trim());
-      submitData.append('contentCreationExperience', formData.contentCreationExperience.trim());
-      submitData.append('pmoTeamManagement', formData.pmoTeamManagement.trim());
-      submitData.append('pmoFinancialManagement', formData.pmoFinancialManagement.trim());
-      submitData.append('prConnections', formData.prConnections.trim());
-      submitData.append('logisticsEventExperience', formData.logisticsEventExperience.trim());
-      submitData.append('logisticsCommunicationSkills', formData.logisticsCommunicationSkills.trim());
-      submitData.append('stageTeamManagement', formData.stageTeamManagement.trim());
-      submitData.append('hackathonParticipation', formData.hackathonParticipation.trim());
+      submitData.append('techInterestAndExperience', getFieldValue('techInterestAndExperience').trim());
+      submitData.append('marketingTools', getFieldValue('marketingTools').trim());
+      submitData.append('contentCreationExperience', getFieldValue('contentCreationExperience').trim());
+      submitData.append('pmoTeamManagement', getFieldValue('pmoTeamManagement').trim());
+      submitData.append('pmoFinancialManagement', getFieldValue('pmoFinancialManagement').trim());
+      submitData.append('prConnections', getFieldValue('prConnections').trim());
+      submitData.append('logisticsEventExperience', getFieldValue('logisticsEventExperience').trim());
+      submitData.append('logisticsCommunicationSkills', getFieldValue('logisticsCommunicationSkills').trim());
+      submitData.append('stageTeamManagement', getFieldValue('stageTeamManagement').trim());
+      submitData.append('hackathonParticipation', getFieldValue('hackathonParticipation').trim());
       
       // Add CV file if present
-      if (formData.cvFile) {
-        submitData.append('cvFile', formData.cvFile);
+      const fileInput = formRef.current?.elements.namedItem('cvFile') as HTMLInputElement | null;
+      const cvFile = fileInput?.files?.[0] ?? null;
+      if (cvFile) {
+        submitData.append('cvFile', cvFile);
       }
 
       // Submit to API
@@ -600,19 +610,20 @@ function RegistrationFormContent() {
             </div>
           </div>
 
-          {/* Part 1: Personal Information */}
-          {currentPart === 1 && (
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-12 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
-            >
-              <h2 className={`text-3xl font-bold text-white mb-12 text-center ${
-                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-              }`}>
-                {language === 'ar' ? 'الجزء الأول: المعلومات الشخصية' : 'Part One: Personal Information'}
-              </h2>
+          <form ref={formRef}>
+            {/* Part 1: Personal Information */}
+            {currentPart === 1 && (
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6 }}
+                className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-12 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
+              >
+                <h2 className={`text-3xl font-bold text-white mb-12 text-center ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}>
+                  {language === 'ar' ? 'الجزء الأول: المعلومات الشخصية' : 'Part One: Personal Information'}
+                </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* First Name */}
@@ -623,9 +634,8 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'اسمك الأول *' : 'First Name *'}
                   </label>
                   <input
+                    name="firstName"
                     type="text"
-                    value={formData.firstName}
-                    onChange={(e) => handleInputChange('firstName', e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.firstName ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -655,9 +665,8 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'اسمك الأخير *' : 'Last Name *'}
                   </label>
                   <input
+                    name="lastName"
                     type="text"
-                    value={formData.lastName}
-                    onChange={(e) => handleInputChange('lastName', e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.lastName ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -683,8 +692,7 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'المستوى الجامعي *' : 'University Level *'}
                   </label>
                   <select
-                    value={formData.universityLevel}
-                    onChange={(e) => handleInputChange('universityLevel', e.target.value)}
+                    name="universityLevel"
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.universityLevel ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -718,8 +726,7 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'الجنس *' : 'Gender *'}
                   </label>
                   <select
-                    value={formData.gender}
-                    onChange={(e) => handleInputChange('gender', e.target.value)}
+                    name="gender"
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.gender ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -753,9 +760,8 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'الرقم الجامعي *' : 'University ID *'}
                   </label>
                   <input
+                    name="universityId"
                     type="text"
-                    value={formData.universityId}
-                    onChange={(e) => handleInputChange('universityId', e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.universityId ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -782,9 +788,8 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'التخصص *' : 'Major *'}
                   </label>
                   <input
+                    name="major"
                     type="text"
-                    value={formData.major}
-                    onChange={(e) => handleInputChange('major', e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.major ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -810,9 +815,8 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'الإيميل *' : 'Email *'}
                   </label>
                   <input
+                    name="email"
                     type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.email ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -839,8 +843,8 @@ function RegistrationFormContent() {
                   </label>
                   <div className="flex gap-2">
                     <select
-                      value={formData.countryCode}
-                      onChange={(e) => handleInputChange('countryCode', e.target.value)}
+                      name="countryCode"
+                      defaultValue="+966"
                       className={`px-3 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
                         language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                       }`}
@@ -855,9 +859,8 @@ function RegistrationFormContent() {
                       ))}
                     </select>
                     <input
+                      name="phoneNumber"
                       type="tel"
-                      value={formData.phoneNumber}
-                      onChange={(e) => handleInputChange('phoneNumber', e.target.value)}
                       className={`flex-1 px-4 py-3 bg-gray-800/70 border ${
                         errors.phoneNumber ? 'border-red-500' : 'border-gray-700'
                       } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -884,8 +887,7 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'هل أنت متفرغ للمشاركة في 2.5.1؟' : 'Are you available to participate in 2.5.1?'}
                   </label>
                   <textarea
-                    value={formData.availability251}
-                    onChange={(e) => handleInputChange('availability251', e.target.value)}
+                    name="availability251"
                     className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}
@@ -911,22 +913,22 @@ function RegistrationFormContent() {
                   {language === 'ar' ? 'المتابعة للجزء الثاني' : 'Continue to Part Two'}
                 </motion.button>
               </div>
-            </motion.div>
-          )}
+              </motion.div>
+            )}
 
-          {/* Part 2: Survey Introduction */}
-          {currentPart === 2 && (
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-12 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
-            >
-              <h2 className={`text-3xl font-bold text-white mb-12 text-center ${
-                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-              }`}>
-                {language === 'ar' ? 'الجزء الثاني: مقدمة الاستبيان' : 'Part Two: Survey Introduction'}
-              </h2>
+            {/* Part 2: Survey Introduction */}
+            {currentPart === 2 && (
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6 }}
+                className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-12 border border-primary-pink/20 hover:border-primary-pink/40 transition-all duration-300"
+              >
+                <h2 className={`text-3xl font-bold text-white mb-12 text-center ${
+                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                }`}>
+                  {language === 'ar' ? 'الجزء الثاني: مقدمة الاستبيان' : 'Part Two: Survey Introduction'}
+                </h2>
 
               <div className="space-y-8">
                 {/* Gaming Relation */}
@@ -937,8 +939,7 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'ما علاقتك بالألعاب؟ *' : 'What is your relationship with gaming? *'}
                   </label>
                   <textarea
-                    value={formData.gamingRelation}
-                    onChange={(e) => handleInputChange('gamingRelation', e.target.value)}
+                    name="gamingRelation"
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.gamingRelation ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -965,8 +966,7 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'هل حضرت أحداث ألعاب من قبل؟ *' : 'Have you attended gaming events before? *'}
                   </label>
                   <textarea
-                    value={formData.attendedGamingEvents}
-                    onChange={(e) => handleInputChange('attendedGamingEvents', e.target.value)}
+                    name="attendedGamingEvents"
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.attendedGamingEvents ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -993,9 +993,8 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'رابط ملفك الشخصي على LinkedIn' : 'LinkedIn Profile URL'}
                   </label>
                   <input
+                    name="linkedinProfile"
                     type="url"
-                    value={formData.linkedinProfile}
-                    onChange={(e) => handleInputChange('linkedinProfile', e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}
@@ -1014,9 +1013,9 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'رفع السيرة الذاتية (PDF)' : 'Upload CV (PDF)'}
                   </label>
                   <input
+                    name="cvFile"
                     type="file"
                     accept=".pdf"
-                    onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-pink file:text-white hover:file:bg-primary-pink/80 ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}
@@ -1036,8 +1035,7 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}
                   </label>
                   <textarea
-                    value={formData.notes}
-                    onChange={(e) => handleInputChange('notes', e.target.value)}
+                    name="notes"
                     className={`w-full px-4 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                     }`}
@@ -1073,8 +1071,8 @@ function RegistrationFormContent() {
                   {language === 'ar' ? 'المتابعة للجزء الثالث' : 'Continue to Part Three'}
                 </motion.button>
               </div>
-            </motion.div>
-          )}
+              </motion.div>
+            )}
 
           {/* Part 3: Survey */}
           {currentPart === 3 && (
@@ -1108,8 +1106,9 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'الرغبة الأولى *' : 'First Choice *'}
                       </label>
                       <select
-                        value={formData.firstChoice}
-                        onChange={(e) => handleInputChange('firstChoice', e.target.value)}
+                        name="firstChoice"
+                        value={firstChoice}
+                        onChange={(e) => handleFirstChoiceChange(e.target.value)}
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.firstChoice ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -1140,13 +1139,12 @@ function RegistrationFormContent() {
                         language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                       }`}>
                         {language === 'ar' ? 
-                          (formData.firstChoice ? `لماذا اخترت فريق ${formData.firstChoice}؟ *` : 'سبب الاختيار *') :
-                          (formData.firstChoice ? `Why did you choose ${formData.firstChoice}? *` : 'Reason for choice *')
+                          (firstChoice ? `لماذا اخترت فريق ${firstChoice}؟ *` : 'سبب الاختيار *') :
+                          (firstChoice ? `Why did you choose ${firstChoice}? *` : 'Reason for choice *')
                         }
                       </label>
                       <textarea
-                        value={formData.firstChoiceReason}
-                        onChange={(e) => handleInputChange('firstChoiceReason', e.target.value)}
+                        name="firstChoiceReason"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.firstChoiceReason ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1175,8 +1173,9 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'الرغبة الثانية *' : 'Second Choice *'}
                       </label>
                       <select
-                        value={formData.secondChoice}
-                        onChange={(e) => handleInputChange('secondChoice', e.target.value)}
+                        name="secondChoice"
+                        value={secondChoice}
+                        onChange={(e) => handleSecondChoiceChange(e.target.value)}
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.secondChoice ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -1207,13 +1206,12 @@ function RegistrationFormContent() {
                         language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                       }`}>
                         {language === 'ar' ? 
-                          (formData.secondChoice ? `لماذا اخترت فريق ${formData.secondChoice}؟ *` : 'سبب الاختيار *') :
-                          (formData.secondChoice ? `Why did you choose ${formData.secondChoice}? *` : 'Reason for choice *')
+                          (secondChoice ? `لماذا اخترت فريق ${secondChoice}؟ *` : 'سبب الاختيار *') :
+                          (secondChoice ? `Why did you choose ${secondChoice}? *` : 'Reason for choice *')
                         }
                       </label>
                       <textarea
-                        value={formData.secondChoiceReason}
-                        onChange={(e) => handleInputChange('secondChoiceReason', e.target.value)}
+                        name="secondChoiceReason"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.secondChoiceReason ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1242,8 +1240,9 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'الرغبة الثالثة *' : 'Third Choice *'}
                       </label>
                       <select
-                        value={formData.thirdChoice}
-                        onChange={(e) => handleInputChange('thirdChoice', e.target.value)}
+                        name="thirdChoice"
+                        value={thirdChoice}
+                        onChange={(e) => handleThirdChoiceChange(e.target.value)}
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.thirdChoice ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -1274,13 +1273,12 @@ function RegistrationFormContent() {
                         language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
                       }`}>
                         {language === 'ar' ? 
-                          (formData.thirdChoice ? `لماذا اخترت فريق ${formData.thirdChoice}؟ *` : 'سبب الاختيار *') :
-                          (formData.thirdChoice ? `Why did you choose ${formData.thirdChoice}? *` : 'Reason for choice *')
+                          (thirdChoice ? `لماذا اخترت فريق ${thirdChoice}؟ *` : 'سبب الاختيار *') :
+                          (thirdChoice ? `Why did you choose ${thirdChoice}? *` : 'Reason for choice *')
                         }
                       </label>
                       <textarea
-                        value={formData.thirdChoiceReason}
-                        onChange={(e) => handleInputChange('thirdChoiceReason', e.target.value)}
+                        name="thirdChoiceReason"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.thirdChoiceReason ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1309,8 +1307,9 @@ function RegistrationFormContent() {
                     {language === 'ar' ? 'هل أنت عضو في أي فريق حالياً؟ *' : 'Are you currently a member of any team? *'}
                   </label>
                   <select
-                    value={formData.currentTeamStatus}
-                    onChange={(e) => handleInputChange('currentTeamStatus', e.target.value)}
+                    name="currentTeamStatus"
+                    value={currentTeamStatus}
+                    onChange={(e) => handleTeamStatusChange(e.target.value)}
                     className={`w-full px-4 py-3 bg-gray-800/70 border ${
                       errors.currentTeamStatus ? 'border-red-500' : 'border-gray-700'
                     } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 ${
@@ -1337,8 +1336,8 @@ function RegistrationFormContent() {
                 </div>
 
                 {/* Follow-up question if user is currently in a team */}
-                {((formData.currentTeamStatus === 'نعم' && language === 'ar') || 
-                  (formData.currentTeamStatus === 'Yes' && language === 'en')) && (
+                {((currentTeamStatus === 'نعم' && language === 'ar') || 
+                  (currentTeamStatus === 'Yes' && language === 'en')) && (
                   <div>
                     <label className={`block text-white text-lg font-semibold mb-3 ${
                       language === 'ar' ? 'font-mokhtar text-right' : 'font-sinter text-left'
@@ -1346,8 +1345,7 @@ function RegistrationFormContent() {
                       {language === 'ar' ? 'ما هو الحدث ودورك فيه؟ *' : 'What is the event and your role in it? *'}
                     </label>
                     <textarea
-                      value={formData.currentEventAndRole}
-                      onChange={(e) => handleInputChange('currentEventAndRole', e.target.value)}
+                      name="currentEventAndRole"
                       className={`w-full px-4 py-3 bg-gray-800/70 border ${
                         errors.currentEventAndRole ? 'border-red-500' : 'border-gray-700'
                       } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1369,7 +1367,7 @@ function RegistrationFormContent() {
 
                 {/* Committee-specific questions */}
                 {/* Tech Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'التقنية' || team === 'Tech'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1386,8 +1384,7 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'ما اهتمامك وخبرتك في التقنية؟ *' : 'What is your interest and experience in technology? *'}
                       </label>
                       <textarea
-                        value={formData.techInterestAndExperience}
-                        onChange={(e) => handleInputChange('techInterestAndExperience', e.target.value)}
+                        name="techInterestAndExperience"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.techInterestAndExperience ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1409,7 +1406,7 @@ function RegistrationFormContent() {
                 )}
 
                 {/* Marketing Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'التسويق والإعلام' || team === 'Marketing and Media'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1427,8 +1424,7 @@ function RegistrationFormContent() {
                           {language === 'ar' ? 'ما الأدوات التسويقية التي تجيد استخدامها؟ *' : 'What marketing tools are you proficient in? *'}
                         </label>
                         <textarea
-                          value={formData.marketingTools}
-                          onChange={(e) => handleInputChange('marketingTools', e.target.value)}
+                          name="marketingTools"
                           className={`w-full px-4 py-3 bg-gray-800/70 border ${
                             errors.marketingTools ? 'border-red-500' : 'border-gray-700'
                           } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1454,8 +1450,7 @@ function RegistrationFormContent() {
                           {language === 'ar' ? 'ما خبرتك في إنشاء المحتوى؟ *' : 'What is your experience in content creation? *'}
                         </label>
                         <textarea
-                          value={formData.contentCreationExperience}
-                          onChange={(e) => handleInputChange('contentCreationExperience', e.target.value)}
+                          name="contentCreationExperience"
                           className={`w-full px-4 py-3 bg-gray-800/70 border ${
                             errors.contentCreationExperience ? 'border-red-500' : 'border-gray-700'
                           } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1478,7 +1473,7 @@ function RegistrationFormContent() {
                 )}
 
                 {/* PMO Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'مكتب إدارة المشروع' || team === 'Project Management Office'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1496,8 +1491,7 @@ function RegistrationFormContent() {
                           {language === 'ar' ? 'ما خبرتك في إدارة الفرق؟ *' : 'What is your experience in team management? *'}
                         </label>
                         <textarea
-                          value={formData.pmoTeamManagement}
-                          onChange={(e) => handleInputChange('pmoTeamManagement', e.target.value)}
+                          name="pmoTeamManagement"
                           className={`w-full px-4 py-3 bg-gray-800/70 border ${
                             errors.pmoTeamManagement ? 'border-red-500' : 'border-gray-700'
                           } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1523,8 +1517,7 @@ function RegistrationFormContent() {
                           {language === 'ar' ? 'ما خبرتك في الإدارة المالية؟ *' : 'What is your experience in financial management? *'}
                         </label>
                         <textarea
-                          value={formData.pmoFinancialManagement}
-                          onChange={(e) => handleInputChange('pmoFinancialManagement', e.target.value)}
+                          name="pmoFinancialManagement"
                           className={`w-full px-4 py-3 bg-gray-800/70 border ${
                             errors.pmoFinancialManagement ? 'border-red-500' : 'border-gray-700'
                           } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1547,7 +1540,7 @@ function RegistrationFormContent() {
                 )}
 
                 {/* PR Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'العلاقات العامة' || team === 'Public Relations'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1564,8 +1557,7 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'ما هي علاقاتك وشبكة معارفك؟ *' : 'What are your connections and network? *'}
                       </label>
                       <textarea
-                        value={formData.prConnections}
-                        onChange={(e) => handleInputChange('prConnections', e.target.value)}
+                        name="prConnections"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.prConnections ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1587,7 +1579,7 @@ function RegistrationFormContent() {
                 )}
 
                 {/* Logistics Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'العمليات واللوجستيات' || team === 'Operations and Logistics'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1605,8 +1597,7 @@ function RegistrationFormContent() {
                           {language === 'ar' ? 'ما خبرتك في تنظيم الفعاليات؟ *' : 'What is your experience in event organization? *'}
                         </label>
                         <textarea
-                          value={formData.logisticsEventExperience}
-                          onChange={(e) => handleInputChange('logisticsEventExperience', e.target.value)}
+                          name="logisticsEventExperience"
                           className={`w-full px-4 py-3 bg-gray-800/70 border ${
                             errors.logisticsEventExperience ? 'border-red-500' : 'border-gray-700'
                           } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1632,8 +1623,7 @@ function RegistrationFormContent() {
                           {language === 'ar' ? 'كيف تقيم مهارات التواصل لديك؟ *' : 'How would you rate your communication skills? *'}
                         </label>
                         <textarea
-                          value={formData.logisticsCommunicationSkills}
-                          onChange={(e) => handleInputChange('logisticsCommunicationSkills', e.target.value)}
+                          name="logisticsCommunicationSkills"
                           className={`w-full px-4 py-3 bg-gray-800/70 border ${
                             errors.logisticsCommunicationSkills ? 'border-red-500' : 'border-gray-700'
                           } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1656,7 +1646,7 @@ function RegistrationFormContent() {
                 )}
 
                 {/* Stage Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'المسابقات والمسرح' || team === 'Competition and Stage'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1673,8 +1663,7 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'ما خبرتك في إدارة الفرق؟ *' : 'What is your experience in team management? *'}
                       </label>
                       <textarea
-                        value={formData.stageTeamManagement}
-                        onChange={(e) => handleInputChange('stageTeamManagement', e.target.value)}
+                        name="stageTeamManagement"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.stageTeamManagement ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1696,7 +1685,7 @@ function RegistrationFormContent() {
                 )}
 
                 {/* Exhibitions Committee Questions */}
-                {[formData.firstChoice, formData.secondChoice, formData.thirdChoice].some(team => 
+                {[firstChoice, secondChoice, thirdChoice].some(team => 
                   team === 'المعرض والفعاليات' || team === 'Exhibitions and Activities'
                 ) && (
                   <div className="border-t border-gray-700 pt-8">
@@ -1713,8 +1702,7 @@ function RegistrationFormContent() {
                         {language === 'ar' ? 'ما خبرتك في المشاركة في الهاكاثون؟ *' : 'What is your experience in hackathon participation? *'}
                       </label>
                       <textarea
-                        value={formData.hackathonParticipation}
-                        onChange={(e) => handleInputChange('hackathonParticipation', e.target.value)}
+                        name="hackathonParticipation"
                         className={`w-full px-4 py-3 bg-gray-800/70 border ${
                           errors.hackathonParticipation ? 'border-red-500' : 'border-gray-700'
                         } rounded-lg text-white text-lg focus:outline-none transition-all duration-300 resize-none ${
@@ -1762,6 +1750,7 @@ function RegistrationFormContent() {
               </div>
             </motion.div>
           )}
+          </form>
         </div>
       </div>
     </div>

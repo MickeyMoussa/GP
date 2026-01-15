@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Member } from '../lib/supabase';
 import { useTranslation } from '../hooks/useLanguage';
@@ -15,11 +15,13 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
   const { language } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState(value);
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [members, setMembers] = useState<Member[]>([]);
   const [filteredMembers, setFilteredMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notifyTimerRef = useRef<number | null>(null);
 
   // Fetch members from API endpoint
   useEffect(() => {
@@ -60,22 +62,22 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
 
   // Filter members based on search term
   useEffect(() => {
-    if (searchTerm) {
+    if (deferredSearchTerm) {
       const filtered = members.filter(member => {
         // Get the appropriate name and role based on language
         const firstName = language === 'ar' && member.Ar_First_Name ? member.Ar_First_Name : member.En_First_Name;
         const lastName = language === 'ar' && member.Ar_Last_Name ? member.Ar_Last_Name : member.En_Last_Name;
         const role = language === 'ar' && member.Ar_Role ? member.Ar_Role : member.En_Role;
         
-        return firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (role && role.toLowerCase().includes(searchTerm.toLowerCase())) ||
-          (lastName && lastName.toLowerCase().includes(searchTerm.toLowerCase()));
+        return firstName.toLowerCase().includes(deferredSearchTerm.toLowerCase()) ||
+          (role && role.toLowerCase().includes(deferredSearchTerm.toLowerCase())) ||
+          (lastName && lastName.toLowerCase().includes(deferredSearchTerm.toLowerCase()));
       });
       setFilteredMembers(filtered);
     } else {
       setFilteredMembers(members);
     }
-  }, [searchTerm, members, language]);
+  }, [deferredSearchTerm, members, language]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -89,7 +91,29 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (notifyTimerRef.current) {
+        window.clearTimeout(notifyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleOnChange = (nextValue: string, member: Member | null) => {
+    if (notifyTimerRef.current) {
+      window.clearTimeout(notifyTimerRef.current);
+    }
+    notifyTimerRef.current = window.setTimeout(() => {
+      onChange(nextValue, member);
+      notifyTimerRef.current = null;
+    }, 150);
+  };
+
   const handleSelectMember = (m: Member) => {
+    if (notifyTimerRef.current) {
+      window.clearTimeout(notifyTimerRef.current);
+      notifyTimerRef.current = null;
+    }
     // Get the appropriate name based on language
     const firstName = language === 'ar' && m.Ar_First_Name ? m.Ar_First_Name : m.En_First_Name;
     const lastName = language === 'ar' && m.Ar_Last_Name ? m.Ar_Last_Name : m.En_Last_Name;
@@ -110,7 +134,7 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
       const fullName = `${firstName}${lastName ? ` ${lastName}` : ''}`;
       return fullName === v;
     });
-    onChange(v, matchingMember || null);
+    scheduleOnChange(v, matchingMember || null);
     setIsOpen(true);
   };
 

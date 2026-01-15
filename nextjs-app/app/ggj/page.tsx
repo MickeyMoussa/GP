@@ -92,11 +92,11 @@ export default function GGJPage() {
 
   const typographyClass = isArabic ? 'font-arabic' : 'font-sinter';
   const cardSurface = lowEffectMode
-    ? 'bg-gray-900/80 border border-white/12 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)]'
-    : 'bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.8)]';
+    ? 'border border-white/12 bg-[#1b0c14]/90 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)]'
+    : 'border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]';
   const formSurface = lowEffectMode
-    ? 'bg-gray-900/85 border border-white/12 shadow-[0_18px_70px_-45px_rgba(0,0,0,0.75)]'
-    : 'bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.85)]';
+    ? 'border border-white/12 bg-[#1b0c14]/92 shadow-[0_18px_70px_-45px_rgba(0,0,0,0.75)]'
+    : 'border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]';
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -162,19 +162,43 @@ export default function GGJPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('ggj.date')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('ggj.dateValue')}</p>
               </div>
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('ggj.location')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('ggj.locationValue')}</p>
               </div>
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('ggj.duration')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('ggj.durationValue')}</p>
               </div>
-              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300`}>
+              <div className={`relative ${cardSurface} rounded-2xl sm:rounded-3xl px-5 py-5 hover:border-primary-pink/40 transition-all duration-300 overflow-hidden`}>
+                {!lowEffectMode && (
+                  <>
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                  </>
+                )}
                 <p className="text-sm text-white/60">{t('ggj.focus')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('ggj.focusValue')}</p>
               </div>
@@ -183,7 +207,13 @@ export default function GGJPage() {
 
           <form onSubmit={onSubmit}>
             <div className={`relative ${formSurface} rounded-2xl sm:rounded-3xl overflow-hidden p-0 hover:border-primary-pink/40 transition-all duration-300`}>
-              <div className="flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
+              {!lowEffectMode && (
+                <>
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                </>
+              )}
+              <div className="relative z-10 flex flex-wrap items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
                 <div>
                   <p className="text-sm text-white/60">{t('ggj.registration')}</p>
                   <p className="text-2xl font-semibold mt-1">{t('ggj.personalInfo')}</p>
@@ -265,17 +295,17 @@ export default function GGJPage() {
                     className={clsx(
                       "relative w-full text-left rounded-2xl p-6 transition-all duration-500 border-2 group overflow-hidden",
                       isUniStudent 
-                        ? "bg-gradient-to-br from-primary-pink/25 via-purple-600/20 to-fuchsia-600/25 border-primary-pink shadow-2xl shadow-primary-pink/25" 
-                        : "bg-gradient-to-br from-white/[0.02] to-white/[0.05] border-white/10 hover:border-white/30 hover:from-white/[0.04] hover:to-white/[0.08] hover:shadow-xl hover:shadow-white/5"
+                        ? "bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 border-primary-pink/40 shadow-[0_28px_80px_-50px_rgba(236,1,68,0.5)]" 
+                        : "bg-gradient-to-br from-[#25101b]/90 via-[#180b15]/92 to-[#0f070d]/95 border-white/10 hover:border-primary-pink/30 hover:shadow-[0_28px_80px_-55px_rgba(236,1,68,0.35)]"
                     )}
                   >
                     {/* Animated background glow */}
-                    {isUniStudent && (
-                      <>
-                        <div className="absolute inset-0 bg-gradient-to-br from-primary-pink/20 via-transparent to-purple-600/20 animate-pulse" />
-                        <div className="absolute -inset-1 bg-gradient-to-r from-primary-pink/20 via-purple-500/20 to-fuchsia-500/20 blur-2xl opacity-50" />
-                      </>
-                    )}
+                      {isUniStudent && (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-br from-[#ff2491]/18 via-transparent to-[#cb01b6]/18 animate-pulse" />
+                          <div className="absolute -inset-1 bg-gradient-to-r from-[#ff2491]/18 via-[#cb01b6]/18 to-[#ec0144]/18 blur-2xl opacity-50" />
+                        </>
+                      )}
                     
                     <div className={clsx(
                       "relative flex items-center gap-5",
@@ -285,7 +315,7 @@ export default function GGJPage() {
                       <div className={clsx(
                         "flex-shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 relative",
                         isUniStudent 
-                          ? "bg-gradient-to-br from-primary-pink via-purple-500 to-fuchsia-600 shadow-xl shadow-primary-pink/50 scale-110" 
+                          ? "bg-gradient-to-br from-[#ec0144] via-[#cb01b6] to-[#ff2491] shadow-xl shadow-primary-pink/50 scale-110" 
                           : "bg-gradient-to-br from-white/10 to-white/5 group-hover:from-white/15 group-hover:to-white/10 group-hover:scale-105"
                       )}>
                         {isUniStudent && (
@@ -317,7 +347,7 @@ export default function GGJPage() {
                         className={clsx(
                           "relative w-20 h-11 rounded-full p-1.5 transition-all duration-500 flex-shrink-0",
                           isUniStudent 
-                            ? "bg-gradient-to-r from-primary-pink via-purple-500 to-fuchsia-600 shadow-lg shadow-primary-pink/40" 
+                            ? "bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ff2491] shadow-lg shadow-primary-pink/40" 
                             : "bg-white/10 group-hover:bg-white/15"
                         )}
                       >

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useCallback, useState, type ChangeEvent, type FocusEvent } from "react";
 import clsx from "clsx";
 
 type Props = {
@@ -18,6 +18,19 @@ export default function PhoneInput({ required = true }: Props) {
   const lengthError = touched && isDigits && !isValidLength;
 
   const hasError = emptyError || digitsError || lengthError;
+
+  const handleChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      if (!touched) return;
+      setNumber(e.target.value);
+    },
+    [touched]
+  );
+
+  const handleBlur = useCallback((e: FocusEvent<HTMLInputElement>) => {
+    setNumber(e.currentTarget.value);
+    setTouched(true);
+  }, []);
 
   return (
     <div className="grid grid-cols-12 gap-4">
@@ -38,9 +51,8 @@ export default function PhoneInput({ required = true }: Props) {
           type="text"
           inputMode="numeric"
           placeholder="Phone number"
-          value={number}
-          onChange={(e) => setNumber(e.target.value)}
-          onBlur={() => setTouched(true)}
+          onChange={handleChange}
+          onBlur={handleBlur}
           maxLength={9}
           className="w-full bg-transparent outline-none py-2 placeholder-white/40 text-left"
           required={required}

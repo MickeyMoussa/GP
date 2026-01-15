@@ -1,6 +1,14 @@
 'use client';
 
-import { useState, type InputHTMLAttributes } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+  type InputHTMLAttributes,
+} from "react";
 import clsx from "clsx";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -42,30 +50,58 @@ export default function TextInput({
   const inputAlignClass = inputDir === "rtl" ? "text-right" : "text-left";
 
   const isEmail = type === "email";
-  const emptyError = required && touched && value.trim() === "";
-  const emailError =
-    isEmail &&
-    touched &&
-    value.trim() !== "" &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  const deferredValue = useDeferredValue(value);
+  const validationValue = validateOnChange ? deferredValue : value;
+  const trimmedValue = validationValue.trim();
 
-  const patternError =
-    !!pattern &&
-    touched &&
-    value.trim() !== "" &&
-    !(function validatePattern() {
-      try {
-        const regex = new RegExp(pattern);
-        return regex.test(value);
-      } catch {
-        return true;
+  const { emptyError, emailError, shouldShowPatternError, customError, hasError } = useMemo(() => {
+    const empty = required && touched && trimmedValue === "";
+    const email =
+      isEmail &&
+      touched &&
+      trimmedValue !== "" &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(validationValue);
+
+    const patternError =
+      !!pattern &&
+      touched &&
+      trimmedValue !== "" &&
+      !(function validatePattern() {
+        try {
+          const regex = new RegExp(pattern);
+          return regex.test(validationValue);
+        } catch {
+          return true;
+        }
+      })();
+
+    const custom = showError ? touched && showError(validationValue) : false;
+    const shouldShowPattern = patternError && !showError;
+    return {
+      emptyError: empty,
+      emailError: email,
+      shouldShowPatternError: shouldShowPattern,
+      customError: custom,
+      hasError: empty || email || shouldShowPattern || custom,
+    };
+  }, [required, touched, trimmedValue, validationValue, isEmail, pattern, showError]);
+
+  const handleChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const nextValue = e.target.value;
+      if (!validateOnChange) return;
+      setValue(nextValue);
+      if (!touched) {
+        setTouched(true);
       }
-    })();
+    },
+    [validateOnChange, touched]
+  );
 
-  const customError = showError ? (touched && showError(value)) : false;
-  const shouldShowPatternError = patternError && !showError;
-
-  const hasError = emptyError || emailError || shouldShowPatternError || customError;
+  const handleBlur = useCallback((e: FocusEvent<HTMLInputElement>) => {
+    setValue(e.currentTarget.value);
+    setTouched(true);
+  }, []);
 
   return (
     <div className={clsx("group space-y-2", className)}>
@@ -83,14 +119,8 @@ export default function TextInput({
           name={name}
           type={type}
           placeholder=""
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            if (validateOnChange && !touched) {
-              setTouched(true);
-            }
-          }}
-          onBlur={() => setTouched(true)}
+          onChange={handleChange}
+          onBlur={handleBlur}
           required={required}
           aria-invalid={hasError}
           dir={inputDir}

@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from "clsx";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 
 type Props = {
@@ -22,16 +22,31 @@ export default function NotesInput({
   className,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const resizeFrame = useRef<number | null>(null);
   const { language } = useLanguage();
   const isArabic = language === 'ar';
   const minHeight = Math.max(92, rows * 32);
 
-  const autosize = () => {
+  const autosize = useCallback(() => {
     const el = textareaRef.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.max(el.scrollHeight, minHeight)}px`;
-  };
+    if (resizeFrame.current) {
+      cancelAnimationFrame(resizeFrame.current);
+    }
+    resizeFrame.current = requestAnimationFrame(() => {
+      el.style.height = "auto";
+      el.style.height = `${Math.max(el.scrollHeight, minHeight)}px`;
+    });
+  }, [minHeight]);
+
+  useEffect(() => {
+    autosize();
+    return () => {
+      if (resizeFrame.current) {
+        cancelAnimationFrame(resizeFrame.current);
+      }
+    };
+  }, [autosize]);
 
   return (
     <div className={clsx("group space-y-2", className)}>

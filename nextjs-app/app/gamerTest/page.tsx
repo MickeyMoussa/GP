@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, Suspense, memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
@@ -12,8 +12,7 @@ type LanguageKey = 'ar' | 'en';
 type SegmentCode = 'MOB' | 'SHO' | 'SPO' | 'LOY' | 'HIS' | 'EXP' | 'TRE' | 'SOC' | 'STO' | 'CHI';
 
 type AnswerMap = Record<string, string>;
-
-interface FormState {
+interface TestCase {
   playerName: string;
   email: string;
   educationLevel: string;
@@ -38,15 +37,6 @@ interface Question {
   text: Record<LanguageKey, string>;
   options: QuestionOption[];
 }
-
-const initialState: FormState = {
-  playerName: '',
-  email: '',
-  educationLevel: '',
-  attendedFirstEdition: '',
-  answers: {},
-  termsAccepted: false,
-};
 
 const educationLevels = [
   { value: 'kfupm_student', label: { ar: 'طالب في جامعة الملك فهد', en: 'KFUPM student' } },
@@ -99,7 +89,7 @@ const maxRawScore: Record<SegmentCode, number> = {
 
 const allSegments: SegmentCode[] = ['MOB', 'SHO', 'SPO', 'LOY', 'HIS', 'EXP', 'TRE', 'SOC', 'STO', 'CHI'];
 
-const testCases: Record<string, FormState> = {
+const testCases: Record<string, TestCase> = {
   MOB: {
     playerName: 'Test MOB',
     email: 'test.mob@gamingplus.gg',
@@ -560,7 +550,12 @@ function GamerTestContent() {
   const { language } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [formData, setFormData] = useState<FormState>(initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [answers, setAnswers] = useState<AnswerMap>({});
+  const [educationLevel, setEducationLevel] = useState('');
+  const [attendedFirstEdition, setAttendedFirstEdition] = useState('');
+  const [playerNameDefault, setPlayerNameDefault] = useState('');
+  const [emailDefault, setEmailDefault] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<SubmissionStatus | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -634,6 +629,17 @@ function GamerTestContent() {
   const formDirection = isRTL ? 'rtl' : 'ltr';
   const textAlign = isRTL ? 'text-right' : 'text-left';
   const isSignedIn = !!accountProfile?.email;
+  const getFieldValue = useCallback((name: string) => {
+    const form = formRef.current;
+    if (!form) return '';
+    const element = form.elements.namedItem(name) as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | HTMLSelectElement
+      | null;
+    if (!element) return '';
+    return element.value ?? '';
+  }, []);
   const openAccountModal = useCallback(() => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new Event('gamingplus-account-open'));
@@ -644,7 +650,11 @@ function GamerTestContent() {
     if (!caseKey) return;
     const preset = testCases[caseKey];
     if (!preset) return;
-    setFormData({ ...preset, answers: { ...preset.answers } });
+    setAnswers({ ...preset.answers });
+    setEducationLevel(preset.educationLevel || '');
+    setAttendedFirstEdition(preset.attendedFirstEdition || '');
+    setPlayerNameDefault(preset.playerName || '');
+    setEmailDefault(preset.email || '');
     setErrors({});
     setStatus(null);
   }, [searchParams]);
@@ -666,11 +676,8 @@ function GamerTestContent() {
         fullName: parsed.fullName || parsed.email,
         email: parsed.email,
       });
-      setFormData((prev) => ({
-        ...prev,
-        playerName: parsed.fullName || prev.playerName,
-        email: parsed.email || prev.email,
-      }));
+      setPlayerNameDefault(parsed.fullName || parsed.email);
+      setEmailDefault(parsed.email);
     } catch (error) {
       console.error('Failed to restore account profile', error);
       setAccountProfile(null);
@@ -705,12 +712,10 @@ function GamerTestContent() {
     const record = data?.[0];
     if (!record) return;
 
-    setFormData((prev) => ({
-      ...prev,
-      attendedFirstEdition:
-        record.first_gamingPlus === true ? 'yes' : record.first_gamingPlus === false ? 'no' : prev.attendedFirstEdition,
-      educationLevel: record.study && !prev.educationLevel ? record.study : prev.educationLevel,
-    }));
+    setAttendedFirstEdition((prev) =>
+      record.first_gamingPlus === true ? 'yes' : record.first_gamingPlus === false ? 'no' : prev
+    );
+    setEducationLevel((prev) => (record.study && !prev ? record.study : prev));
     };
 
     fetchVisitorInfo();
@@ -728,50 +733,59 @@ function GamerTestContent() {
     });
   }, []);
 
-  const handleChange = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setFormData((prev) => (Object.is(prev[key], value) ? prev : { ...prev, [key]: value }));
-    clearError(key as string);
+  const handleAnswerChange = useCallback((questionId: string, value: string) => {
+    setAnswers((prev) => {
+      if (prev[questionId] === value) return prev;
+      return { ...prev, [questionId]: value };
+    });
+    clearError(questionId);
     setStatus(null);
   }, [clearError]);
 
-  const handleAnswerChange = useCallback((questionId: string, value: string) => {
-    setFormData((prev) => {
-      if (prev.answers[questionId] === value) return prev;
-      return { ...prev, answers: { ...prev.answers, [questionId]: value } };
-    });
-    clearError(questionId);
+  const handleEducationChange = useCallback((value: string) => {
+    setEducationLevel(value);
+    clearError('educationLevel');
+    setStatus(null);
+  }, [clearError]);
+
+  const handleAttendedChange = useCallback((value: string) => {
+    setAttendedFirstEdition(value);
+    clearError('attendedFirstEdition');
     setStatus(null);
   }, [clearError]);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
 
-    const requiredInfoFields: Array<keyof FormState> = isSignedIn
+    const requiredInfoFields = isSignedIn
       ? []
       : ['playerName', 'email', 'educationLevel', 'attendedFirstEdition'];
 
     requiredInfoFields.forEach((field) => {
-      if (!formData[field]) {
+      if (!getFieldValue(field)) {
         newErrors[field] = labels.required[languageKey];
       }
     });
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (formData.email && !emailPattern.test(formData.email)) {
+    const emailValue = getFieldValue('email');
+    if (emailValue && !emailPattern.test(emailValue)) {
       newErrors.email = labels.emailValidation[languageKey];
     }
 
     questions.forEach((question) => {
-      if (!formData.answers[question.id]) {
+      if (!answers[question.id]) {
         newErrors[question.id] = labels.required[languageKey];
       }
     });
 
-    if (!formData.answers.q13?.trim()) {
+    if (!getFieldValue('q13').trim()) {
       newErrors.q13 = labels.required[languageKey];
     }
 
-    if (!formData.termsAccepted) {
+    const termsAccepted = (formRef.current?.elements.namedItem('termsAccepted') as HTMLInputElement | null)
+      ?.checked ?? false;
+    if (!termsAccepted) {
       newErrors.termsAccepted = labels.termsValidation[languageKey];
     }
 
@@ -817,7 +831,7 @@ function GamerTestContent() {
     const scoredQuestions = questions.filter((question) => question.id !== 'q12');
 
     scoredQuestions.forEach((question) => {
-      const selectedValue = formData.answers[question.id];
+      const selectedValue = answers[question.id];
       const weights = weightsByQuestion[question.id]?.[selectedValue];
       if (!weights) return;
       Object.entries(weights).forEach(([segment, value]) => {
@@ -838,7 +852,7 @@ function GamerTestContent() {
     let appliedQ12 = false;
 
     if (top1 && top2 && normalizedScores[top1] - normalizedScores[top2] <= 0.05) {
-      const q12Selection = formData.answers.q12 as SegmentCode | undefined;
+      const q12Selection = answers.q12 as SegmentCode | undefined;
       if (q12Selection && allSegments.includes(q12Selection)) {
         rawScores = applyBonuses(rawScores, [{ segment: q12Selection, add: 10 }]);
         appliedQ12 = true;
@@ -852,7 +866,7 @@ function GamerTestContent() {
 
     const winnerCode = [...allSegments].sort((a, b) => normalizedAfterTie[b] - normalizedAfterTie[a])[0];
     const winnerLabel = segmentLabels[languageKey][winnerCode];
-    const topGameTitle = formData.answers.q13?.trim() || '';
+    const topGameTitle = getFieldValue('q13').trim();
 
     return {
       winnerCode,
@@ -873,29 +887,30 @@ function GamerTestContent() {
 
     const segmentResult = calculateSegmentResult();
     const submissionName =
-      accountProfile?.fullName?.trim() || formData.playerName.trim() || accountProfile?.email || '';
+      accountProfile?.fullName?.trim() || getFieldValue('playerName').trim() || accountProfile?.email || '';
     const submissionEmail =
-      (accountProfile?.email || formData.email.trim()).toLowerCase();
-    const stageLabel = formData.educationLevel
-      ? educationLevels.find((item) => item.value === formData.educationLevel)?.label[languageKey] ||
-        formData.educationLevel
+      (accountProfile?.email || getFieldValue('email').trim()).toLowerCase();
+    const stageLabel = educationLevel
+      ? educationLevels.find((item) => item.value === educationLevel)?.label[languageKey] ||
+        educationLevel
       : languageKey === 'ar'
         ? 'غير محدد'
         : 'Not provided';
     const attendedValue =
-      formData.attendedFirstEdition === ''
+      attendedFirstEdition === ''
         ? null
-        : formData.attendedFirstEdition === 'yes';
+        : attendedFirstEdition === 'yes';
 
+    const topGameValue = getFieldValue('q13').trim();
     const payload = {
       full_name: submissionName,
       email: submissionEmail,
       stage: stageLabel,
       attended_gplus1: attendedValue,
-      answers: formData.answers,
+      answers: { ...answers, q13: topGameValue },
       gamer_segment_code: segmentResult.winnerCode,
       gamer_segment_label: segmentResult.winnerLabel,
-      top_game: segmentResult.topGameTitle,
+      top_game: topGameValue,
       raw_scores: segmentResult.rawScores,
       normalized_scores: segmentResult.normalizedScores,
       applied_q12: segmentResult.appliedQ12,
@@ -916,7 +931,7 @@ function GamerTestContent() {
         throw new Error(error.message || 'Failed request');
       }
 
-      console.log('answers', formData.answers);
+      console.log('answers', answers);
       console.log('raw', segmentResult.rawScores);
       console.log('norm', segmentResult.normalizedScores);
       console.log('winner', segmentResult.winnerCode, segmentResult.winnerLabel, 'appliedQ12?', segmentResult.appliedQ12);
@@ -929,7 +944,10 @@ function GamerTestContent() {
         });
       }
 
-      setFormData({ ...initialState, answers: {} });
+      formRef.current?.reset();
+      setAnswers({});
+      setEducationLevel('');
+      setAttendedFirstEdition('');
       router.push(
         `/gamerTest/result?segment=${segmentResult.winnerCode}&label=${encodeURIComponent(
           segmentResult.winnerLabel
@@ -968,6 +986,7 @@ function GamerTestContent() {
           </header>
 
           <form
+            ref={formRef}
             onSubmit={handleSubmit}
             dir={formDirection}
             className="bg-black/50 rounded-3xl backdrop-blur-md border border-white/10 shadow-2xl shadow-primary-pink/10 p-6 sm:p-10 space-y-8"
@@ -990,19 +1009,19 @@ function GamerTestContent() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <FormField
+                    key={`playerName-${emailDefault || 'anon'}-${playerNameDefault || 'anon'}`}
                     id="playerName"
                     label={labels.playerName[languageKey]}
-                    value={formData.playerName}
-                    onChange={(value) => handleChange('playerName', value)}
+                    defaultValue={playerNameDefault}
                     inputMode="text"
                     error={errors.playerName}
                     language={languageKey}
                   />
                   <FormField
+                    key={`email-${emailDefault || 'anon'}`}
                     id="email"
                     label={labels.email[languageKey]}
-                    value={formData.email}
-                    onChange={(value) => handleChange('email', value)}
+                    defaultValue={emailDefault}
                     type="email"
                     inputMode="email"
                     error={errors.email}
@@ -1011,8 +1030,8 @@ function GamerTestContent() {
                   <SelectField
                     id="educationLevel"
                     label={labels.educationLevel[languageKey]}
-                    value={formData.educationLevel}
-                    onChange={(value) => handleChange('educationLevel', value)}
+                    value={educationLevel}
+                    onChange={handleEducationChange}
                     options={educationLevels.map((item) => ({ label: item.label[languageKey], value: item.value }))}
                     error={errors.educationLevel}
                     language={languageKey}
@@ -1020,8 +1039,8 @@ function GamerTestContent() {
                   <SelectField
                     id="attendedFirstEdition"
                     label={labels.attendedFirstEdition[languageKey]}
-                    value={formData.attendedFirstEdition}
-                    onChange={(value) => handleChange('attendedFirstEdition', value)}
+                    value={attendedFirstEdition}
+                    onChange={handleAttendedChange}
                     options={[
                       { label: labels.yes[languageKey], value: 'yes' },
                       { label: labels.no[languageKey], value: 'no' },
@@ -1035,20 +1054,18 @@ function GamerTestContent() {
 
             <section className="space-y-6">
               {questions.map((question) => (
-                <QuestionCard
-                  key={question.id}
-                  question={question}
-                  value={formData.answers[question.id]}
-                  onChange={handleAnswerChange}
-                  language={languageKey}
-                  error={errors[question.id]}
-                />
-              ))}
+                  <QuestionCard
+                    key={question.id}
+                    question={question}
+                    value={answers[question.id]}
+                    onChange={handleAnswerChange}
+                    language={languageKey}
+                    error={errors[question.id]}
+                  />
+                ))}
               <FormField
                 id="q13"
                 label={labels.topGame[languageKey]}
-                value={formData.answers.q13 || ''}
-                onChange={(value) => handleAnswerChange('q13', value)}
                 inputMode="text"
                 error={errors.q13}
                 language={languageKey}
@@ -1059,8 +1076,7 @@ function GamerTestContent() {
               <input
                 id="terms"
                 type="checkbox"
-                checked={formData.termsAccepted}
-                onChange={(event) => handleChange('termsAccepted', event.target.checked)}
+                name="termsAccepted"
                 className="mt-1 h-5 w-5 accent-[#d4067f]"
               />
               <label
@@ -1112,8 +1128,7 @@ export default function GamerTestPage() {
 interface FormFieldProps {
   id: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
+  defaultValue?: string;
   error?: string;
   type?: 'text' | 'email';
   inputMode?: 'text' | 'numeric' | 'email' | 'tel';
@@ -1124,8 +1139,7 @@ interface FormFieldProps {
 const FormField = ({
   id,
   label,
-  value,
-  onChange,
+  defaultValue,
   error,
   type = 'text',
   inputMode = 'text',
@@ -1144,11 +1158,11 @@ const FormField = ({
       <div className="relative">
         <input
           id={id}
+          name={id}
           type={type}
           inputMode={inputMode}
           disabled={disabled}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          defaultValue={defaultValue}
           className={`w-full bg-transparent text-white placeholder:text-gray-500 focus:outline-none focus:ring-0 border-b border-white/20 transition-colors duration-200 pb-3 ${fontFamily} ${textAlign} ${
             disabled ? 'opacity-60 cursor-not-allowed' : 'focus:border-transparent'
           }`}
@@ -1195,6 +1209,7 @@ const SelectField = ({
       <div className="relative">
         <select
           id={id}
+          name={id}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className={`w-full bg-transparent text-white focus:outline-none focus:ring-0 border-b border-white/20 pb-3 appearance-none ${fontFamily} ${textAlign}`}

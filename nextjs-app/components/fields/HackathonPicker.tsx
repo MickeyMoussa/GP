@@ -179,18 +179,24 @@ export default function HackathonPicker({
         onClick={(e) => e.stopPropagation()}
         className={clsx(
           "relative w-full sm:max-w-2xl max-h-[90vh] sm:max-h-[80vh] overflow-y-auto",
-          "rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[#0f0f12] shadow-2xl shadow-black/60",
+          "rounded-t-3xl sm:rounded-3xl border border-white/10 overflow-hidden",
+          "bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]",
           "transition-transform duration-200",
           isModalAnimating ? "translate-y-4 sm:scale-95 sm:translate-y-0" : "translate-y-0 sm:scale-100"
         )}
       >
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/60 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+        </div>
+
         {/* Drag handle for mobile */}
         <div className="sm:hidden flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 rounded-full bg-white/20" />
         </div>
 
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 bg-[#0f0f12]">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 bg-[#160b15]/92 backdrop-blur">
           <div className="flex items-center gap-1 sm:gap-3 flex-1 min-w-0">
             {/* Navigation buttons */}
             <div className="flex items-center shrink-0">
@@ -274,7 +280,7 @@ export default function HackathonPicker({
               e.stopPropagation();
               closeModal();
             }}
-            className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none shrink-0"
+            className="rounded-full p-2 sm:p-3 min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] flex items-center justify-center border border-[#ec0144]/40 bg-[#2b1322]/70 text-white/70 hover:text-white hover:bg-[#2b1322]/90 active:bg-[#2b1322] transition-colors focus:outline-none focus:ring-2 focus:ring-[#ec0144] select-none shrink-0"
             aria-label={isArabic ? "إغلاق" : "Close"}
             style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent", WebkitUserSelect: "none" }}
           >
@@ -286,7 +292,7 @@ export default function HackathonPicker({
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
           <p className="text-sm sm:text-base text-white/85 leading-relaxed">{activeCopy.description}</p>
           
-          <div className="space-y-2 bg-gradient-to-br from-white/5 to-white/[0.02] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-white/10">
+          <div className="space-y-2 rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-white/10 bg-[#160b15]/92">
             <p className="text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144]" />
               {t('hackathon.track.expectedOutput')}
@@ -296,7 +302,7 @@ export default function HackathonPicker({
         </div>
 
         {/* Footer */}
-        <div className="sticky bottom-0 px-4 sm:px-6 py-4 border-t border-white/10 bg-[#0f0f12] safe-area-bottom">
+        <div className="sticky bottom-0 px-4 sm:px-6 py-4 border-t border-white/10 bg-[#160b15]/92 backdrop-blur safe-area-bottom">
           <button
             type="button"
             onTouchStart={(e) => e.stopPropagation()}

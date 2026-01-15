@@ -105,12 +105,14 @@ const TrackCard = memo(function TrackCard({
       <button
         type="button"
         onClick={() => onSelect(track.id)}
-        className={`relative w-full text-start p-4 sm:p-5 rounded-2xl border transition-all duration-200 ${
+        className={`relative w-full text-start p-4 sm:p-5 rounded-[30px] border transition-all duration-200 touch-manipulation overflow-hidden ${
           isSelected
-            ? "border-primary-pink/60 bg-primary-pink/10 shadow-lg shadow-primary-pink/10"
-            : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/8"
-        }`}
+            ? "border-primary-pink/60 shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]"
+            : "border-white/10 hover:border-primary-pink/40 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.35)]"
+        } bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98`}
       >
+        <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+        <span className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
         <div className="flex items-start gap-3 sm:gap-4">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-white text-sm sm:text-base">
@@ -138,7 +140,7 @@ const TrackCard = memo(function TrackCard({
       
       {/* Schedule Display - shows when track is selected */}
       {isSelected && (
-        <div className="mx-2 p-4 rounded-xl bg-white/5 border border-white/10 animate-fade-in-up">
+        <div className="mx-2 p-4 rounded-2xl border border-white/10 bg-[#160b15]/92 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)] animate-fade-in-up">
           <h4 className="text-sm font-semibold text-white/90 mb-3 flex items-center gap-2">
             <svg className="w-4 h-4 text-primary-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
@@ -174,8 +176,9 @@ const FormInput = memo(function FormInput({
   type = "text",
   required = false,
   placeholder,
-  value,
-  onChange,
+  defaultValue,
+  onCommit,
+  autoComplete,
   error,
   inputMode,
   dir,
@@ -186,8 +189,9 @@ const FormInput = memo(function FormInput({
   type?: string;
   required?: boolean;
   placeholder?: string;
-  value: string;
-  onChange: (value: string) => void;
+  defaultValue?: string;
+  onCommit?: (value: string) => void;
+  autoComplete?: string;
   error?: string | null;
   inputMode?: "text" | "email" | "tel" | "numeric";
   dir?: "ltr" | "rtl";
@@ -195,6 +199,15 @@ const FormInput = memo(function FormInput({
 }) {
   const forceLTR = type === "email" || type === "tel";
   const inputDir = dir || (forceLTR ? "ltr" : isArabic ? "rtl" : "ltr");
+  const resolvedAutoComplete = autoComplete ?? (type === "email" ? "email" : type === "tel" ? "tel" : "off");
+
+  const handleBlur = useCallback(
+    (event: React.FocusEvent<HTMLInputElement>) => {
+      if (!onCommit) return;
+      onCommit(event.currentTarget.value);
+    },
+    [onCommit]
+  );
 
   return (
     <div className="space-y-2">
@@ -206,14 +219,14 @@ const FormInput = memo(function FormInput({
         <input
           name={name}
           type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          defaultValue={defaultValue}
+          onBlur={handleBlur}
           placeholder={placeholder}
           required={required}
           inputMode={inputMode}
+          autoComplete={resolvedAutoComplete}
           dir={inputDir}
-          autoComplete={type === "email" ? "email" : type === "tel" ? "tel" : "off"}
-          className={`w-full bg-transparent text-white text-base placeholder:text-gray-500 focus:outline-none focus:ring-0 px-1 pb-3 pt-2 border-b transition-colors min-h-[44px] ${
+          className={`w-full bg-transparent text-white text-base placeholder:text-gray-500 focus:outline-none focus:ring-0 px-1 pb-3 pt-2 border-b transition-colors min-h-[48px] touch-manipulation ${
             forceLTR ? "text-left" : isArabic ? "text-right" : "text-left"
           } ${error ? "border-rose-400/80" : "border-white/15 group-focus-within:border-transparent"}`}
         />
@@ -241,7 +254,9 @@ const SuccessMessage = memo(function SuccessMessage({
   return (
     <div className="relative w-full max-w-3xl mx-auto px-4 sm:px-0">
       <div className="absolute -inset-1 rounded-[32px] bg-gradient-to-r from-[#ec0144]/30 via-[#cb01b6]/30 to-[#03e0de]/30 blur-2xl opacity-70" />
-      <div className="relative bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-[30px] px-6 sm:px-10 py-8 sm:py-12 text-center space-y-6 sm:space-y-8">
+      <div className="relative overflow-hidden border border-white/10 rounded-2xl sm:rounded-[30px] bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 px-6 sm:px-10 py-8 sm:py-12 text-center space-y-6 sm:space-y-8 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
         <div className="flex flex-col items-center gap-4 sm:gap-6">
           <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-white/60 uppercase tracking-[0.2em] sm:tracking-[0.3em]">
             <span className="h-px w-8 sm:w-12 bg-white/20" />
@@ -301,11 +316,7 @@ export default function GameDevWorkshopPage() {
   // Form state
   const [track, setTrack] = useState<string | null>(null);
   const [trackError, setTrackError] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
-  const [discord, setDiscord] = useState("");
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -329,19 +340,27 @@ export default function GameDevWorkshopPage() {
     return digitsOnly.length === 10;
   }, []);
 
-  const handlePhoneChange = useCallback((value: string) => {
-    setPhone(value);
-    if (value && !validatePhone(value)) {
-      setPhoneError(t("gamedevWorkshop.phoneError"));
-    } else {
-      setPhoneError(null);
-    }
-  }, [t, validatePhone]);
+  const handlePhoneCommit = useCallback(
+    (value: string) => {
+      if (value && !validatePhone(value)) {
+        setPhoneError(t("gamedevWorkshop.phoneError"));
+      } else {
+        setPhoneError(null);
+      }
+    },
+    [t, validatePhone]
+  );
 
   // Form submission handler
   const onSubmit = useCallback(async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitError(null);
+
+    const formData = new FormData(e.currentTarget);
+    const nameValue = String(formData.get("name") || "");
+    const emailValue = String(formData.get("email") || "");
+    const phoneValue = String(formData.get("phone") || "");
+    const discordValue = String(formData.get("discord") || "");
 
     // Validate form
     let hasError = false;
@@ -351,7 +370,7 @@ export default function GameDevWorkshopPage() {
       hasError = true;
     }
 
-    if (!phone || !validatePhone(phone)) {
+    if (!phoneValue || !validatePhone(phoneValue)) {
       setPhoneError(t("gamedevWorkshop.phoneError"));
       hasError = true;
     }
@@ -359,11 +378,11 @@ export default function GameDevWorkshopPage() {
     if (!e.currentTarget.reportValidity() || hasError) return;
 
     const payload = {
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      phone_number: phone.replace(/\D/g, ""),
+      name: nameValue.trim(),
+      email: emailValue.trim().toLowerCase(),
+      phone_number: phoneValue.replace(/\D/g, ""),
       track,
-      discord_username: discord.trim() || null,
+      discord_username: discordValue.trim() || null,
     };
 
     try {
@@ -393,16 +412,12 @@ export default function GameDevWorkshopPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [track, phone, name, email, discord, t, validatePhone]);
+  }, [track, t, validatePhone]);
 
   // Reset form
   const handleReset = useCallback(() => {
     setSubmitted(false);
     setTrack(null);
-    setName("");
-    setEmail("");
-    setPhone("");
-    setDiscord("");
     setSubmitError(null);
     setTrackError(null);
     setPhoneError(null);
@@ -439,7 +454,7 @@ export default function GameDevWorkshopPage() {
       <MinimalNavBar />
       {!lowEffectMode && <BackgroundParticlesClient />}
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
         <div className="mx-auto max-w-2xl space-y-8">
           {/* Header */}
           <header className="space-y-4 text-center">
@@ -456,9 +471,11 @@ export default function GameDevWorkshopPage() {
 
           {/* Form */}
           <form onSubmit={onSubmit} className="space-y-8">
-            <div className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl sm:rounded-3xl overflow-hidden">
+            <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+              <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
               {/* Track Selection */}
-              <div className="p-5 sm:p-6 md:p-8 border-b border-white/10">
+              <div className="relative z-10 p-4 sm:p-6 md:p-8 border-b border-white/10">
                 <div className="space-y-4">
                   <div>
                     <h2 className="text-lg font-semibold text-white">
@@ -491,7 +508,7 @@ export default function GameDevWorkshopPage() {
               </div>
 
               {/* Personal Information */}
-              <div className="p-5 sm:p-6 md:p-8 space-y-6">
+              <div className="relative z-10 p-4 sm:p-6 md:p-8 space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-white">
                     {t("gamedevWorkshop.personalInfo")}
@@ -507,8 +524,7 @@ export default function GameDevWorkshopPage() {
                     name="name"
                     required
                     placeholder={t("gamedevWorkshop.namePlaceholder")}
-                    value={name}
-                    onChange={setName}
+                    autoComplete="name"
                     isArabic={isArabic}
                   />
 
@@ -518,8 +534,7 @@ export default function GameDevWorkshopPage() {
                     type="email"
                     required
                     placeholder={t("gamedevWorkshop.emailPlaceholder")}
-                    value={email}
-                    onChange={setEmail}
+                    autoComplete="email"
                     inputMode="email"
                     isArabic={isArabic}
                   />
@@ -530,8 +545,8 @@ export default function GameDevWorkshopPage() {
                     type="tel"
                     required
                     placeholder={t("gamedevWorkshop.phonePlaceholder")}
-                    value={phone}
-                    onChange={handlePhoneChange}
+                    autoComplete="tel"
+                    onCommit={handlePhoneCommit}
                     error={phoneError}
                     inputMode="tel"
                     isArabic={isArabic}
@@ -541,8 +556,7 @@ export default function GameDevWorkshopPage() {
                     label={`${t("gamedevWorkshop.discord")} ${t("gamedevWorkshop.discordOptional")}`}
                     name="discord"
                     placeholder={t("gamedevWorkshop.discordPlaceholder")}
-                    value={discord}
-                    onChange={setDiscord}
+                    autoComplete="off"
                     dir="ltr"
                     isArabic={isArabic}
                   />
@@ -550,10 +564,10 @@ export default function GameDevWorkshopPage() {
               </div>
 
               {/* Submit Section */}
-              <div className="px-5 sm:px-6 md:px-8 py-5 sm:py-6 border-t border-white/10 space-y-4">
+              <div className="relative z-10 px-4 sm:px-6 md:px-8 py-5 sm:py-6 border-t border-white/10 space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="w-full sm:w-56 order-2 sm:order-1">
-                    <SubmitButton disabled={submitting}>
+                    <SubmitButton disabled={submitting} className="shadow-[0_20px_60px_-35px_rgba(236,1,68,0.7)]">
                       {submitting ? t("gamedevWorkshop.submitting") : t("gamedevWorkshop.register")}
                     </SubmitButton>
                   </div>

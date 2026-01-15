@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { FaBars, FaMars, FaVenus } from 'react-icons/fa';
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useDeferredValue, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -114,13 +114,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [signInEmail, setSignInEmail] = useState('');
   const [signInStatus, setSignInStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [signInFeedback, setSignInFeedback] = useState('');
-  const [createFirstName, setCreateFirstName] = useState('');
-  const [createLastName, setCreateLastName] = useState('');
   const [createEmail, setCreateEmail] = useState('');
   const [createGender, setCreateGender] = useState('');
-  const [createAge, setCreateAge] = useState('');
-  const [createStudy, setCreateStudy] = useState('');
-  const [createAttended, setCreateAttended] = useState('');
   const [createStatus, setCreateStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [createFeedback, setCreateFeedback] = useState('');
   const storageKey = 'gamingplus-account';
@@ -156,6 +151,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   });
   const canUseDOM = typeof document !== 'undefined';
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const createFormRef = useRef<HTMLFormElement | null>(null);
   const signInEmailRef = useRef<HTMLInputElement | null>(null);
   const createFirstNameRef = useRef<HTMLInputElement | null>(null);
 
@@ -262,8 +258,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     { value: 'yes', label: language === 'ar' ? 'نعم' : 'Yes' },
     { value: 'no', label: language === 'ar' ? 'لا' : 'No' },
   ];
-  const signInSuggestions = useMemo(() => getEmailSuggestions(signInEmail), [signInEmail]);
-  const createSuggestions = useMemo(() => getEmailSuggestions(createEmail), [createEmail]);
+  const deferredSignInEmail = useDeferredValue(signInEmail);
+  const deferredCreateEmail = useDeferredValue(createEmail);
+  const signInSuggestions = useMemo(() => getEmailSuggestions(deferredSignInEmail), [deferredSignInEmail]);
+  const createSuggestions = useMemo(() => getEmailSuggestions(deferredCreateEmail), [deferredCreateEmail]);
   const languageKey: LanguageKey = language === 'ar' ? 'ar' : 'en';
   const resolvedGamerCode = resolveGamerCode(profile?.gamerType ?? null, profile?.gamerCode ?? null);
   const hasGamerType = Boolean(resolvedGamerCode || profile?.gamerType);
@@ -282,16 +280,12 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   }, []);
 
   const resetCreate = useCallback(() => {
-    setCreateFirstName('');
-    setCreateLastName('');
     setCreateEmail('');
     setCreateGender('');
-    setCreateAge('');
-    setCreateStudy('');
-    setCreateAttended('');
     setCreateStatus('idle');
     setCreateFeedback('');
-  }, []);
+    createFormRef.current?.reset();
+  }, [setCreateEmail, setCreateGender, setCreateStatus, setCreateFeedback]);
 
   const handleOpen = useCallback(() => {
     setIsOpen(true);
@@ -497,25 +491,33 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
   const handleCreateSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
     const trimmedEmail = createEmail.trim().toLowerCase();
     if (!trimmedEmail) {
       return;
     }
 
+    const firstName = String(formData.get('firstName') || '');
+    const lastName = String(formData.get('lastName') || '');
+    const ageValue = String(formData.get('age') || '');
+    const studyValue = String(formData.get('study') || '');
+    const attendedRaw = String(formData.get('attended') || '');
+    const genderValue = createGender || String(formData.get('gender') || '');
+
     setCreateStatus('loading');
     setCreateFeedback('');
 
     const attendedValue =
-      createAttended === 'yes' ? true : createAttended === 'no' ? false : null;
+      attendedRaw === 'yes' ? true : attendedRaw === 'no' ? false : null;
 
     const { error: insertError } = await supabase.from('visitors').insert({
-      first_name: createFirstName.trim(),
-      last_name: createLastName.trim(),
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
       email: trimmedEmail,
-      gender: createGender,
+      gender: genderValue,
       registration_source: 'account_modal',
-      age: createAge || null,
-      study: createStudy,
+      age: ageValue || null,
+      study: studyValue,
       first_gamingPlus: attendedValue,
     });
 
@@ -529,11 +531,11 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         return;
       }
 
-      // Allow existing records without failing the flow.
+    // Allow existing records without failing the flow.
     }
 
     setProfile({
-      fullName: `${createFirstName.trim()} ${createLastName.trim()}`.trim(),
+      fullName: `${firstName.trim()} ${lastName.trim()}`.trim(),
       email: trimmedEmail,
       gamerType: null,
       gamerCode: null,
@@ -715,6 +717,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                       className={`mt-6 space-y-4 ${view === 'create' ? '' : 'hidden'}`}
                       onSubmit={handleCreateSubmit}
                       aria-hidden={view !== 'create'}
+                      ref={createFormRef}
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
@@ -722,11 +725,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                             <input
                               ref={createFirstNameRef}
                               type="text"
+                              name="firstName"
                               required
                               disabled={createStatus === 'loading'}
-                              value={createFirstName}
-                              onChange={(event) => {
-                                setCreateFirstName(event.target.value);
+                              onChange={() => {
                                 if (createStatus !== 'idle') {
                                   setCreateStatus('idle');
                                   setCreateFeedback('');
@@ -739,11 +741,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                             <label className="block text-xs text-white/60">{lastNameLabel}</label>
                             <input
                               type="text"
+                              name="lastName"
                               required
                               disabled={createStatus === 'loading'}
-                              value={createLastName}
-                              onChange={(event) => {
-                                setCreateLastName(event.target.value);
+                              onChange={() => {
                                 if (createStatus !== 'idle') {
                                   setCreateStatus('idle');
                                   setCreateFeedback('');
@@ -759,6 +760,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           <div className="mt-2">
                             <input
                               type="email"
+                              name="email"
                               required
                               disabled={createStatus === 'loading'}
                               value={createEmail}
@@ -836,11 +838,11 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                                       : 'border-white/10 bg-black/40 text-white/70 hover:border-white/30 hover:text-white'
                                   } ${createStatus === 'loading' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
                                 >
-                                  <input
-                                    type="radio"
-                                    name="gender"
-                                    value={option.value}
-                                    required
+                                    <input
+                                      type="radio"
+                                      name="gender"
+                                      value={option.value}
+                                      required
                                     disabled={createStatus === 'loading'}
                                     checked={isSelected}
                                     onChange={() => {
@@ -865,9 +867,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           <select
                             required
                             disabled={createStatus === 'loading'}
-                            value={createAge}
-                            onChange={(event) => {
-                              setCreateAge(event.target.value);
+                            name="age"
+                            onChange={() => {
                               if (createStatus !== 'idle') {
                                 setCreateStatus('idle');
                                 setCreateFeedback('');
@@ -891,9 +892,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           <select
                             required
                             disabled={createStatus === 'loading'}
-                            value={createStudy}
-                            onChange={(event) => {
-                              setCreateStudy(event.target.value);
+                            name="study"
+                            onChange={() => {
                               if (createStatus !== 'idle') {
                                 setCreateStatus('idle');
                                 setCreateFeedback('');
@@ -917,9 +917,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           <select
                             required
                             disabled={createStatus === 'loading'}
-                            value={createAttended}
-                            onChange={(event) => {
-                              setCreateAttended(event.target.value);
+                            name="attended"
+                            onChange={() => {
                               if (createStatus !== 'idle') {
                                 setCreateStatus('idle');
                                 setCreateFeedback('');

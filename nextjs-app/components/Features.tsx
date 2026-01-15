@@ -1,100 +1,111 @@
 'use client';
 
-import React from 'react';
-import { FaGamepad, FaVideo, FaTrophy, FaLightbulb, FaLandmark, FaChartLine } from 'react-icons/fa';
+import React, { memo, useMemo } from 'react';
+import Image from 'next/image';
 import { useTranslation } from '../hooks/useLanguage';
 
 // Updated Feature Card Component with NEW colors and fonts
-const FeatureCard = ({ 
+const FeatureCard = memo(({ 
   title, 
   description, 
-  icon, 
-  color,
-  titleColor
+  imageSrc,
+  titleColor,
 }: { 
   title: string; 
   description: string; 
-  icon: React.ReactNode; 
-  color: string; 
+  imageSrc: string;
   titleColor?: string;
 }) => {
   const { language } = useTranslation();
   
   return (
     <div 
-      className="bg-gray-900/50 backdrop-blur-sm border border-primary-pink/20 rounded-2xl p-6 flex flex-col items-center md:items-start shadow-lg hover:shadow-xl hover:border-primary-pink/40 transition-all duration-300 group"
+      className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-6 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 group focus-within:border-primary-pink/40 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]"
+      tabIndex={0}
     >
-      <div className={`w-16 h-16 ${color} rounded-full flex items-center justify-center shadow-md shadow-black/20 group-hover:scale-110 transition-transform duration-300`}>
-        {icon}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+      <div className={`border-b border-white/10 pb-4 text-center relative z-10 ${
+        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+      }`}>
+        <h3
+          className="text-2xl font-bold leading-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+          style={{ color: titleColor || '#cb01b6' }}
+        >
+          {title}
+        </h3>
       </div>
-      <div className="w-full">
-        <div className="stats-card-container text-center md:text-right">
-            <h3 className={`text-2xl font-bold mb-2 px-4 py-2 leading-tight ${
-            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-            }`} style={{ color: titleColor || '#cb01b6' }}>{title}</h3>
-          <div className="stats-card-underline"></div>
+      <div className="relative z-10 mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#160b15]/92 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]">
+        <Image
+          src={imageSrc}
+          alt={title}
+          width={720}
+          height={540}
+          className="h-64 w-full object-cover sm:h-72 md:h-80"
+          sizes="(max-width: 768px) 100vw, 33vw"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-60 transition-opacity duration-200 group-hover:opacity-95 group-focus-within:opacity-95" />
+        <div className={`pointer-events-none absolute inset-x-0 bottom-0 p-5 ${
+          language === 'ar' ? 'text-right font-mokhtar' : 'text-left font-sinter'
+        }`}>
+          <div className="inline-block max-w-[92%] rounded-2xl border border-white/10 bg-[#160b15]/92 px-5 py-4 text-sm text-white/90 opacity-0 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)] transition-all duration-200 ease-out translate-y-3 will-change-transform group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0">
+            {description}
+          </div>
+          <span className="sr-only">{description}</span>
         </div>
-        <p className={`text-gray-300 text-center md:text-right mt-3 group-hover:text-primary-pink transition-colors duration-300 ${
-          language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-        }`}>{description}</p>
       </div>
     </div>
   );
-};
+});
+FeatureCard.displayName = 'FeatureCard';
 
 export default function Features() {
   const { t, language } = useTranslation();
   
-  const features = [
+  const features = useMemo(() => ([
     {
       title: t('features.gameDev.title'),
       description: t('features.gameDev.description'),
-      icon: <FaGamepad size={28} className="text-[#cefe1c]" />,
-      color: "bg-gamedev-blue/20 border-gamedev-blue/30",
+      imageSrc: "/game dev.png",
       titleColor: "#4f9eff",
-      id: "game-dev"
+      id: "game-dev",
     },
     {      
       title: t('features.esports.title'),
       description: t('features.esports.description'),
-      icon: <FaTrophy size={28} className="text-[#d3fc72]" />,
-      color: "bg-esports-purple/20 border-esports-purple/30",
+      imageSrc: "/esports.png",
       titleColor: "#9945ff",
-      id: "esports"
+      id: "esports",
     },
     {
       title: t('features.contentCreation.title'),
       description: t('features.contentCreation.description'),
-      icon: <FaVideo size={28} className="text-[#f0ebe5]" />,
-      color: "bg-content-creator-red/20 border-content-creator-red/30",
+      imageSrc: "/content creater.png",
       titleColor: "#ff4444",
-      id: "content"
+      id: "content",
     },
     {
       title: t('features.research.title'),
       description: t('features.research.description'),
-      icon: <FaLightbulb size={28} className="text-[#0073ff]" />,
-      color: "bg-research-purple/20 border-research-purple/30",
+      imageSrc: "/Gemini_Generated_Image_1k7mvj1k7mvj1k7m.png",
       titleColor: "#b19cd9",
-      id: "research"
+      id: "research",
     },
     {
       title: t('features.heritage.title'),
       description: t('features.heritage.description'),
-      icon: <FaLandmark size={28} className="text-[#f3efdc]" />,
-      color: "bg-heritage-tan/20 border-heritage-tan/30",
+      imageSrc: "/heratig.png",
       titleColor: "#d2b48c",
-      id: "heritage"
+      id: "heritage",
     },
     {
       title: t('features.entrepreneurship.title'),
       description: t('features.entrepreneurship.description'),
-      icon: <FaChartLine size={28} className="text-[#e2ef26]" />,
-      color: "bg-entrepreneurship-green/20 border-entrepreneurship-green/30",
+      imageSrc: "/enterpunarship.png",
       titleColor: "#00b894",
-      id: "entrepreneurship"
-    }
-  ];
+      id: "entrepreneurship",
+    },
+  ]), [t]);
 
   return (
     <section id="game-dev" className="py-24 bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg/90 relative mb-20">
@@ -128,8 +139,7 @@ export default function Features() {
               <FeatureCard
                 title={feature.title}
                 description={feature.description}
-                icon={feature.icon}
-                color={feature.color}
+                imageSrc={feature.imageSrc}
                 titleColor={feature.titleColor}
               />
             </div>
