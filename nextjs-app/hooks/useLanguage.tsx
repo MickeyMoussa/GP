@@ -733,7 +733,7 @@ export const translations: Translations = {  // Navigation
    'ggj.subtitle': { ar: 'شارك في تجربة تطوير ألعاب فريدة على مدار 48 ساعة. اصنع لعبة، تعلم مهارات جديدة، وكوّن صداقات دائمة.', en: 'Join a unique 48-hour game development experience. Create a game, learn new skills, and make lasting connections.' },
    'ggj.moreInfo': { ar: 'معلومات إضافية عن GGJ', en: 'More about GGJ' },
    'ggj.date': { ar: 'التاريخ', en: 'Date' },
-   'ggj.dateValue': { ar: '26 - 28 يناير', en: '26 - 28 Jan' },
+   'ggj.dateValue': { ar: '29 - 31 يناير', en: '29 - 31 Jan' },
    'ggj.location': { ar: 'الموقع', en: 'Location' },
    'ggj.locationValue': { ar: 'جامعة الملك فهد للبترول والمعادن', en: 'KFUPM' },
    'ggj.duration': { ar: 'المدة', en: 'Duration' },

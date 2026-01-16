@@ -70,8 +70,8 @@ const TRACKS: Track[] = [
     descriptionAr: "اكتسب مهارات برمجة آليات اللعب والتفاعلات داخل اللعبة. جميع الورش أونلاين.",
     schedule: [
       ...COMMON_DAYS,
-      { date: "20 Jan", dateAr: "٢٠ يناير", topic: "C# Basics", topicAr: "أساسيات C#" },
-      { date: "21 Jan", dateAr: "٢١ يناير", topic: "Version Control", topicAr: "Version Control" },
+      { date: "21 Jan", dateAr: "٢١ يناير", topic: "C# Basics", topicAr: "أساسيات C#" },
+      { date: "22 Jan", dateAr: "٢٢ يناير", topic: "Version Control", topicAr: "Version Control" },
     ],
   },
   {
@@ -83,7 +83,7 @@ const TRACKS: Track[] = [
     descriptionAr: "تعلّم كيفية إنشاء المؤثرات الصوتية والموسيقى ودمجها في الألعاب. جميع الورش أونلاين.",
     schedule: [
       ...COMMON_DAYS,
-      { date: "20 Jan", dateAr: "٢٠ يناير", topic: "Sound Engineering", topicAr: "هندسة الصوت" },
+      { date: "22 Jan", dateAr: "٢٢ يناير", topic: "Sound Engineering", topicAr: "هندسة الصوت" },
     ],
   },
 ];
