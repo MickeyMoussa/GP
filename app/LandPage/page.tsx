@@ -16,6 +16,7 @@ import BackgroundParticlesClient from '../../components/BackgroundParticlesClien
 
 import FlipCountdown from '../../components/FlipCountdown';
 import SavvyMasterclass from '../../components/SavvyMasterclass';
+import EventTournaments from '../../components/EventTournaments';
 import { useTranslation, translations } from '../../hooks/useLanguage';
 
 export default function LandingPage() {
@@ -122,6 +123,15 @@ export default function LandingPage() {
               aria-label="Savvy Masterclass"
             >
               <SavvyMasterclass />
+            </section>
+
+            {/* Event tournaments */}
+            <section
+              id="event-tournaments"
+              className="w-full py-16 px-4 sm:px-8 lg:px-16"
+              aria-label="Event Tournaments"
+            >
+              <EventTournaments />
             </section>
 
             {/* Hackathon Brief highlight */}
