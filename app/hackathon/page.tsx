@@ -232,7 +232,7 @@ export default function HackathonPage() {
                 {t('hackathon.subtitle')}
               </p>
               <a 
-                href="https://drive.google.com/file/d/1wFOtKad178R0tY79mvGKUaRlRFxeo0PH/view?usp=drive_link"
+                href="https://xczjomfetlbsbgkdkcua.supabase.co/storage/v1/object/public/files/Hackathon%20Brief%20(1).pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-primary-pink hover:text-white transition-colors duration-200 text-sm font-medium"
@@ -284,6 +284,25 @@ export default function HackathonPage() {
                 )}
                 <p className="text-sm text-white/60">{t('hackathon.focus')}</p>
                 <p className="mt-1 text-xl font-semibold text-white">{t('hackathon.focusValue')}</p>
+              </div>
+            </div>
+
+            <div className={`relative ${lightSurface} rounded-2xl sm:rounded-3xl px-5 py-4 overflow-hidden`}>
+              {!lowEffectMode && (
+                <>
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+                </>
+              )}
+              <div className="relative z-10 flex flex-col gap-2 text-sm sm:text-base text-white/75">
+                <span className="text-xs uppercase tracking-widest text-white/50">
+                  {isArabic ? "ملاحظة" : "Note"}
+                </span>
+                <p>
+                  {isArabic
+                    ? "لا يتم توفير السكن أو تغطية تكاليف السفر."
+                    : "Accommodation and travel expenses are not provided."}
+                </p>
               </div>
             </div>
           </header>

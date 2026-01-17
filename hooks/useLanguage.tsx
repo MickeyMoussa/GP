@@ -568,8 +568,8 @@ export const translations: Translations = {  // Navigation
     en: 'Create solutions that turn everyday experiences into engaging, game-like journeys. This track focuses on using game elements (such as points, levels, and rewards) to solve real problems in areas like education, health, business, finance, or entertainment. Applicants will design meaningful reward systems, engaging user flows, and show the value their gamification brings.'
   },
   'hackathon.track.gamification.output': { 
-    ar: 'مفهوم تلعيب واضح، نموذج أولي بسيط وبيان قصير يوضح القيمة المُنشأة (مثل التفاعل، التحفيز، أو التعلم).',
-    en: 'A clear gamified concept, a simple prototype or flow, and a short statement explaining the value it creates (e.g., engagement, motivation, or learning).'
+    ar: '• مفهوم تلعيب واضح لمجال مختار.\n• نموذج أولي بسيط أو تدفق أو ستوري بورد يوضح كيف يعمل التلعيب.\n• شرح مختصر للقيمة المُنشأة (مثل التفاعل، التحفيز، أو التعلم).\n• استكشاف كيف يمكن تطبيق نفس المفاهيم على تطبيق GOSI - Wafrah.',
+    en: '• A clear gamified concept for a chosen domain.\n• A simple prototype, flow, or storyboard demonstrating how the gamification works.\n• A concise explanation of the value created (e.g. engagement, motivation, or learning).\n• Explore how the same concepts can be applied to the GOSI - Wafrah application.'
   },
   'hackathon.track.marketing': { ar: 'التسويق والربح من الألعاب', en: 'Marketing & Monetisation in Gaming' },
   'hackathon.track.marketing.desc': { 
@@ -577,8 +577,8 @@ export const translations: Translations = {  // Navigation
     en: 'This track is about how games reach players and generate sustainable revenue. Participants will choose suitable monetisation models, define their target audience, plan promotional strategies, and explore ways to attract, retain, and convert players. Competitor analysis and community-building approaches are also encouraged.'
   },
   'hackathon.track.marketing.output': { 
-    ar: 'خطة تحقيق دخل أساسية، واستراتيجية دخول سوق بسيطة (تشمل الجمهور، العلامة التجارية، وأفكار الحملات)، وشرح واضح لكيفية تحقيق اللعبة للإيرادات والنمو.',
-    en: 'A basic monetisation plan, a simple go-to-market strategy (including audience, branding, and campaign ideas), and a clear explanation of how the game will generate revenue and grow.'
+    ar: '• خطة تحقيق دخل أساسية متوافقة مع مفهوم اللعبة.\n• خطة دخول سوق مبسطة تشمل الجمهور المستهدف، توجه الهوية، الجدول الزمني للحملة، وأمثلة للأصول الإبداعية (مثل نماذج، شعارات، أو أفكار إعلان/تريلر).\n• تقدير للإيرادات أو مبررات واضحة تدعم نموذج تحقيق الدخل المختار.\n• رحلة لاعب واضحة توضّح انتقال المستخدم من التجربة إلى الدفع.\n• استكشاف كيف يمكن استخدام نفس الآليات لتحفيز المستخدمين على الاستمرار في رحلتهم للتوعية المالية واستهلاك المحتوى التعليمي في تطبيق GOSI - Wafrah.',
+    en: '• A basic monetisation plan aligned with the game concept.\n• A simple go-to-market plan including target audience, branding direction, campaign timeline, and sample creative assets (e.g. mock-ups, slogans, or trailer concepts).\n• A revenue estimate or clear reasoning supporting the chosen monetisation model.\n• A clear player journey showing how users move from trying the game to becoming paying customers.\n• Explore how the same mechanisms can be used to motivate users to continue their financial awareness journey and consistently consume educational content in the GOSI - Wafrah application.'
   },
   'hackathon.track.ai': { ar: 'الذكاء الاصطناعي وتحليل البيانات في الألعاب', en: 'AI & Data Analysis in Gaming' },
   'hackathon.track.ai.desc': { 
@@ -586,8 +586,8 @@ export const translations: Translations = {  // Navigation
     en: 'Explore how AI and data shape the future of gameplay. This track focuses on using AI for personalisation, smart NPCs, adaptive difficulty, and automation. Participants will also analyse player behaviour ethically to enhance the gaming experience.'
   },
   'hackathon.track.ai.output': { 
-    ar: 'نموذج أولي أو مفهوم يوضح استخدام الذكاء الاصطناعي، وشرح موجز للبيانات المستخدمة وسببها، وبيان واضح يوضح كيف يحسّن الذكاء الاصطناعي اللعب أو تفاعل اللاعبين.',
-    en: 'A prototype or concept demonstrating AI use, a brief explanation of what data is used and why, and a clear statement showing how AI improves gameplay or player engagement.'
+    ar: '• مفهوم أو نموذج أولي بسيط يوضح استخدام الذكاء الاصطناعي في الألعاب.\n• توضيح واضح للبيانات المستخدمة، بما يشمل ما يتم جمعه ولماذا وكيف يتم تطبيقه.\n• شرح مختصر للفوائد المقدمة (مثل لعب أذكى أو تفاعل أعلى).\n• نموذج أو تدفق منطقي أساسي يوضح كيف يضيف الذكاء الاصطناعي قيمة لتجربة اللعب.\n• استكشاف خوارزمية تحاكي الوضع المالي للمستخدم بناءً على قراراته الحالية وتعرض حالته الاقتصادية بعد 5 و10 و15 و20 و25 سنة في تطبيق GOSI - Wafrah.',
+    en: '• A concept or simple prototype demonstrating the use of AI in gaming.\n• A clear outline of the data used, including what is collected, why, and how it is applied.\n• A concise explanation of the benefits provided (e.g. smarter gameplay, improved engagement).\n• A basic model or logic flow showing how AI adds value to the game experience.\n• Explore an algorithm that simulates a user’s financial situation based on their current decisions and shows their economic status after 5, 10, 15, 20, and 25 years for the GOSI - Wafrah application.'
   },
   'hackathon.track.expectedOutput': { ar: 'المخرجات المتوقعة:', en: 'Expected Output:' },
   

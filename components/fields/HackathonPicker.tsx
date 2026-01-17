@@ -297,7 +297,9 @@ export default function HackathonPicker({
               <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144]" />
               {t('hackathon.track.expectedOutput')}
             </p>
-            <p className="text-sm sm:text-base text-white/75 leading-relaxed">{activeCopy.expected}</p>
+            <p className="text-sm sm:text-base text-white/75 leading-relaxed whitespace-pre-line">
+              {activeCopy.expected}
+            </p>
           </div>
         </div>
 

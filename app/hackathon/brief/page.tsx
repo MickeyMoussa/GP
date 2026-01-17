@@ -5,6 +5,7 @@ import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 import Link from "next/link";
 import { MapPin, Calendar, Users } from "lucide-react";
+import Image from "next/image";
 
 const FOCUS_ICONS = ["⚡️", "🌐", "📊"];
 const SHARK_TANK_ICONS = ["🎯", "🚀", "💼", "💰"];
@@ -36,7 +37,7 @@ export default function HackathonBriefPage() {
     {
       icon: <Calendar className="h-6 w-6" />,
       label: isArabic ? "التاريخ" : "Date",
-      value: isArabic ? "24-26 يناير 2026" : "24-26 Jan 2026",
+      value: isArabic ? "٢٩ - ٣١ يناير" : "29 - 31 Jan",
     },
     {
       icon: <Users className="h-6 w-6" />,
@@ -57,6 +58,22 @@ export default function HackathonBriefPage() {
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24">
         <div className="max-w-5xl mx-auto space-y-14">
           <section className="space-y-6 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              <Image
+                src="/gosi wh.png"
+                alt="GOSI"
+                width={360}
+                height={144}
+                className="h-28 w-auto"
+              />
+              <Image
+                src="/gaming-plus-kfupm-logo.png"
+                alt="Gaming Plus"
+                width={320}
+                height={120}
+                className="h-24 w-auto"
+              />
+            </div>
             <div className="flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-white/65">
               <span className="h-px w-10 bg-white/30" />
               {t("hackathonBrief.badge")}
@@ -116,6 +133,61 @@ export default function HackathonBriefPage() {
               ))}
             </div>
           </div>
+
+          <section className="space-y-6 relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+            <h3 className="text-xl sm:text-2xl font-semibold text-white/90">
+              {isArabic ? "نظرة عامة على التحكيم" : "Judging Overview"}
+            </h3>
+            <p className="text-sm sm:text-base text-white/75 leading-relaxed">
+              {isArabic
+                ? "سيتم تقييم المشاريع من قبل لجنة تضم خبراء من القطاعين الصناعي والأكاديمي. ورغم أن تفاصيل التقييم داخلية، يُنصح المشاركون بالتركيز على:"
+                : "Projects will be evaluated by a panel of industry and academic experts. While the exact scoring is internal, participants are encouraged to focus on:"}
+            </p>
+            <ul className="space-y-3 text-sm sm:text-base text-white/75 leading-relaxed">
+              {isArabic ? (
+                <>
+                  <li>
+                    <span className="text-white/90 font-semibold">تأثير الفكرة ووضوحها</span> – تأكد أن المفهوم يعالج مشكلة أو فرصة بوضوح ويشرح الهدف بشكل فعّال.
+                  </li>
+                  <li>
+                    <span className="text-white/90 font-semibold">الإبداع والتفاعل</span> – أظهر الأصالة والابتكار في الطرح واجعل الحل ممتعًا أو محفّزًا للتفكير.
+                  </li>
+                  <li>
+                    <span className="text-white/90 font-semibold">الواقعية والعمق</span> – اجعل المفهوم قابلًا للتنفيذ ضمن المسار مع إبراز التخطيط والوعي بالتفاصيل.
+                  </li>
+                  <li>
+                    <span className="text-white/90 font-semibold">الانطباع العام</span> – ينظر المحكّمون إلى مدى تماسك المشروع وجاذبيته بشكل شامل.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <span className="text-white/90 font-semibold">Idea Impact &amp; Clarity</span> – Make sure your
+                    concept clearly addresses a problem or opportunity and communicates its purpose effectively.
+                  </li>
+                  <li>
+                    <span className="text-white/90 font-semibold">Creativity &amp; Engagement</span> – Show originality
+                    and inventiveness in your approach. Make your solution interesting, fun, or thought-provoking.
+                  </li>
+                  <li>
+                    <span className="text-white/90 font-semibold">Practicality &amp; Thoughtfulness</span> – Ensure your
+                    concept is realistic and feasible within your track, while demonstrating careful planning and insight.
+                  </li>
+                  <li>
+                    <span className="text-white/90 font-semibold">Overall Impression</span> – Judges will consider how
+                    compelling and polished your project feels as a whole.
+                  </li>
+                </>
+              )}
+            </ul>
+            <p className="text-sm sm:text-base text-white/75 leading-relaxed">
+              {isArabic
+                ? "ركّز على أن تكون فكرتك ذات معنى ومشرُوحة بوضوح وجذابة؛ أما التقييم التفصيلي فيتم خلف الكواليس."
+                : "Focus on making your idea meaningful, well-explained, and engaging; the detailed evaluation happens behind the scenes."}
+            </p>
+          </section>
 
           {/* <div className="space-y-5 relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-5 sm:p-8 md:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
