@@ -19,12 +19,15 @@ type CommitteeRow = {
   Name: string | null;
 };
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     console.log('Starting to fetch members from API...');
+    const { searchParams } = new URL(request.url);
+    const emailParam = searchParams.get('email');
+    const normalizedEmail = emailParam?.trim().toLowerCase() || null;
     
     // Use manual join approach (more reliable)
-    const result = await supabase
+    let query = supabase
       .from('GamingPlusMember')
       .select(`
         Member_Id, 
@@ -35,8 +38,15 @@ export async function GET() {
         En_Role,
         Ar_Role,
         "Committee ID"
-      `)
-      .order('En_First_Name', { ascending: true });
+      `);
+
+    if (normalizedEmail) {
+      query = query.ilike('Email', normalizedEmail).limit(1);
+    } else {
+      query = query.order('En_First_Name', { ascending: true });
+    }
+
+    const result = await query;
 
     if (result.error) {
       console.error('Supabase error:', result.error);
