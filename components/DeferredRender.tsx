@@ -13,23 +13,27 @@ export default function DeferredRender({ children, timeoutMs = 1200 }: DeferredR
   useEffect(() => {
     if (ready) return undefined;
 
-    let timeoutId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     let idleId: number | undefined;
+    const globalWithIdle = globalThis as typeof globalThis & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
 
     const enable = () => setReady(true);
 
-    if ("requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(enable, { timeout: timeoutMs });
+    if (globalWithIdle.requestIdleCallback) {
+      idleId = globalWithIdle.requestIdleCallback(enable, { timeout: timeoutMs });
     } else {
-      timeoutId = window.setTimeout(enable, timeoutMs);
+      timeoutId = globalThis.setTimeout(enable, timeoutMs);
     }
 
     return () => {
-      if (idleId !== undefined && "cancelIdleCallback" in window) {
-        window.cancelIdleCallback(idleId);
+      if (idleId !== undefined && globalWithIdle.cancelIdleCallback) {
+        globalWithIdle.cancelIdleCallback(idleId);
       }
       if (timeoutId !== undefined) {
-        window.clearTimeout(timeoutId);
+        globalThis.clearTimeout(timeoutId);
       }
     };
   }, [ready, timeoutMs]);

@@ -84,7 +84,7 @@ const getHoverClass = (hover?: MotionValues, tap?: MotionValues) => {
 
 const motionCache = new Map<string, React.ElementType>();
 
-const createMotionComponent = (tag: keyof JSX.IntrinsicElements) => {
+const createMotionComponent = (tag: keyof React.JSX.IntrinsicElements) => {
   const Component = React.forwardRef<any, MotionProps & React.ComponentPropsWithoutRef<any>>(
     (props, ref) => {
       const {
@@ -129,7 +129,7 @@ export const motion = new Proxy(
   {
     get: (_, tag: string) => {
       if (!motionCache.has(tag)) {
-        motionCache.set(tag, createMotionComponent(tag as keyof JSX.IntrinsicElements));
+        motionCache.set(tag, createMotionComponent(tag as keyof React.JSX.IntrinsicElements));
       }
       return motionCache.get(tag);
     },
