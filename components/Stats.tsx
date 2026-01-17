@@ -16,22 +16,39 @@ const StatCard = ({
   suffix?: string;
 }) => {
   const { language } = useTranslation();
+  const isRTL = language === 'ar';
+  const textAlign = 'text-center';
+  const labelStyle = isRTL
+    ? 'text-sm tracking-normal'
+    : 'text-xs uppercase tracking-[0.28em]';
+  const hasPlus = suffix.endsWith('+');
+  const suffixText = hasPlus ? suffix.slice(0, -1) : suffix;
   
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#25101b]/96 via-[#170b13]/98 to-[#0d070c]/98 p-8 text-center shadow-[0_30px_90px_-50px_rgba(236,1,68,0.28)] transition-all duration-300 hover:border-white/20">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
-      <div className="relative z-10">
-        <div className="stats-card-container">
-          <div className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight mb-4">
-            {prefix}
+    <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(135deg,rgba(236,1,68,0.16),rgba(12,7,14,0.96))] p-6 shadow-[0_26px_80px_-55px_rgba(236,1,68,0.45)] transition-all duration-300 hover:-translate-y-1 hover:border-white/20 sm:p-7">
+      <div className={`absolute top-0 ${isRTL ? 'right-0' : 'left-0'} h-full w-1.5 bg-gradient-to-b from-[#ec0144] via-[#cb01b6] to-transparent opacity-70`} />
+      <div className="absolute inset-0 opacity-0 transition duration-300 group-hover:opacity-100 bg-[radial-gradient(circle_at_18%_18%,rgba(236,1,68,0.28),transparent_60%)]" />
+      <div className={`relative z-10 ${textAlign}`}>
+        <div className="flex items-baseline justify-center gap-0.5 text-white">
+          {prefix ? (
+            <span className="text-2xl sm:text-3xl font-semibold text-white/70">{prefix}</span>
+          ) : null}
+          <span className="text-4xl sm:text-5xl font-bold tracking-tight tabular-nums">
             {number}
-            {suffix}
-          </div>
-          <div className="stats-card-underline"></div>
+          </span>
+          {suffixText ? (
+            <span className="text-2xl sm:text-3xl font-semibold text-white/70">{suffixText}</span>
+          ) : null}
+          {hasPlus ? (
+            <img
+              src="/plus.svg"
+              alt="+"
+              className="h-5 w-5 self-center sm:h-6 sm:w-6"
+            />
+          ) : null}
         </div>
         <p
-          className={`text-gray-300 mt-2 transition-colors duration-300 ${
+          className={`mt-3 text-white/60 ${labelStyle} ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
           }`}
         >
@@ -46,32 +63,23 @@ export default function Stats() {
   const { t, language } = useTranslation();
   
   return (
-    <section className="py-24 bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg/95 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-dark-bg via-primary-pink/5 to-dark-bg">
-        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary-pink/10 via-primary-pink/5 to-transparent"></div>
-        <div className="absolute inset-0 opacity-8 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent-green/5 via-transparent to-transparent"></div>
-        <div className="absolute inset-0 opacity-8 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-accent-cyan/5 via-transparent to-transparent"></div>
-        <div className="absolute top-[30%] left-[20%] w-80 h-80 rounded-full bg-primary-pink/8 blur-[120px]" />
-        <div className="absolute bottom-[10%] right-[10%] w-80 h-80 rounded-full bg-secondary-purple/6 blur-[120px]" />
-        <div className="absolute top-[60%] right-[25%] w-96 h-96 rounded-full bg-accent-cyan/5 blur-[150px]" />
-      </div>
+    <section className="relative overflow-hidden bg-transparent py-20 sm:py-24">
       
       <div className="container mx-auto px-4 relative z-10 max-w-7xl">
-        <div className="text-center mb-16">
-          <h2 className={`text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight mb-4 ${
+        <div className="text-center mb-14">
+          <h2 className={`text-4xl md:text-5xl font-bold text-white leading-tight mb-4 ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
           }`}>
             {t('stats.title')}
           </h2>
-          <p className={`text-xl text-gray-300 max-w-2xl mx-auto ${
+          <p className={`text-lg text-white/70 max-w-2xl mx-auto ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
           }`}>
             {t('stats.subtitle')}
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatCard 
             number={3000} 
             suffix="+" 

@@ -11,6 +11,12 @@ const cardShell =
 const panelShell =
   "relative overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]";
 
+const featurePanel =
+  "relative overflow-hidden rounded-[34px] border border-white/10 bg-gradient-to-br from-[#2b1122]/96 via-[#170b14]/98 to-[#0c070c]/98 shadow-[0_40px_110px_-65px_rgba(236,1,68,0.45)]";
+
+const featureShell =
+  "relative overflow-hidden rounded-[34px] border border-white/10 bg-gradient-to-br from-[#26111f]/96 via-[#150a13]/98 to-[#0b070b]/98 shadow-[0_40px_110px_-70px_rgba(236,1,68,0.4)]";
+
 const detailCard =
   "relative overflow-hidden rounded-2xl border border-white/10 bg-[#160b15]/92 shadow-[0_18px_50px_-35px_rgba(236,1,68,0.32)]";
 
@@ -27,6 +33,8 @@ type InfoItemCardProps = {
   title: string;
   description: string;
   textAlign: string;
+  order: string;
+  isRtl: boolean;
 };
 
 type GamingPlusPanelProps = {
@@ -100,18 +108,21 @@ const PanelTitle = ({ title, accent, isRtl }: TitleProps) => (
 const AccentTitle = ({ title, accent, isRtl }: TitleProps) => (
   <div
     className={`inline-flex items-center gap-3 ${
-      isRtl ? "justify-end text-right" : "justify-start text-left"
+      isRtl ? "flex-row-reverse justify-end text-right" : "justify-start text-left"
     } ${contentLayer}`}
     dir={isRtl ? "rtl" : "ltr"}
   >
     <span
-      className={`h-1 w-8 rounded-full ${
-        isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
-      } ${accent} bg-[length:200%_100%]`}
+      className={`h-2.5 w-2.5 rounded-full bg-gradient-to-br ${accent} shadow-[0_0_12px_rgba(236,1,68,0.6)]`}
     />
     <span
-      className={`text-xl sm:text-2xl font-bold text-[#ff2491] ${
-        isRtl ? "tracking-normal" : "uppercase tracking-[0.2em]"
+      className={`h-[2px] w-10 rounded-full ${
+        isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
+      } ${accent}`}
+    />
+    <span
+      className={`text-[clamp(16px,1.8vw,22px)] font-extrabold text-[#ff8bd0] ${
+        isRtl ? "tracking-normal" : "uppercase tracking-[0.24em]"
       } ${textShadow}`}
       style={isRtl ? undefined : { fontFamily: '"Sinter", sans-serif' }}
     >
@@ -120,15 +131,30 @@ const AccentTitle = ({ title, accent, isRtl }: TitleProps) => (
   </div>
 );
 
-const InfoItemCard = ({ title, description, textAlign }: InfoItemCardProps) => (
-  <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+const InfoItemCard = ({ title, description, textAlign, order, isRtl }: InfoItemCardProps) => (
+  <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#120a13]/85 px-5 py-4">
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-white/10 via-white/5 to-transparent" />
-    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(255,36,145,0.18),transparent_60%)]" />
+    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(255,36,145,0.22),transparent_60%)]" />
+    <div
+      className={`absolute ${isRtl ? "right-0" : "left-0"} top-0 h-full w-[2px] bg-gradient-to-b from-[#ff2491] via-[#cb01b6] to-transparent`}
+    />
+    <span
+      className={`absolute ${isRtl ? "left-4" : "right-4"} top-4 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] text-white/70 ${
+        isRtl ? "tracking-normal" : "tracking-[0.28em]"
+      }`}
+    >
+      {order}
+    </span>
     <div className={contentLayer}>
-      <p className={`text-base sm:text-lg font-semibold text-[#ff2491] ${textAlign} ${textShadow}`}>
-        {title}
-      </p>
-      <p className={`mt-2 text-sm sm:text-base leading-7 text-gray-100/85 ${textAlign} ${textShadow}`}>
+      <div className={`flex items-center gap-2 ${isRtl ? "flex-row-reverse" : ""}`}>
+        <span className="h-2 w-2 rounded-full bg-gradient-to-br from-[#ec0144] to-[#ff2491] shadow-[0_0_10px_rgba(236,1,68,0.55)]" />
+        <p className={`text-base sm:text-lg font-semibold text-white ${textAlign} ${textShadow}`}>
+          {title}
+        </p>
+      </div>
+      <p
+        className={`mt-2 text-sm sm:text-base leading-7 text-gray-100/85 ${textAlign} ${textShadow}`}
+      >
         {description}
       </p>
     </div>
@@ -136,8 +162,12 @@ const InfoItemCard = ({ title, description, textAlign }: InfoItemCardProps) => (
 );
 
 const GamingPlusPanel = ({ title, description, isRtl, textAlign }: GamingPlusPanelProps) => (
-  <div className={`${panelShell} p-7 sm:p-9`}>
+  <div className={`${featurePanel} p-7 sm:p-10`}>
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+    <div
+      className={`absolute ${isRtl ? "right-0" : "left-0"} top-0 h-full w-[2px] bg-gradient-to-b from-[#ff2491] via-[#cb01b6] to-transparent`}
+    />
+    <div className="absolute -top-28 right-0 h-40 w-40 rounded-full bg-[#ff2491]/20 blur-3xl" />
     <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_82%_18%,rgba(236,1,68,0.22),transparent_55%)]" />
     <div className={contentLayer}>
       <AccentTitle title={title} accent="from-[#ff2491] to-[#cb01b6]" isRtl={isRtl} />
@@ -364,25 +394,35 @@ export default function InfoContent({
           )}
 
         {showWhyGaming && (
-          <div id="why-gaming" className={`${cardShell} p-7 sm:p-10`}>
+          <div id="why-gaming" className={`${featureShell} p-7 sm:p-10`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#cb01b6]/60 via-[#ec0144]/60 to-transparent" />
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_16%,rgba(236,1,68,0.18),transparent_55%)]" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_16%,rgba(236,1,68,0.2),transparent_55%)]" />
+          <div
+            className={`absolute ${isRtl ? "right-0" : "left-0"} top-0 h-full w-[2px] bg-gradient-to-b from-[#ff2491] via-[#cb01b6] to-transparent`}
+          />
           <div className={contentLayer}>
             <AccentTitle
               title={whyGamingTitle}
               accent="from-[#ec0144] via-[#cb01b6] to-[#ff2491]"
               isRtl={isRtl}
             />
-            <p className={`mt-4 text-base sm:text-lg font-semibold text-white/80 ${textAlign} ${textShadow}`}>
-              {gamingSectorTitle}
-            </p>
-            <div className="mt-6 grid gap-4">
-              {whyGamingItems.map((item) => (
+            <div
+              className={`mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm sm:text-base font-semibold text-white/80 ${textShadow} ${
+                isRtl ? "flex-row-reverse" : ""
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-gradient-to-br from-[#ec0144] to-[#ff2491] shadow-[0_0_10px_rgba(236,1,68,0.55)]" />
+              <span className={textAlign}>{gamingSectorTitle}</span>
+            </div>
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              {whyGamingItems.map((item, index) => (
                 <InfoItemCard
                   key={item.titleKey}
                   title={t(item.titleKey)}
                   description={t(item.descriptionKey)}
                   textAlign={textAlign}
+                  order={orderFormatter.format(index + 1)}
+                  isRtl={isRtl}
                 />
               ))}
             </div>
@@ -391,22 +431,27 @@ export default function InfoContent({
         )}
 
         {showWhyKfupm && (
-          <div className={`${cardShell} p-7 sm:p-10`}>
+          <div className={`${featureShell} p-7 sm:p-10`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#cb01b6]/60 via-[#ec0144]/60 to-transparent" />
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_16%,rgba(236,1,68,0.18),transparent_55%)]" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_16%,rgba(236,1,68,0.2),transparent_55%)]" />
+          <div
+            className={`absolute ${isRtl ? "right-0" : "left-0"} top-0 h-full w-[2px] bg-gradient-to-b from-[#ff2491] via-[#cb01b6] to-transparent`}
+          />
           <div className={contentLayer}>
             <AccentTitle
               title={whyKfupmTitle}
               accent="from-[#ec0144] via-[#cb01b6] to-[#ff2491]"
               isRtl={isRtl}
             />
-            <div className="mt-6 grid gap-4">
-              {whyKfupmItems.map((item) => (
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              {whyKfupmItems.map((item, index) => (
                 <InfoItemCard
                   key={item.titleKey}
                   title={t(item.titleKey)}
                   description={t(item.descriptionKey)}
                   textAlign={textAlign}
+                  order={orderFormatter.format(index + 1)}
+                  isRtl={isRtl}
                 />
               ))}
             </div>
@@ -526,10 +571,10 @@ export default function InfoContent({
               return (
                 <div key={key} className={`relative ${isRtl ? "pr-14" : "pl-14"}`}>
                   <span
-                    className={`absolute ${isRtl ? "right-6 translate-x-1/2" : "left-6 -translate-x-1/2"} top-6 -translate-y-1/2 h-4 w-4 rounded-full bg-gradient-to-br from-[#ec0144] via-[#cb01b6] to-[#ff2491] shadow-[0_0_12px_rgba(236,1,68,0.45)] ring-2 ring-white/10`}
+                    className={`absolute transform ${isRtl ? "right-6 translate-x-1/2" : "left-6 -translate-x-1/2"} top-6 -translate-y-1/2 h-4 w-4 rounded-full bg-gradient-to-br from-[#ec0144] via-[#cb01b6] to-[#ff2491] shadow-[0_0_12px_rgba(236,1,68,0.45)] ring-2 ring-white/10`}
                   />
                   <span
-                    className={`absolute ${isRtl ? "right-6" : "left-6"} top-6 -translate-y-1/2 h-px w-10 ${
+                    className={`absolute transform ${isRtl ? "right-6" : "left-6"} top-6 -translate-y-1/2 h-px w-10 ${
                       isRtl ? "bg-gradient-to-l" : "bg-gradient-to-r"
                     } from-[#cb01b6]/80 to-transparent`}
                   />

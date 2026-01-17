@@ -59,28 +59,21 @@ export default function Footer() {
         <div className="grid md:grid-cols-3 gap-12">
           {/* Brand */}
           <div className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
-            <Link href="/" className="inline-block mb-6">
-              <Image 
-                src="/gaming-plus-kfupm-logo.png" 
-                alt="Gaming Plus KFUPM Logo" 
-                width={80}
-                height={80}
-                className="h-20 w-auto drop-shadow-[0_0_8px_rgba(236,1,68,0.3)]"
-                priority={false}
-                loading="lazy"
-              />
-            </Link>
-            
             <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-6 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 group hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
               <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
               <div className={`stats-card-container relative z-10 text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
-                <h3 className={`text-2xl font-bold mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-tight ${
-                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                }`}>
-                  {t('footer.gamingPlusTitle')}
-                </h3>
-                <div className="stats-card-underline"></div>
+                <div className={`flex justify-center ${isRTL ? 'md:justify-end' : 'md:justify-start'}`}>
+                  <Image
+                    src="/Secondary logo.png"
+                    alt={t('footer.gamingPlusTitle')}
+                    width={1000}
+                    height={40}
+                    className="h-8 md:h-9 w-auto drop-shadow-[0_0_10px_rgba(236,1,68,0.35)]"
+                    priority={false}
+                    loading="lazy"
+                  />
+                </div>
               </div>
               <p className={`relative z-10 text-gray-300 group-hover:text-white leading-relaxed mt-4 transition-colors duration-300 ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -117,100 +110,104 @@ export default function Footer() {
               </li>
               <li>
                 <Link 
-                  href="#game-dev" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
-                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  }`}
-                >
-                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
-                  <span>{t('nav.tracks')}</span>
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  href="#content" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
-                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  }`}
-                >
-                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
-                  <span>{t('features.contentCreation.title')}</span>
-                </Link>
-              </li>
-              <li>
-                <Link 
                   href="#about" 
                   className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
-                  <span className="inline-block w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-4 transition-all duration-300"></span>
+                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
                   <span>{t('nav.about')}</span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  href="#event-goals" 
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
+                  <span>{t('nav.eventGoals')}</span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  href="#game-dev" 
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  <span className="inline-block w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-4 transition-all duration-300"></span>
+                  <span>{t('nav.tracks')}</span>
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Social Media & Contact */}
-          <div className="text-center md:text-right">
+          <div className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
             <div className="relative mb-8">
               <h3 className={`text-white text-xl font-bold relative inline-block ${
                 language === 'ar' ? 'font-mokhtar' : 'font-sinter'
               }`}>
                 {t('footer.contactUs')}
               </h3>
-              <div className="absolute -bottom-2 right-0 flex">
+              <div className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}>
                 <span className="h-1 w-10 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] rounded-full shadow-sm shadow-primary-pink/40"></span>
               </div>
             </div>
             
-            {/* Social Media */}
-            <div className="flex gap-4 justify-center md:justify-end mt-6">
-              {socialLinks.map((social, index) => (
-                <a
-                  key={index}
-                  href={social.href}
-                  className="group relative flex items-center justify-center w-11 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_20px_55px_-35px_rgba(236,1,68,0.35)] transition-all duration-300 overflow-hidden hover:shadow-[0_28px_70px_-45px_rgba(236,1,68,0.45)] hover:scale-110"
-                  aria-label={social.label}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
-                  <span className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_70%_25%,rgba(236,1,68,0.22),transparent_55%)]" />
-                  <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/10 to-primary-pink/15 opacity-0 group-hover:opacity-50 transition-opacity duration-300" />
-                  <div className="text-gray-300 group-hover:text-primary-pink transition-colors duration-300 relative z-10">
-                    {social.icon}
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            {/* Email */}
-            <div className="relative overflow-hidden mt-8 py-4 px-6 rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] flex items-center justify-center md:justify-end gap-4 transition-all duration-300 group hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
-              <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
-              <div className="relative z-10 bg-primary-pink/15 p-2.5 rounded-full shadow-inner border border-primary-pink/20 group-hover:border-primary-pink/30 transition-colors duration-300">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" className="text-white">
-                  <defs>
-                    <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#cb01b6" />
-                      <stop offset="100%" stopColor="#ec0144" />
-                    </linearGradient>
-                  </defs>
-                  <path 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth={1.5} 
-                    stroke="url(#emailGradient)"
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" 
-                  />
-                </svg>
+            <div className={`flex flex-col w-full items-center gap-6 mt-6 ${isRTL ? 'md:items-end' : 'md:items-start'}`}>
+              {/* Social Media */}
+              <div className="flex gap-4">
+                {socialLinks.map((social, index) => (
+                  <a
+                    key={index}
+                    href={social.href}
+                    className="group relative flex items-center justify-center w-11 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_20px_55px_-35px_rgba(236,1,68,0.35)] transition-all duration-300 overflow-hidden hover:shadow-[0_28px_70px_-45px_rgba(236,1,68,0.45)] hover:scale-110"
+                    aria-label={social.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
+                    <span className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_70%_25%,rgba(236,1,68,0.22),transparent_55%)]" />
+                    <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/10 to-primary-pink/15 opacity-0 group-hover:opacity-50 transition-opacity duration-300" />
+                    <div className="text-gray-300 group-hover:text-primary-pink transition-colors duration-300 relative z-10">
+                      {social.icon}
+                    </div>
+                  </a>
+                ))}
               </div>
-              <a href="mailto:info@gamingplus.gg" className={`relative z-10 text-gray-300 hover:text-primary-pink transition-colors duration-300 ${
-                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-              }`}>
-                info@gamingplus.gg
-              </a>
+
+              {/* Email */}
+              <div className="relative overflow-hidden w-56 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#24101c]/95 via-[#140a12]/98 to-[#0c070c]/98 shadow-[0_18px_45px_-30px_rgba(236,1,68,0.4)] flex items-center justify-center transition-all duration-300 group hover:shadow-[0_28px_60px_-40px_rgba(236,1,68,0.45)]">
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/60 via-[#cb01b6]/50 to-transparent" />
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_50%,rgba(236,1,68,0.2),transparent_65%)]" />
+                <div className={`relative z-10 flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : 'flex-row'}`}>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-primary-pink/90">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" className="text-white">
+                      <defs>
+                        <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#cb01b6" />
+                          <stop offset="100%" stopColor="#ec0144" />
+                        </linearGradient>
+                      </defs>
+                      <path 
+                        strokeLinecap="round" 
+                        strokeLinejoin="round" 
+                        strokeWidth={1.5} 
+                        stroke="url(#emailGradient)"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" 
+                      />
+                    </svg>
+                  </span>
+                  <a href="mailto:info@gamingplus.gg" className={`text-xs sm:text-sm font-medium text-white/80 group-hover:text-white transition-colors duration-300 whitespace-nowrap ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}>
+                    info@gamingplus.gg
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
