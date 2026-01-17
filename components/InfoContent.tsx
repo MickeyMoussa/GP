@@ -405,7 +405,10 @@ export default function InfoContent({
                       isRtl ? "flex-row-reverse" : ""
                     } ${contentLayer}`}
                   >
-                    <div className={textAlign}>
+                    <div
+                      className={`flex-1 w-full ${isRtl ? "text-right" : "text-left"}`}
+                      dir={isRtl ? "rtl" : "ltr"}
+                    >
                       <p
                         className={`text-xs ${textShadow} ${
                           isRtl
@@ -417,7 +420,7 @@ export default function InfoContent({
                         {t(labelKey)}
                       </p>
                       <p
-                        className={`mt-2 text-base sm:text-lg font-semibold text-white leading-relaxed ${textShadow}`}
+                        className={`mt-2 text-base sm:text-lg font-semibold text-white leading-relaxed ${textAlign} ${textShadow}`}
                       >
                         {t(valueKey)}
                       </p>

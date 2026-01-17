@@ -187,7 +187,10 @@ export default function LandingInfo({ centerHeader = false }: LandingInfoProps) 
                       isRtl ? "flex-row-reverse" : ""
                     } ${contentLayer}`}
                   >
-                    <div className={textAlign}>
+                    <div
+                      className={`flex-1 w-full ${isRtl ? "text-right" : "text-left"}`}
+                      dir={isRtl ? "rtl" : "ltr"}
+                    >
                       <p
                         className={`text-xs ${textShadow} ${
                           isRtl
@@ -198,7 +201,7 @@ export default function LandingInfo({ centerHeader = false }: LandingInfoProps) 
                       >
                         {t(labelKey)}
                       </p>
-                      <p className={`mt-2 text-base sm:text-lg font-semibold text-white leading-relaxed ${textShadow}`}>
+                      <p className={`mt-2 text-base sm:text-lg font-semibold text-white leading-relaxed ${textAlign} ${textShadow}`}>
                         {t(valueKey)}
                       </p>
                     </div>
