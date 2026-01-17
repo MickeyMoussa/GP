@@ -173,6 +173,7 @@ export const translations: Translations = {  // Navigation
   'info.eventDetails': { ar: 'تفاصيل الحدث', en: 'Event Details' },
   'info.committees': { ar: 'لجان قيمنق+', en: 'Gaming+ Committees' },
   'info.goals': { ar: 'أهداف قيمنق+', en: 'Gaming+ Goals' },
+  'info.seeAll': { ar: 'عرض كل المعلومات', en: 'See all info' },
   'info.committees.pmo': { ar: 'مكتب إدارة المشاريع (PMO)', en: 'Project Management Office (PMO)' },
   'info.committees.partnerships': { ar: 'الشراكات والعلاقات العامة', en: 'Partnerships & Public Relations' },
   'info.committees.marketing': { ar: 'التسويق والإعلام', en: 'Marketing & Media' },

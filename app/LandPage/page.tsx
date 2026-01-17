@@ -7,7 +7,7 @@ import Link from 'next/link';
 import Header from '../../components/Header';
 import Hero from '../../components/Hero';
 import Features from '../../components/Features';
-import InfoContent from '../../components/InfoContent';
+import LandingInfo from '../../components/LandingInfo';
 import Stats from '../../components/Stats';
 import CTA from '../../components/CTA';
 import Footer from '../../components/Footer';
@@ -182,7 +182,7 @@ export default function LandingPage() {
             {/* Sections - no animation */}
             <div className="w-full">
               <section id="about" aria-label="About Gaming+" className="w-full">
-                <InfoContent centerHeader variant="summary" />
+                <LandingInfo centerHeader />
               </section>
 
               <section id="features" aria-label="Event Features" className="w-full">
