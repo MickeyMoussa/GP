@@ -11,12 +11,30 @@ import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
 import { supabase } from '@/app/lib/supabase-browser';
+import type { Member } from '@/lib/supabase';
+import QRCode from 'qrcode';
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
 
 type GamerTypeResult = { gamerType: string | null; gamerCode: string | null };
 type LanguageKey = 'ar' | 'en';
 type SegmentCode = 'MOB' | 'SHO' | 'SPO' | 'LOY' | 'HIS' | 'EXP' | 'TRE' | 'SOC' | 'STO' | 'CHI';
+type MemberBadge = {
+  roleAr: string | null;
+  roleEn: string | null;
+  committeeAr: string | null;
+  committeeEn: string | null;
+  committeeId: number | string | null;
+};
+
+type AccountProfile = {
+  fullName: string;
+  email: string;
+  gamerType: string | null;
+  gamerCode: string | null;
+  member?: MemberBadge | null;
+  visitorId?: number | null;
+};
 
 const getEmailSuggestions = (value: string) => {
   const trimmed = value.trim();
@@ -92,6 +110,60 @@ const resolveGamerCode = (gamerType: string | null, gamerCode: string | null): S
   return GAMER_TYPE_CODE_LOOKUP[key] ?? null;
 };
 
+const COMMITTEE_COLOR_BY_ID: Record<string, string> = {};
+
+const COMMITTEE_COLOR_MATCHES: Array<{ match: RegExp; color: string }> = [
+  { match: /(tech|technology|technical|software|engineering|تقنية|التقنية|تقني|برمجة)/i, color: '#3B82F6' },
+  { match: /(marketing|media|التسويق|الإعلام)/i, color: '#03E0DE' },
+  { match: /(partnership|public relations|pr|الشراكات|العلاقات العامة)/i, color: '#CB01B6' },
+  { match: /(pmo|project management|مكتب إدارة المشاريع)/i, color: '#21D083' },
+  { match: /(competitions|stage|المسابقات|المنصة)/i, color: '#EC0144' },
+  { match: /(events|exhibitions|الفعاليات|المعارض)/i, color: '#21D083' },
+  { match: /(operations|logistics|العمليات|اللوجستيات)/i, color: '#03E0DE' },
+];
+
+const resolveCommitteeColor = (
+  committeeId: number | string | null,
+  committeeName: string | null
+): string => {
+  if (committeeId !== null && committeeId !== undefined) {
+    const fromId = COMMITTEE_COLOR_BY_ID[String(committeeId)];
+    if (fromId) return fromId;
+  }
+
+  if (committeeName) {
+    const match = COMMITTEE_COLOR_MATCHES.find((entry) => entry.match.test(committeeName));
+    if (match) return match.color;
+  }
+
+  return '#94A3B8';
+};
+
+const normalizeVisitorId = (value: unknown): number | null => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === 'string') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+
+const loadImage = (src: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    if (typeof window === 'undefined') {
+      reject(new Error('Image loading is only available in the browser'));
+      return;
+    }
+    const img = new window.Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
+    img.src = src;
+  });
+
+// QR rendering helpers live inside handleGenerateQr to keep dependencies localized.
+
 // Logo component - smaller size
 const Logo = () => (
   <Link href="/" className="flex items-center group h-fit w-fit ">
@@ -119,12 +191,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [createStatus, setCreateStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [createFeedback, setCreateFeedback] = useState('');
   const storageKey = 'gamingplus-account';
-  const [profile, setProfile] = useState<{
-    fullName: string;
-    email: string;
-    gamerType: string | null;
-    gamerCode: string | null;
-  } | null>(() => {
+  const [profile, setProfile] = useState<AccountProfile | null>(() => {
     if (typeof window === 'undefined') return null;
     const stored = window.localStorage.getItem(storageKey);
     if (!stored) return null;
@@ -134,14 +201,28 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         email?: string;
         gamerType?: string | null;
         gamerCode?: string | null;
+        member?: MemberBadge | null;
+        visitorId?: number | null;
       };
       if (!parsed?.email) return null;
       const gamerType = parsed.gamerType ?? null;
+      const member =
+        parsed.member && typeof parsed.member === 'object'
+          ? (parsed.member as MemberBadge)
+          : null;
+      const visitorId =
+        typeof parsed.visitorId === 'number'
+          ? parsed.visitorId
+          : parsed.visitorId
+          ? Number(parsed.visitorId)
+          : null;
       return {
         fullName: parsed.fullName || parsed.email,
         email: parsed.email,
         gamerType,
         gamerCode: resolveGamerCode(gamerType, parsed.gamerCode ?? null),
+        member,
+        visitorId: Number.isFinite(visitorId) ? visitorId : null,
       };
     } catch (error) {
       console.error('Failed to restore account', error);
@@ -149,6 +230,9 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       return null;
     }
   });
+  const [qrStatus, setQrStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [qrError, setQrError] = useState('');
   const canUseDOM = typeof document !== 'undefined';
   const modalRef = useRef<HTMLDivElement | null>(null);
   const createFormRef = useRef<HTMLFormElement | null>(null);
@@ -191,7 +275,24 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const typeDetailsLabel = language === 'ar' ? 'وصف النوع' : 'Type description';
   const checkGamerTypeLabel =
     language === 'ar' ? 'تحقق من نوعك كلاعب' : 'Check your gamer type';
+  const gamerTypeCtaTitle = language === 'ar' ? 'اكتشف نوعك كلاعب' : 'Discover your gamer type';
+  const gamerTypeCtaSubtitle =
+    language === 'ar'
+      ? 'اختبار سريع يعطيك نتيجتك فورًا.'
+      : 'A quick test with instant results.';
+  const gamerTypeCtaAction = language === 'ar' ? 'ابدأ الاختبار' : 'Start the test';
+  const gamerTypeResultAction = language === 'ar' ? 'عرض النتيجة' : 'View result';
+  const qrLabel = language === 'ar' ? 'رمز QR' : 'QR code';
+  const qrHint = language === 'ar' ? 'استخدمه عند الدخول للفعالية.' : 'Use it for event check-in.';
+  const qrButtonLabel = language === 'ar' ? 'إنشاء رمز QR' : 'Generate your QR code';
+  const qrLoadingLabel = language === 'ar' ? 'جارٍ الإنشاء...' : 'Generating...';
+  const qrErrorLabel =
+    language === 'ar' ? 'تعذر إنشاء رمز QR الآن. حاول مرة أخرى.' : 'Could not generate your QR code. Please try again.';
+  const qrMissingIdLabel =
+    language === 'ar' ? 'لم نعثر على رقم الزائر حتى الآن.' : 'We could not find your visitor ID yet.';
+  const qrRenderSize = 380;
   const signOutLabel = language === 'ar' ? 'تسجيل الخروج' : 'Sign out';
+  const memberDetailsLabel = language === 'ar' ? 'اللجنة والدور' : 'Committee & role';
   const attendedLabel =
     language === 'ar'
       ? 'هل حضرت النسخة الأولى من Gaming+؟'
@@ -272,6 +373,18 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     resolvedGamerCode && gamerTypeDisplay
       ? `/gamerTest/result?segment=${resolvedGamerCode}&label=${encodeURIComponent(gamerTypeDisplay)}`
       : '/gamerTest';
+  const memberRoleDisplay = profile?.member
+    ? language === 'ar'
+      ? profile.member.roleAr || profile.member.roleEn
+      : profile.member.roleEn || profile.member.roleAr
+    : null;
+  const memberCommitteeDisplay = profile?.member
+    ? language === 'ar'
+      ? profile.member.committeeAr || profile.member.committeeEn
+      : profile.member.committeeEn || profile.member.committeeAr
+    : null;
+  const hasMemberBadge = Boolean(memberCommitteeDisplay || memberRoleDisplay);
+  const committeeColor = resolveCommitteeColor(profile?.member?.committeeId ?? null, memberCommitteeDisplay);
 
   const resetSignIn = useCallback(() => {
     setSignInEmail('');
@@ -306,6 +419,9 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setView('sign-in');
     resetSignIn();
     resetCreate();
+    setQrStatus('idle');
+    setQrDataUrl(null);
+    setQrError('');
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem(storageKey);
     }
@@ -321,6 +437,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     window.localStorage.setItem(storageKey, JSON.stringify(profile));
     window.dispatchEvent(new Event('gamingplus-account-updated'));
   }, [profile, storageKey]);
+
 
   useEffect(() => {
     if (!isOpen) return;
@@ -354,6 +471,57 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       window.removeEventListener('gamingplus-account-open', handleOpenEvent);
     };
   }, [handleOpen]);
+
+  const fetchVisitorId = useCallback(async (email: string): Promise<number | null> => {
+    try {
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('visitor_id')
+        .eq('email', email)
+        .limit(1);
+
+      if (error) {
+        console.error('Failed to fetch visitor id', error);
+        return null;
+      }
+
+      return normalizeVisitorId(data?.[0]?.visitor_id);
+    } catch (error) {
+      console.error('Failed to fetch visitor id', error);
+      return null;
+    }
+  }, []);
+
+  const fetchMemberBadge = useCallback(async (email: string): Promise<MemberBadge | null> => {
+    try {
+      const response = await fetch(`/api/members?email=${encodeURIComponent(email)}`, {
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const result = await response.json();
+      const member = (result?.data?.[0] as Member | undefined) ?? null;
+      if (!member) {
+        return null;
+      }
+
+      const committeeName = member.Committee?.Name ?? null;
+
+      return {
+        roleAr: member.Ar_Role ?? null,
+        roleEn: member.En_Role ?? null,
+        committeeAr: committeeName,
+        committeeEn: committeeName,
+        committeeId: member['Committee ID'] ?? null,
+      };
+    } catch (error) {
+      console.error('Failed to fetch member info', error);
+      return null;
+    }
+  }, []);
 
   const fetchGamerType = useCallback(async (email: string): Promise<GamerTypeResult> => {
     const fallbackLookup = async (): Promise<GamerTypeResult> => {
@@ -413,6 +581,46 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   }, []);
 
   useEffect(() => {
+    if (!isOpen || !profile?.email || profile?.member) return;
+    let isCancelled = false;
+
+    const refreshMemberBadge = async () => {
+      const badge = await fetchMemberBadge(profile.email);
+      if (isCancelled || !badge) return;
+      setProfile((current) => {
+        if (!current) return current;
+        return { ...current, member: badge };
+      });
+    };
+
+    refreshMemberBadge();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [fetchMemberBadge, isOpen, profile?.email, profile?.member]);
+
+  useEffect(() => {
+    if (!isOpen || !profile?.email || profile?.visitorId) return;
+    let isCancelled = false;
+
+    const refreshVisitorId = async () => {
+      const visitorId = await fetchVisitorId(profile.email);
+      if (isCancelled || !visitorId) return;
+      setProfile((current) => {
+        if (!current) return current;
+        return { ...current, visitorId };
+      });
+    };
+
+    refreshVisitorId();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [fetchVisitorId, isOpen, profile?.email, profile?.visitorId]);
+
+  useEffect(() => {
     if (!isOpen || !profile?.email) return;
     let isCancelled = false;
 
@@ -450,7 +658,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
     const { data, error } = await supabase
       .from('visitors')
-      .select('first_name,last_name,email,gamerType')
+      .select('first_name,last_name,email,gamerType,visitor_id')
       .eq('email', trimmedEmail)
       .limit(1);
 
@@ -468,17 +676,33 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
 
     const gamerType = record.gamerType ?? null;
+    setQrStatus('idle');
+    setQrDataUrl(null);
+    setQrError('');
     setProfile({
       fullName: `${record.first_name || ''} ${record.last_name || ''}`.trim() || record.email,
       email: record.email,
       gamerType,
       gamerCode: resolveGamerCode(gamerType, null),
+      member: null,
+      visitorId: normalizeVisitorId(record.visitor_id),
     });
     setSignInStatus('success');
     setSignInFeedback(signInSuccessMessage);
     handleClose();
 
-    const gamerResult = await fetchGamerType(trimmedEmail);
+    const [memberBadge, gamerResult] = await Promise.all([
+      fetchMemberBadge(trimmedEmail),
+      fetchGamerType(trimmedEmail),
+    ]);
+
+    if (memberBadge) {
+      setProfile((current) => {
+        if (!current) return current;
+        return { ...current, member: memberBadge };
+      });
+    }
+
     if (gamerResult.gamerType || gamerResult.gamerCode) {
       setProfile((current) => {
         if (!current) return current;
@@ -510,16 +734,22 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     const attendedValue =
       attendedRaw === 'yes' ? true : attendedRaw === 'no' ? false : null;
 
-    const { error: insertError } = await supabase.from('visitors').insert({
-      first_name: firstName.trim(),
-      last_name: lastName.trim(),
-      email: trimmedEmail,
-      gender: genderValue,
-      registration_source: 'account_modal',
-      age: ageValue || null,
-      study: studyValue,
-      first_gamingPlus: attendedValue,
-    });
+    const { data: insertData, error: insertError } = await supabase
+      .from('visitors')
+      .insert({
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        email: trimmedEmail,
+        gender: genderValue,
+        registration_source: 'account_modal',
+        age: ageValue || null,
+        study: studyValue,
+        first_gamingPlus: attendedValue,
+      })
+      .select('visitor_id')
+      .single();
+
+    let visitorId = normalizeVisitorId(insertData?.visitor_id);
 
     if (insertError) {
       const isDuplicate = insertError.code === '23505' || /duplicate/i.test(insertError.message);
@@ -531,18 +761,35 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         return;
       }
 
-    // Allow existing records without failing the flow.
+      const existingVisitorId = await fetchVisitorId(trimmedEmail);
+      visitorId = existingVisitorId ?? visitorId;
     }
 
+    setQrStatus('idle');
+    setQrDataUrl(null);
+    setQrError('');
     setProfile({
       fullName: `${firstName.trim()} ${lastName.trim()}`.trim(),
       email: trimmedEmail,
       gamerType: null,
       gamerCode: null,
+      member: null,
+      visitorId,
     });
     handleClose();
 
-    const gamerResult = await fetchGamerType(trimmedEmail);
+    const [memberBadge, gamerResult] = await Promise.all([
+      fetchMemberBadge(trimmedEmail),
+      fetchGamerType(trimmedEmail),
+    ]);
+
+    if (memberBadge) {
+      setProfile((current) => {
+        if (!current) return current;
+        return { ...current, member: memberBadge };
+      });
+    }
+
     if (gamerResult.gamerType || gamerResult.gamerCode) {
       setProfile((current) => {
         if (!current) return current;
@@ -550,6 +797,80 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         const nextGamerCode = gamerResult.gamerCode ?? current.gamerCode;
         return { ...current, gamerType: nextGamerType, gamerCode: nextGamerCode };
       });
+    }
+  };
+
+  const handleGenerateQr = async () => {
+    if (!profile?.email) return;
+    setQrStatus('loading');
+    setQrError('');
+
+    let visitorId = profile.visitorId ?? null;
+    if (!visitorId) {
+      visitorId = await fetchVisitorId(profile.email);
+      if (visitorId) {
+        setProfile((current) => {
+          if (!current) return current;
+          return { ...current, visitorId };
+        });
+      }
+    }
+
+    if (!visitorId) {
+      setQrStatus('error');
+      setQrError(qrMissingIdLabel);
+      return;
+    }
+
+    try {
+      const qrDataUrl = await QRCode.toDataURL(String(visitorId), {
+        width: qrRenderSize,
+        margin: 1,
+        errorCorrectionLevel: 'H',
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF',
+        },
+      });
+
+      const [qrImage, logoImage] = await Promise.all([
+        loadImage(qrDataUrl),
+        loadImage('/gaming-plus-kfupm-logo-bg.png'),
+      ]);
+
+      const size = qrImage.naturalWidth || qrImage.width || qrRenderSize;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        setQrStatus('error');
+        setQrError(qrErrorLabel);
+        return;
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(qrImage, 0, 0, size, size);
+
+
+      const logoSize = Math.round(size * 0.22);
+      const clearSize = Math.round(logoSize * 1.37);
+      const clearX = Math.round((size - clearSize) / 2);
+      const clearY = Math.round((size - clearSize) / 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(clearX, clearY, clearSize, clearSize);
+      const logoX = Math.round((size - logoSize) / 2);
+      const logoY = Math.round((size - logoSize) / 2);
+      ctx.drawImage(logoImage, logoX, logoY, logoSize, logoSize);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      setQrDataUrl(dataUrl);
+      setQrStatus('ready');
+    } catch (error) {
+      console.error('Failed to generate QR code', error);
+      setQrStatus('error');
+      setQrError(qrErrorLabel);
     }
   };
 
@@ -963,28 +1284,130 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           <p className="text-xs text-white/60">{emailLabel}</p>
                           <p className="mt-1 text-sm text-white">{profile?.email || '--'}</p>
                         </div>
+                        {hasMemberBadge ? (
+                          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 via-white/5 to-transparent p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]">
+                            <p
+                              className={`text-[11px] text-white/50 ${
+                                language === 'ar' ? '' : 'uppercase tracking-wide'
+                              }`}
+                            >
+                              {memberDetailsLabel}
+                            </p>
+                            <div className="mt-2 flex flex-wrap items-center gap-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                              {memberCommitteeDisplay ? (
+                                <span
+                                  className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold"
+                                  style={{
+                                    color: committeeColor,
+                                    borderColor: `${committeeColor}80`,
+                                    backgroundImage: `linear-gradient(90deg, ${committeeColor}26, ${committeeColor}0D)`,
+                                    boxShadow: `0 0 12px ${committeeColor}33`,
+                                  }}
+                                >
+                                  <span
+                                    className="h-1.5 w-1.5 rounded-full"
+                                    style={{
+                                      backgroundColor: committeeColor,
+                                      boxShadow: `0 0 8px ${committeeColor}99`,
+                                    }}
+                                  />
+                                  {memberCommitteeDisplay}
+                                </span>
+                              ) : null}
+                              {memberRoleDisplay ? (
+                                <span className="text-sm font-medium text-white/85">
+                                  {memberCommitteeDisplay ? (
+                                    <span className="mx-1 text-white/30">•</span>
+                                  ) : null}
+                                  {memberRoleDisplay}
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : null}
                         <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                           <p className="text-xs text-white/60">{gamerTypeLabel}</p>
-                          {hasGamerType ? (
-                            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-sm text-white">{gamerTypeDisplay ?? '--'}</p>
+                          <div
+                            className="relative mt-2 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#14070f] via-[#0f0b12] to-black/60 p-4 shadow-[0_18px_40px_rgba(236,1,68,0.12)]"
+                            dir={language === 'ar' ? 'rtl' : 'ltr'}
+                          >
+                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-pink/50 to-transparent" />
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                              <div>
+                                {hasGamerType ? (
+                                  <>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold text-white/90">
+                                        {gamerTypeDisplay ?? '--'}
+                                      </span>
+                                      <span className="text-xs text-white/50">
+                                        {language === 'ar' ? 'نتيجتك محفوظة' : 'Result saved'}
+                                      </span>
+                                    </div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <p className="text-sm font-semibold text-white">{gamerTypeCtaTitle}</p>
+                                    <p className="mt-1 text-xs text-white/60">{gamerTypeCtaSubtitle}</p>
+                                  </>
+                                )}
+                              </div>
                               <Link
-                                href={typeDetailsHref}
-                                className={`inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/70 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white ${
+                                href={hasGamerType ? typeDetailsHref : '/gamerTest'}
+                                className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
                                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                                }`}
+                                } hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
+                                style={{
+                                  background: hasGamerType
+                                    ? 'linear-gradient(135deg, rgba(203,1,182,0.22) 0%, rgba(236,1,68,0.35) 100%)'
+                                    : 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                  border: '1px solid rgba(255,255,255,0.22)',
+                                  boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                }}
                               >
-                                {typeDetailsLabel}
+                                {hasGamerType ? gamerTypeResultAction : gamerTypeCtaAction}
                               </Link>
                             </div>
-                          ) : (
-                            <Link
-                              href="/gamerTest"
-                              className="mt-1 inline-flex text-sm font-semibold text-primary-pink hover:text-primary-pink/80 transition-colors"
+                          </div>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <p className="text-xs text-white/60">{qrLabel}</p>
+                              <p className="mt-1 text-sm text-white/80">{qrHint}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleGenerateQr}
+                              disabled={qrStatus === 'loading'}
+                              className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                              } ${qrStatus === 'loading' ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
+                              style={{
+                                background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                border: '1px solid rgba(255,255,255,0.22)',
+                                boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                              }}
                             >
-                              {checkGamerTypeLabel}
-                            </Link>
-                          )}
+                              {qrStatus === 'loading' ? qrLoadingLabel : qrButtonLabel}
+                            </button>
+                          </div>
+                          {qrStatus === 'error' ? (
+                            <p className="mt-2 text-xs text-red-300">{qrError || qrErrorLabel}</p>
+                          ) : null}
+                          {qrDataUrl ? (
+                            <div className="mt-4 flex flex-col items-center">
+                              <Image
+                                src={qrDataUrl}
+                                alt={language === 'ar' ? 'رمز QR للزائر' : 'Visitor QR code'}
+                                width={qrRenderSize}
+                                height={qrRenderSize}
+                                unoptimized
+                                className="h-[340px] w-[340px] max-w-full"
+                                style={{ imageRendering: 'pixelated' }}
+                              />
+                            </div>
+                          ) : null}
                         </div>
                         <button
                           type="button"

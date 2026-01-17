@@ -93,7 +93,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <meta name="google" content="notranslate" />
       </head>
-      <body className="antialiased font-sinter" style={{ fontFamily: '"Sinter", "KOSans", "Mokhtar", system-ui, sans-serif' }}>
+      <body
+        suppressHydrationWarning
+        className="antialiased font-sinter"
+        style={{ fontFamily: '"Sinter", "KOSans", "Mokhtar", system-ui, sans-serif' }}
+      >
         <Providers>{children}</Providers>
         <Analytics />
       </body>
