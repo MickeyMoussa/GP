@@ -1,21 +1,37 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 
 import Header from './Header';
 import Hero from './Hero';
-import Features from './Features';
-import LandingInfo from './LandingInfo';
-import Stats from './Stats';
-import CTA from './CTA';
-import Footer from './Footer';
-import ScrollToTop from './ScrollToTop';
-import BackgroundParticlesClient from './BackgroundParticlesClient';
-
 import FlipCountdown from './FlipCountdown';
-import SavvyMasterclass from './SavvyMasterclass';
-import EventTournaments from './EventTournaments';
+import BackgroundParticlesClient from './BackgroundParticlesClient';
+import DeferredRender from './DeferredRender';
 import { useTranslation, translations } from '../hooks/useLanguage';
+
+const SavvyMasterclass = dynamic(() => import('./SavvyMasterclass'), {
+  loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
+});
+const EventTournaments = dynamic(() => import('./EventTournaments'), {
+  loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
+});
+const LandingInfo = dynamic(() => import('./LandingInfo'), {
+  loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
+});
+const Features = dynamic(() => import('./Features'), {
+  loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
+});
+const Stats = dynamic(() => import('./Stats'), {
+  loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
+});
+const CTA = dynamic(() => import('./CTA'), {
+  loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
+});
+const Footer = dynamic(() => import('./Footer'), {
+  loading: () => <div className="min-h-[120px]" aria-hidden="true" />,
+});
+const ScrollToTop = dynamic(() => import('./ScrollToTop'), { ssr: false });
 
 export default function LandingPageClient() {
   const { t, language } = useTranslation();
@@ -25,7 +41,9 @@ export default function LandingPageClient() {
     <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-clip">
       <header>
         <div className="fixed inset-0 bg-main-gradient z-0" />
-        <BackgroundParticlesClient />
+        <DeferredRender timeoutMs={1400}>
+          <BackgroundParticlesClient />
+        </DeferredRender>
       </header>
 
       <div className="relative z-10 w-full">
@@ -73,7 +91,9 @@ export default function LandingPageClient() {
             className="w-full pt-32 px-4 sm:px-8 lg:px-16"
             aria-label="Savvy Masterclass"
           >
-            <SavvyMasterclass />
+            <DeferredRender>
+              <SavvyMasterclass />
+            </DeferredRender>
           </section>
 
           {/* Event tournaments */}
@@ -82,7 +102,9 @@ export default function LandingPageClient() {
             className="w-full py-16 px-4 sm:px-8 lg:px-16"
             aria-label="Event Tournaments"
           >
-            <EventTournaments />
+            <DeferredRender>
+              <EventTournaments />
+            </DeferredRender>
           </section>
 
           {/* Hackathon Brief highlight */}
@@ -133,28 +155,40 @@ export default function LandingPageClient() {
           {/* Sections - no animation */}
           <div className="w-full">
             <section id="about" aria-label="About Gaming+" className="w-full">
-              <LandingInfo centerHeader />
+              <DeferredRender>
+                <LandingInfo centerHeader />
+              </DeferredRender>
             </section>
 
             <section id="features" aria-label="Event Features" className="w-full">
-              <Features />
+              <DeferredRender>
+                <Features />
+              </DeferredRender>
             </section>
 
             <section id="stats" aria-label="Gaming Statistics" className="w-full">
-              <Stats />
+              <DeferredRender>
+                <Stats />
+              </DeferredRender>
             </section>
 
             <section id="cta" aria-label="Call to Action" className="w-full">
-              <CTA />
+              <DeferredRender>
+                <CTA />
+              </DeferredRender>
             </section>
           </div>
         </main>
 
         <footer className="w-full">
-          <Footer />
+          <DeferredRender>
+            <Footer />
+          </DeferredRender>
         </footer>
 
-        <ScrollToTop />
+        <DeferredRender timeoutMs={1600}>
+          <ScrollToTop />
+        </DeferredRender>
       </div>
     </div>
   );

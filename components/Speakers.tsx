@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { FaTwitter, FaLinkedin, FaGlobe } from 'react-icons/fa';
 
@@ -24,22 +23,13 @@ const SpeakerCard = ({
     track === 'content' ? 'bg-content-blue' : 
     'bg-paradise';
     
-  return (    <motion.div 
-      className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-white/15 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl transition-all duration-300 hw-accelerate"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ 
-        duration: 0.6, 
-        delay, 
-        ease: "easeOut",
-        type: "spring",
-        damping: 25,
-        stiffness: 120
-      }}
-      viewport={{ once: true, amount: 0.2 }}
-      style={{ 
+  return (
+    <div
+      className="bg-gradient-to-br from-zinc-800/95 to-zinc-700/95 backdrop-blur-md border border-white/15 rounded-2xl p-8 flex flex-col items-center text-center shadow-lg hover:shadow-xl transition-all duration-300 hw-accelerate animate-fade-up"
+      style={{
+        animationDelay: `${delay}s`,
         transformOrigin: "center center",
-        backfaceVisibility: "hidden"
+        backfaceVisibility: "hidden",
       }}
     >
       <div className="relative aspect-[4/3] overflow-hidden w-full rounded-lg">
@@ -106,7 +96,7 @@ const SpeakerCard = ({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -184,20 +174,14 @@ export default function Speakers() {
       </div>
       
       <div className="container mx-auto px-4 relative z-10">
-        <motion.div 
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: false, amount: 0.3 }}
-        >
+        <div className="text-center mb-16 animate-fade-up">
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-cairo">
             المتحدثون
           </h2>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto font-cairo">
             نخبة من الخبراء والمتخصصين في مجال صناعة وتطوير الألعاب
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {speakers.map((speaker, index) => (
@@ -206,20 +190,14 @@ export default function Speakers() {
         </div>
 
        
-        <motion.div 
-          className="text-center mt-12"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          viewport={{ once: true }}
-        >
+        <div className="text-center mt-12 animate-fade-in anim-delay-300">
           <a 
             href="#" 
             className="text-paradise border border-paradise hover:bg-paradise/10 font-cairo py-3 px-6 rounded-full transition-colors inline-block"
           >
             عرض جميع المتحدثين
           </a>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

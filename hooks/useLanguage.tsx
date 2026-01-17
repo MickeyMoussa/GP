@@ -726,6 +726,9 @@ export const translations: Translations = {  // Navigation
   'gamedevWorkshop.successTitle': { ar: 'تم التسجيل بنجاح', en: 'Registration Successful!' },
   'gamedevWorkshop.successMessage': { ar: 'شكراً لتسجيلك في ورشة تطوير الألعاب. سنتواصل معك قريباً بتفاصيل الورشة.', en: 'Thank you for registering for the game dev workshop. We will contact you soon with workshop details.' },
   'gamedevWorkshop.registerAnother': { ar: 'تسجيل شخص آخر', en: 'Register another person' },
+  'gamedevWorkshop.closedTitle': { ar: 'تم إغلاق التسجيل', en: 'Registration Closed' },
+  'gamedevWorkshop.closedMessage': { ar: 'تم إغلاق التسجيل في ورش تطوير الألعاب حالياً. تابعنا لمعرفة موعد فتح التسجيل القادم.', en: 'Game dev workshop registration is currently closed. Stay tuned for the next opening.' },
+  'gamedevWorkshop.closedCta': { ar: 'العودة للرئيسية', en: 'Back to Home' },
 
    // Global Game Jam Registration
    'ggj.badge': { ar: 'Global Game Jam', en: 'Global Game Jam' },

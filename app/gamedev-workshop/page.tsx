@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import Checkbox from "@/components/fields/Checkbox";
 import SubmitButton from "@/components/fields/SubmitButton";
@@ -307,6 +308,7 @@ export default function GameDevWorkshopPage() {
   const { language } = useLanguage();
   const { t } = useTranslation();
   const isArabic = language === "ar";
+  const isRegistrationClosed = true;
   
   const [lowEffectMode, setLowEffectMode] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -433,6 +435,40 @@ export default function GameDevWorkshopPage() {
   );
 
   const typographyClass = isArabic ? "font-arabic" : "font-sinter";
+
+  if (isRegistrationClosed) {
+    return (
+      <main
+        className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`}
+        dir={isArabic ? "rtl" : "ltr"}
+      >
+        <div className="fixed inset-0 bg-main-gradient z-0" />
+        <MinimalNavBar />
+        {!lowEffectMode && <BackgroundParticlesClient />}
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+          <div className="mx-auto max-w-3xl rounded-[32px] border border-white/10 bg-[#160b15]/90 p-8 sm:p-12 text-center shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+            <span className="inline-flex items-center justify-center rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold uppercase tracking-wide">
+              {t("gamedevWorkshop.badge")}
+            </span>
+            <h1 className="mt-6 text-2xl sm:text-3xl md:text-4xl font-bold">
+              {t("gamedevWorkshop.closedTitle")}
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-white/70 leading-relaxed">
+              {t("gamedevWorkshop.closedMessage")}
+            </p>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-pink/40 transition-transform duration-200 hover:scale-105 active:scale-95"
+              >
+                {t("gamedevWorkshop.closedCta")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   // Success screen
   if (submitted) {

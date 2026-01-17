@@ -6,7 +6,7 @@ import { FaBars, FaMars, FaVenus } from 'react-icons/fa';
 import { useState, useEffect, useRef, useCallback, useDeferredValue, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from './CssMotion';
 import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
@@ -171,12 +171,10 @@ const getSupabaseClient = async () => {
 const Logo = () => (
   <Link href="/" className="flex items-center group h-fit w-fit ">
     <div className="w-fit h-fit overflow-hidden">
-  <motion.img 
-    src="/gaming-plus-kfupm-logo.png" 
-    alt="Gaming Plus KFUPM Logo" 
-    className="h-16 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-all duration-300" 
-    whileHover={{ scale: 1.05 }}
-    transition={{ type: 'spring', stiffness: 300, damping: 10 }}
+  <img
+    src="/gaming-plus-kfupm-logo.png"
+    alt="Gaming Plus KFUPM Logo"
+    className="h-16 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-transform duration-300 group-hover:scale-105"
   />
 </div>
   </Link>

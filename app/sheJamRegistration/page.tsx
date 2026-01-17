@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from '@/components/CssMotion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
 import { useTranslation } from '../../hooks/useLanguage';

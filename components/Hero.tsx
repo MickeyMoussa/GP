@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import { motion, Variants } from 'framer-motion';
 import { useTranslation } from '../hooks/useLanguage';
 import { useSectionAnimation } from '../hooks/useSectionAnimation';
 
@@ -10,39 +9,6 @@ export default function Hero() {
   
   const sectionRef = useSectionAnimation();
   
-  // Simplified, optimized animation variants
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        staggerChildren: 0.15,
-        ease: "easeOut"
-      }
-    }
-  };
-
-  const textVariants: Variants = {
-    hidden: { 
-      opacity: 0, 
-      y: 30
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut"
-      }
-    }
-  };
-
-  const imageVariants: Variants = {
-    hidden: { opacity: 1, scale: 1 },
-    visible: { opacity: 1, scale: 1 }
-  };
-
   return(
     <section
       ref={sectionRef}
@@ -57,16 +23,11 @@ export default function Hero() {
       </div>
       
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <motion.div 
-          className="grid md:grid-cols-2 gap-8 md:gap-12 items-center"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
+        <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center animate-fade-in">
           {/* Text content */}
-          <motion.div 
-            className={`${language === 'ar' ? 'text-center md:text-right' : 'text-center md:text-left'} order-2 md:order-1`}
-            variants={textVariants}
+          <div
+            className={`${language === 'ar' ? 'text-center md:text-right' : 'text-center md:text-left'} order-2 md:order-1 animate-fade-up`}
+            style={{ animationDelay: '0.1s' }}
           >
             <h1 className="text-6xl sm:text-6xl md:text-6xl lg:text-7xl font-bold mb-4 sm:mb-6 text-white">
               <div className="title-underline-container">
@@ -88,25 +49,15 @@ export default function Hero() {
               {t('hero.description')}
             </p>
 
-          </motion.div>
+          </div>
           
           {/* Image */}
-          <motion.div 
-            className="order-1 md:order-2 flex flex-col items-center gap-6 sm:gap-8 -mt-14"
-            variants={imageVariants}
+          <div
+            className="order-1 md:order-2 flex flex-col items-center gap-6 sm:gap-8 -mt-14 animate-fade-up"
+            style={{ animationDelay: '0.2s' }}
           >
-            <motion.div
-              className="flex flex-col items-center gap-6 sm:gap-8"
-              animate={{ y: [0, -15, 0] }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-            >
-              <motion.div 
-                className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center"
-              >
+            <div className="flex flex-col items-center gap-6 sm:gap-8 animate-float">
+              <div className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[520px] flex items-center justify-center">
                 <div className="absolute inset-0 rounded-full opacity-10 blur-2xl" style={{ background: 'linear-gradient(135deg, #fcfcfc, #e0e0e0)' }} />
                 <div className="relative flex items-center justify-center">
                   <div className="w-full">
@@ -120,19 +71,16 @@ export default function Hero() {
                     />
                   </div>
                 </div>
-              </motion.div>
-              <motion.a
+              </div>
+              <a
                 href="#about"
                 aria-label={t('hero.discoverMore')}
                 className="group flex flex-col items-center gap-2 sm:gap-3 cursor-pointer"
               >
-                <motion.div
-                  className={`relative inline-block text-white/80 text-center transition-colors duration-200 group-hover:text-white ${
+                <div
+                  className={`relative inline-block text-white/80 text-center transition-colors duration-200 group-hover:text-white transition-transform ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  }`}
-                  whileHover={{ scale: 1.02, y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ duration: 0.2 }}
+                  } group-hover:scale-[1.02] group-hover:-translate-y-0.5 active:scale-[0.98]`}
                 >
                   <span className="relative inline-block pb-10">
                     <span
@@ -162,11 +110,11 @@ export default function Hero() {
                       <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                     </svg>
                   </span>
-                </motion.div>
-              </motion.a>
-            </motion.div>
-          </motion.div>
-        </motion.div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

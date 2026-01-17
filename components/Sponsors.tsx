@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import { useTranslation } from "../hooks/useLanguage";
 
@@ -29,13 +28,9 @@ interface SponsorModalProps {
 /* Sponsor card */
 
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, onClick }) => (
-  <motion.button
+  <button
     onClick={onClick}
-    className="bg-white/5 border border-white/10 rounded-2xl w-full aspect-square flex items-center justify-center hover:border-red-500 transition-all"
-    initial={{ opacity: 0, scale: 0.9 }}
-    whileInView={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.3 }}
-    viewport={{ once: true }}
+    className="bg-white/5 border border-white/10 rounded-2xl w-full aspect-square flex items-center justify-center hover:border-red-500 transition-all animate-scale-in"
   >
     {sponsor.logo ? (
       <Image
@@ -50,19 +45,14 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, onClick }) => (
         {sponsor.name}
       </div>
     )}
-  </motion.button>
+  </button>
 );
 
 /* popup */
 
 const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
-  <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[200] flex items-center justify-center px-4 py-6">
-    <motion.div
-      className="bg-white rounded-3xl w-full max-w-3xl md:max-w-4xl p-6 md:p-10 relative shadow-2xl max-h-[85vh] overflow-y-auto"
-      initial={{ opacity: 0, scale: 0.85 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.25 }}
-    >
+  <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[200] flex items-center justify-center px-4 py-6 animate-fade-in">
+    <div className="bg-white rounded-3xl w-full max-w-3xl md:max-w-4xl p-6 md:p-10 relative shadow-2xl max-h-[85vh] overflow-y-auto animate-scale-in">
       {/* Close */}
       <button
         className="absolute top-5 right-5 text-gray-700 text-2xl hover:text-red-600"
@@ -124,7 +114,7 @@ const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   </div>
 );
 

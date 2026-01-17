@@ -1,7 +1,6 @@
 'use client';
 
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Member } from '../lib/supabase';
 import { useTranslation } from '../hooks/useLanguage';
 
@@ -181,80 +180,71 @@ export default function SearchableDropdown({ value, onChange, placeholder }: Sea
       </div>
 
       {/* Dropdown Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="absolute z-[200] w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto"
-          >
-            {loading ? (
-              <div className="px-4 py-3 text-gray-400">
-                <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-pink"></div>
-                  <span className={language === 'ar' ? 'font-mokhtar' : 'font-sinter'}>
-                    {language === 'ar' ? 'جاري التحميل...' : 'Loading...'}
-                  </span>
-                </div>
+      {isOpen && (
+        <div className="absolute z-[200] w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto animate-fade-down">
+          {loading ? (
+            <div className="px-4 py-3 text-gray-400">
+              <div className="flex items-center space-x-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-pink"></div>
+                <span className={language === 'ar' ? 'font-mokhtar' : 'font-sinter'}>
+                  {language === 'ar' ? 'جاري التحميل...' : 'Loading...'}
+                </span>
               </div>
-            ) : error ? (
-              <div className={`px-4 py-3 text-red-400 ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
-                {language === 'ar' ? 'خطأ في تحميل البيانات' : 'Error loading data'}
+            </div>
+          ) : error ? (
+            <div className={`px-4 py-3 text-red-400 ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
+              {language === 'ar' ? 'خطأ في تحميل البيانات' : 'Error loading data'}
+            </div>
+          ) : filteredMembers.length > 0 ? (
+            <>
+              <div className="px-4 py-2 text-xs text-gray-500 border-b border-gray-700">
+                {filteredMembers.length} {language === 'ar' ? 'عضو' : 'members'} found
               </div>
-            ) : filteredMembers.length > 0 ? (
-              <>
-                <div className="px-4 py-2 text-xs text-gray-500 border-b border-gray-700">
-                  {filteredMembers.length} {language === 'ar' ? 'عضو' : 'members'} found
-                </div>
-                {filteredMembers.map((member) => {
-                  // Get the appropriate name and role based on language
-                  const firstName = language === 'ar' && member.Ar_First_Name ? member.Ar_First_Name : member.En_First_Name;
-                  const lastName = language === 'ar' && member.Ar_Last_Name ? member.Ar_Last_Name : member.En_Last_Name;
-                  const role = language === 'ar' && member.Ar_Role ? member.Ar_Role : member.En_Role;
-                  
-                  return (
-                    <motion.div
-                      key={member.Member_Id}
-                      whileHover={{ backgroundColor: 'rgba(236, 1, 68, 0.1)' }}
-                      className="px-4 py-3 cursor-pointer text-white hover:bg-primary-pink/10 transition-colors duration-200"
-                      onClick={() => handleSelectMember(member)}
-                    >
-                      <div className={`${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
-                        <div className="font-semibold">
-                          {firstName} {lastName && lastName}
-                        </div>
-                        {role && (
-                          <div className="text-sm text-gray-400">{role}</div>
-                        )}
+              {filteredMembers.map((member) => {
+                // Get the appropriate name and role based on language
+                const firstName = language === 'ar' && member.Ar_First_Name ? member.Ar_First_Name : member.En_First_Name;
+                const lastName = language === 'ar' && member.Ar_Last_Name ? member.Ar_Last_Name : member.En_Last_Name;
+                const role = language === 'ar' && member.Ar_Role ? member.Ar_Role : member.En_Role;
+                
+                return (
+                  <div
+                    key={member.Member_Id}
+                    className="px-4 py-3 cursor-pointer text-white hover:bg-primary-pink/10 transition-colors duration-200"
+                    onClick={() => handleSelectMember(member)}
+                  >
+                    <div className={`${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
+                      <div className="font-semibold">
+                        {firstName} {lastName && lastName}
                       </div>
-                    </motion.div>
-                  );
-                })}
-              </>
-            ) : (
-              <div className={`px-4 py-3 text-gray-400 ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
-                {searchTerm ? (
-                  <>
-                    {language === 'ar' ? 'لا توجد نتائج لـ' : 'No results for'} &quot;{searchTerm}&quot;
-                    <div className="text-xs mt-1">
-                      Total members in database: {members.length}
+                      {role && (
+                        <div className="text-sm text-gray-400">{role}</div>
+                      )}
                     </div>
-                  </>
-                ) : (
-                  <>
-                    {language === 'ar' ? 'ابدأ بالكتابة للبحث...' : 'Start typing to search...'}
-                    <div className="text-xs mt-1">
-                      {members.length} {language === 'ar' ? 'عضو متاح' : 'members available'}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  </div>
+                );
+              })}
+            </>
+          ) : (
+            <div className={`px-4 py-3 text-gray-400 ${language === 'ar' ? 'font-mokhtar' : 'font-sinter'}`}>
+              {searchTerm ? (
+                <>
+                  {language === 'ar' ? 'لا توجد نتائج لـ' : 'No results for'} &quot;{searchTerm}&quot;
+                  <div className="text-xs mt-1">
+                    Total members in database: {members.length}
+                  </div>
+                </>
+              ) : (
+                <>
+                  {language === 'ar' ? 'ابدأ بالكتابة للبحث...' : 'Start typing to search...'}
+                  <div className="text-xs mt-1">
+                    {members.length} {language === 'ar' ? 'عضو متاح' : 'members available'}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

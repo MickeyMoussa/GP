@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import NextImage from 'next/image';
-import { motion } from 'framer-motion';
+import { motion } from '@/components/CssMotion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';

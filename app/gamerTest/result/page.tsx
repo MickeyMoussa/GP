@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState, type SVGProps } from 'react';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion } from '@/components/CssMotion';
 import MinimalNavBar from '../../../components/MinimalNavBar';
 import BackgroundParticlesClient from '../../../components/BackgroundParticlesClient';
 import Link from 'next/link';

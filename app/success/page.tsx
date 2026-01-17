@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from '@/components/CssMotion';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import MinimalNavBar from '../../components/MinimalNavBar';
@@ -13,27 +13,21 @@ function SuccessPageContent() {
   const [confettiPieces, setConfettiPieces] = useState<
     Array<{ left: number; color: string; rotate: number; duration: number; delay: number }>
   >([]);
-  const [viewportHeight, setViewportHeight] = useState(0);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const frame = requestAnimationFrame(() => {
-      // Trigger confetti animation on page load
-      setShowConfetti(true);
-      setViewportHeight(window.innerHeight + 10);
-      setConfettiPieces(
-        Array.from({ length: 50 }, (_, i) => ({
-          left: Math.random() * 100,
-          color: i % 3 === 0 ? '#ec0144' : i % 3 === 1 ? '#00d4ff' : '#00ff88',
-          rotate: 360 * Math.random(),
-          duration: 2 + Math.random() * 2,
-          delay: Math.random() * 0.5,
-        }))
-      );
-      timer = setTimeout(() => setShowConfetti(false), 3000);
-    });
+    setShowConfetti(true);
+    setConfettiPieces(
+      Array.from({ length: 50 }, (_, i) => ({
+        left: Math.random() * 100,
+        color: i % 3 === 0 ? '#ec0144' : i % 3 === 1 ? '#00d4ff' : '#00ff88',
+        rotate: 360 * Math.random(),
+        duration: 2 + Math.random() * 2,
+        delay: Math.random() * 0.5,
+      }))
+    );
+    timer = setTimeout(() => setShowConfetti(false), 3000);
     return () => {
-      cancelAnimationFrame(frame);
       if (timer) {
         clearTimeout(timer);
       }
@@ -49,24 +43,14 @@ function SuccessPageContent() {
       {showConfetti && (
         <div className="fixed inset-0 z-20 pointer-events-none">
           {confettiPieces.map((piece, i) => (
-            <motion.div
+            <div
               key={i}
-              className="absolute w-3 h-3 bg-primary-pink rounded-full"
+              className="absolute w-3 h-3 bg-primary-pink rounded-full confetti-piece"
               style={{
                 left: `${piece.left}%`,
                 backgroundColor: piece.color,
-              }}
-              initial={{ y: -10, opacity: 1, scale: 0 }}
-              animate={{ 
-                y: viewportHeight, 
-                opacity: 0, 
-                scale: 1,
-                rotate: piece.rotate
-              }}
-              transition={{ 
-                duration: piece.duration,
-                delay: piece.delay,
-                ease: "easeOut"
+                animationDuration: `${piece.duration}s`,
+                animationDelay: `${piece.delay}s`,
               }}
             />
           ))}
@@ -88,22 +72,20 @@ function SuccessPageContent() {
             className="mb-8"
           >
             <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center shadow-2xl">
-              <motion.svg 
+              <svg
                 className="w-12 h-12 text-white"
-                fill="none" 
-                stroke="currentColor" 
+                fill="none"
+                stroke="currentColor"
                 viewBox="0 0 24 24"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.6, delay: 0.8 }}
               >
-                <motion.path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth={3} 
-                  d="M5 13l4 4L19 7" 
+                <path
+                  className="animate-draw-check"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={3}
+                  d="M5 13l4 4L19 7"
                 />
-              </motion.svg>
+              </svg>
             </div>
           </motion.div>
 
