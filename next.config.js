@@ -5,6 +5,9 @@ const nextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
 };
 
 module.exports = nextConfig;

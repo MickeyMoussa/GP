@@ -10,9 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
-import { supabase } from '@/app/lib/supabase-browser';
 import type { Member } from '@/lib/supabase';
-import QRCode from 'qrcode';
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
 
@@ -161,6 +159,11 @@ const loadImage = (src: string): Promise<HTMLImageElement> =>
     img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
     img.src = src;
   });
+
+const getSupabaseClient = async () => {
+  const { supabase } = await import('@/app/lib/supabase-browser');
+  return supabase;
+};
 
 // QR rendering helpers live inside handleGenerateQr to keep dependencies localized.
 
@@ -474,6 +477,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
   const fetchVisitorId = useCallback(async (email: string): Promise<number | null> => {
     try {
+      const supabase = await getSupabaseClient();
       const { data, error } = await supabase
         .from('visitors')
         .select('visitor_id')
@@ -525,6 +529,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
   const fetchGamerType = useCallback(async (email: string): Promise<GamerTypeResult> => {
     const fallbackLookup = async (): Promise<GamerTypeResult> => {
+      const supabase = await getSupabaseClient();
       const { data, error } = await supabase
         .from('gamer_test_submissions')
         .select('gamer_segment_label,gamer_segment_code')
@@ -656,6 +661,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setSignInStatus('loading');
     setSignInFeedback('');
 
+    const supabase = await getSupabaseClient();
     const { data, error } = await supabase
       .from('visitors')
       .select('first_name,last_name,email,gamerType,visitor_id')
@@ -734,6 +740,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     const attendedValue =
       attendedRaw === 'yes' ? true : attendedRaw === 'no' ? false : null;
 
+    const supabase = await getSupabaseClient();
     const { data: insertData, error: insertError } = await supabase
       .from('visitors')
       .insert({
@@ -823,6 +830,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
 
     try {
+      const { default: QRCode } = await import('qrcode');
       const qrDataUrl = await QRCode.toDataURL(String(visitorId), {
         width: qrRenderSize,
         margin: 1,
