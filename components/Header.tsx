@@ -168,6 +168,11 @@ const normalizeFriendList = (value: unknown): string[] => {
   return Array.from(new Set(normalized)).sort((a, b) => a.localeCompare(b));
 };
 
+const removeEmailFromList = (list: string[], email: string) => {
+  const normalizedEmail = normalizeEmail(email);
+  return normalizeFriendList(list.filter((item) => normalizeEmail(item) !== normalizedEmail));
+};
+
 const FRIEND_QR_PREFIX = 'gp:friend:';
 const FRIEND_QR_VERSION = 'v1';
 
@@ -307,6 +312,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [friendQrError, setFriendQrError] = useState('');
   const [isFriendScanActive, setIsFriendScanActive] = useState(false);
   const [friendScanError, setFriendScanError] = useState('');
+  const [incomingFriendRequests, setIncomingFriendRequests] = useState<string[]>([]);
+  const [outgoingFriendRequests, setOutgoingFriendRequests] = useState<string[]>([]);
   const [friendDetails, setFriendDetails] = useState<Record<string, FriendProfile>>({});
   const [friendDetailsStatus, setFriendDetailsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [expandedFriendEmail, setExpandedFriendEmail] = useState<string | null>(null);
@@ -375,18 +382,22 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const friendsTabLabel = language === 'ar' ? 'قائمة الأصدقاء' : 'Friends list';
   const friendsIntroLabel =
     language === 'ar'
-      ? 'أضف أصدقاءك عبر البريد أو مسح الرمز.'
-      : 'Add friends by email or scan their QR code.';
-  const friendEmailLabel = language === 'ar' ? 'أضف صديق بالبريد' : 'Add friend by email';
+      ? 'أرسل طلب صداقة عبر البريد أو مسح الرمز.'
+      : 'Send a friend request by email or scan their QR code.';
+  const friendEmailLabel = language === 'ar' ? 'أرسل طلب صداقة بالبريد' : 'Send request by email';
   const friendEmailPlaceholder = 'name@example.com';
-  const friendAddCta = language === 'ar' ? 'إضافة' : 'Add';
-  const friendScanLabel = language === 'ar' ? 'أضف عبر رمز QR' : 'Add via QR';
+  const friendAddCta = language === 'ar' ? 'إرسال الطلب' : 'Send request';
+  const friendScanLabel = language === 'ar' ? 'أرسل عبر رمز QR' : 'Send via QR';
   const friendScanHint =
     language === 'ar'
-      ? 'وجّه الكاميرا نحو رمز صديقك لإضافته.'
-      : 'Point the camera at your friend’s QR to add them.';
+      ? 'وجّه الكاميرا نحو رمز صديقك لإرسال طلب.'
+      : 'Point the camera at your friend’s QR to send a request.';
   const friendScanStartLabel = language === 'ar' ? 'افتح الكاميرا' : 'Open camera';
   const friendScanStopLabel = language === 'ar' ? 'إيقاف المسح' : 'Stop scanning';
+  const friendScanActiveLabel = language === 'ar' ? 'جاري المسح...' : 'Scanning...';
+  const friendScanFullscreenLabel = language === 'ar' ? 'المسح بملء الشاشة' : 'Full-screen scan';
+  const friendScanFullscreenHint =
+    language === 'ar' ? 'الكاميرا مفتوحة بملء الشاشة.' : 'Camera is open in full screen.';
   const friendScanUnsupportedLabel =
     language === 'ar'
       ? 'المسح غير مدعوم على هذا المتصفح. استخدم البريد الإلكتروني بدلاً من ذلك.'
@@ -403,6 +414,26 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     language === 'ar'
       ? 'هذا الرمز غير صالح للأصدقاء.'
       : 'This QR is not a valid friend code.';
+  const friendRequestsLabel = language === 'ar' ? 'طلبات الصداقة' : 'Friend requests';
+  const friendRequestsEmptyLabel =
+    language === 'ar' ? 'لا توجد طلبات حالياً.' : 'No requests right now.';
+  const friendRequestsSentLabel = language === 'ar' ? 'طلبات مرسلة' : 'Sent requests';
+  const friendRequestsSentEmptyLabel =
+    language === 'ar' ? 'لا توجد طلبات معلّقة.' : 'No pending requests.';
+  const friendRequestAcceptLabel = language === 'ar' ? 'قبول' : 'Accept';
+  const friendRequestDeclineLabel = language === 'ar' ? 'رفض' : 'Decline';
+  const friendRequestPendingLabel = language === 'ar' ? 'معلّق' : 'Pending';
+  const friendRequestCancelLabel = language === 'ar' ? 'إلغاء' : 'Cancel';
+  const friendRequestSentLabel =
+    language === 'ar' ? 'تم إرسال الطلب.' : 'Friend request sent.';
+  const friendRequestAcceptedLabel =
+    language === 'ar' ? 'تم قبول الطلب.' : 'Friend request accepted.';
+  const friendRequestDeclinedLabel =
+    language === 'ar' ? 'تم رفض الطلب.' : 'Friend request declined.';
+  const friendRequestCancelledLabel =
+    language === 'ar' ? 'تم إلغاء الطلب.' : 'Friend request canceled.';
+  const friendRequestAlreadySentLabel =
+    language === 'ar' ? 'تم إرسال الطلب مسبقًا.' : 'Request already sent.';
   const friendQrLabel = language === 'ar' ? 'رمزك للأصدقاء' : 'Your friend QR';
   const friendQrHint =
     language === 'ar'
@@ -421,8 +452,6 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       : 'No friends yet. Add your first friend.';
   const friendsLoadingLabel = language === 'ar' ? 'جارٍ تحميل الأصدقاء...' : 'Loading friends...';
   const friendRemoveLabel = language === 'ar' ? 'حذف' : 'Remove';
-  const friendAddSuccessLabel =
-    language === 'ar' ? 'تمت إضافة الصديق بنجاح.' : 'Friend added successfully.';
   const friendRemoveSuccessLabel =
     language === 'ar' ? 'تم حذف الصديق.' : 'Friend removed.';
   const friendInfoButtonLabel =
@@ -566,6 +595,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setFriendQrDataUrl(null);
     setFriendQrError('');
     setFriendScanError('');
+    setIncomingFriendRequests([]);
+    setOutgoingFriendRequests([]);
     setExpandedFriendEmail(null);
     setFriendDetails({});
     setFriendDetailsStatus('idle');
@@ -584,6 +615,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setFriendQrDataUrl(null);
     setFriendQrError('');
     setFriendScanError('');
+    setIncomingFriendRequests([]);
+    setOutgoingFriendRequests([]);
     setExpandedFriendEmail(null);
     setFriendDetails({});
     setFriendDetailsStatus('idle');
@@ -607,6 +640,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setFriendQrDataUrl(null);
     setFriendQrError('');
     setFriendScanError('');
+    setIncomingFriendRequests([]);
+    setOutgoingFriendRequests([]);
     setExpandedFriendEmail(null);
     setFriendDetails({});
     setFriendDetailsStatus('idle');
@@ -859,7 +894,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       const supabase = await getSupabaseClient();
       const { data, error } = await supabase
         .from('visitors')
-        .select('friend')
+        .select('friend,friend_requests_in,friend_requests_out')
         .eq('email', profile.email)
         .limit(1);
 
@@ -870,6 +905,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       }
 
       const nextFriends = normalizeFriendList(data?.[0]?.friend);
+      const nextIncoming = normalizeFriendList(data?.[0]?.friend_requests_in);
+      const nextOutgoing = normalizeFriendList(data?.[0]?.friend_requests_out);
       setProfile((current) => {
         if (!current) return current;
         const currentFriends = current.friends ?? [];
@@ -878,6 +915,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         }
         return { ...current, friends: nextFriends };
       });
+      setIncomingFriendRequests(nextIncoming);
+      setOutgoingFriendRequests(nextOutgoing);
       setFriendsStatus('idle');
     } catch (error) {
       console.error('Failed to load friends', error);
@@ -938,43 +977,317 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     [friendsErrorLabel, profile?.email]
   );
 
+  const updateCurrentFriendState = useCallback(
+    async (
+      nextFriends: string[],
+      nextIncomingRequests: string[],
+      nextOutgoingRequests: string[],
+      successMessage?: string
+    ) => {
+      if (!profile?.email) return false;
+      const normalizedFriends = normalizeFriendList(nextFriends);
+      const normalizedIncoming = normalizeFriendList(nextIncomingRequests);
+      const normalizedOutgoing = normalizeFriendList(nextOutgoingRequests);
+      setFriendsStatus('saving');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { error } = await supabase
+        .from('visitors')
+        .update({
+          friend: normalizedFriends,
+          friend_requests_in: normalizedIncoming,
+          friend_requests_out: normalizedOutgoing,
+        })
+        .eq('email', profile.email);
+
+      if (error) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return false;
+      }
+
+      setProfile((current) => {
+        if (!current) return current;
+        return { ...current, friends: normalizedFriends };
+      });
+      setIncomingFriendRequests(normalizedIncoming);
+      setOutgoingFriendRequests(normalizedOutgoing);
+      setFriendsStatus('success');
+      setFriendsFeedback(successMessage ?? '');
+      return true;
+    },
+    [friendsErrorLabel, profile?.email]
+  );
+
+  const handleAcceptFriendRequest = useCallback(
+    async (email: string) => {
+      if (!profile?.email) return;
+      const normalizedEmail = normalizeEmail(email);
+      if (!normalizedEmail) return;
+      const selfEmail = normalizeEmail(profile.email);
+      const currentIncoming = normalizeFriendList(incomingFriendRequests);
+      if (!currentIncoming.includes(normalizedEmail)) return;
+
+      setFriendsStatus('saving');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('friend,friend_requests_out')
+        .eq('email', normalizedEmail)
+        .limit(1);
+
+      if (error || !data?.length) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendNotFoundLabel);
+        return;
+      }
+
+      const targetFriends = normalizeFriendList(data[0]?.friend);
+      const targetOutgoing = normalizeFriendList(data[0]?.friend_requests_out);
+      const nextTargetFriends = normalizeFriendList([...targetFriends, selfEmail]);
+      const nextTargetOutgoing = removeEmailFromList(targetOutgoing, selfEmail);
+
+      const { error: targetUpdateError } = await supabase
+        .from('visitors')
+        .update({
+          friend: nextTargetFriends,
+          friend_requests_out: nextTargetOutgoing,
+        })
+        .eq('email', normalizedEmail);
+
+      if (targetUpdateError) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return;
+      }
+
+      const nextFriends = normalizeFriendList([...friends, normalizedEmail]);
+      const nextIncoming = removeEmailFromList(currentIncoming, normalizedEmail);
+      const nextOutgoing = removeEmailFromList(outgoingFriendRequests, normalizedEmail);
+      await updateCurrentFriendState(
+        nextFriends,
+        nextIncoming,
+        nextOutgoing,
+        friendRequestAcceptedLabel
+      );
+    },
+    [
+      friendNotFoundLabel,
+      friendRequestAcceptedLabel,
+      friends,
+      friendsErrorLabel,
+      incomingFriendRequests,
+      outgoingFriendRequests,
+      profile?.email,
+      updateCurrentFriendState,
+    ]
+  );
+
+  const handleDeclineFriendRequest = useCallback(
+    async (email: string) => {
+      if (!profile?.email) return;
+      const normalizedEmail = normalizeEmail(email);
+      if (!normalizedEmail) return;
+      const selfEmail = normalizeEmail(profile.email);
+      const currentIncoming = normalizeFriendList(incomingFriendRequests);
+      if (!currentIncoming.includes(normalizedEmail)) return;
+
+      setFriendsStatus('saving');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('friend_requests_out')
+        .eq('email', normalizedEmail)
+        .limit(1);
+
+      if (error || !data?.length) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendNotFoundLabel);
+        return;
+      }
+
+      const targetOutgoing = normalizeFriendList(data[0]?.friend_requests_out);
+      const nextTargetOutgoing = removeEmailFromList(targetOutgoing, selfEmail);
+      const { error: targetUpdateError } = await supabase
+        .from('visitors')
+        .update({ friend_requests_out: nextTargetOutgoing })
+        .eq('email', normalizedEmail);
+
+      if (targetUpdateError) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return;
+      }
+
+      const nextIncoming = removeEmailFromList(currentIncoming, normalizedEmail);
+      await updateCurrentFriendState(
+        friends,
+        nextIncoming,
+        outgoingFriendRequests,
+        friendRequestDeclinedLabel
+      );
+    },
+    [
+      friendNotFoundLabel,
+      friendRequestDeclinedLabel,
+      friends,
+      friendsErrorLabel,
+      incomingFriendRequests,
+      outgoingFriendRequests,
+      profile?.email,
+      updateCurrentFriendState,
+    ]
+  );
+
+  const handleCancelFriendRequest = useCallback(
+    async (email: string) => {
+      if (!profile?.email) return;
+      const normalizedEmail = normalizeEmail(email);
+      if (!normalizedEmail) return;
+      const selfEmail = normalizeEmail(profile.email);
+      const currentOutgoing = normalizeFriendList(outgoingFriendRequests);
+      if (!currentOutgoing.includes(normalizedEmail)) return;
+
+      setFriendsStatus('saving');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('friend_requests_in')
+        .eq('email', normalizedEmail)
+        .limit(1);
+
+      if (error || !data?.length) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendNotFoundLabel);
+        return;
+      }
+
+      const targetIncoming = normalizeFriendList(data[0]?.friend_requests_in);
+      const nextTargetIncoming = removeEmailFromList(targetIncoming, selfEmail);
+      const { error: targetUpdateError } = await supabase
+        .from('visitors')
+        .update({ friend_requests_in: nextTargetIncoming })
+        .eq('email', normalizedEmail);
+
+      if (targetUpdateError) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return;
+      }
+
+      const nextOutgoing = removeEmailFromList(currentOutgoing, normalizedEmail);
+      await updateCurrentFriendState(
+        friends,
+        incomingFriendRequests,
+        nextOutgoing,
+        friendRequestCancelledLabel
+      );
+    },
+    [
+      friendNotFoundLabel,
+      friendRequestCancelledLabel,
+      friends,
+      friendsErrorLabel,
+      incomingFriendRequests,
+      outgoingFriendRequests,
+      profile?.email,
+      updateCurrentFriendState,
+    ]
+  );
+
   const handleToggleFriendDetails = useCallback((email: string) => {
     const normalizedEmail = normalizeEmail(email);
     setExpandedFriendEmail((current) => (current === normalizedEmail ? null : normalizedEmail));
   }, []);
 
-  const upsertFriendEmail = useCallback(
+  const sendFriendRequest = useCallback(
     async (email: string) => {
       if (!profile?.email) return;
       const normalizedEmail = normalizeEmail(email);
       if (!normalizedEmail) {
         setFriendsStatus('error');
         setFriendsFeedback(friendInvalidEmailLabel);
-        return;
+        return false;
       }
       const selfEmail = normalizeEmail(profile.email);
       if (normalizedEmail === selfEmail) {
         setFriendsStatus('error');
         setFriendsFeedback(friendSelfLabel);
-        return;
+        return false;
       }
       const currentFriends = normalizeFriendList(friends);
       if (currentFriends.includes(normalizedEmail)) {
         setFriendsStatus('error');
         setFriendsFeedback(friendDuplicateLabel);
-        return;
+        return false;
       }
-      const nextFriends = normalizeFriendList([...currentFriends, normalizedEmail]);
-      await saveFriends(nextFriends, friendAddSuccessLabel);
+      const currentOutgoing = normalizeFriendList(outgoingFriendRequests);
+      if (currentOutgoing.includes(normalizedEmail)) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendRequestAlreadySentLabel);
+        return false;
+      }
+      const currentIncoming = normalizeFriendList(incomingFriendRequests);
+      if (currentIncoming.includes(normalizedEmail)) {
+        await handleAcceptFriendRequest(normalizedEmail);
+        return true;
+      }
+
+      setFriendsStatus('loading');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('email,friend_requests_in')
+        .ilike('email', normalizedEmail)
+        .limit(1);
+
+      if (error || !data?.length || !data[0].email) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendNotFoundLabel);
+        return false;
+      }
+
+      const friendEmail = normalizeEmail(data[0].email || normalizedEmail);
+      const targetIncoming = normalizeFriendList(data[0]?.friend_requests_in);
+      const nextTargetIncoming = normalizeFriendList([...targetIncoming, selfEmail]);
+      const { error: targetUpdateError } = await supabase
+        .from('visitors')
+        .update({ friend_requests_in: nextTargetIncoming })
+        .eq('email', friendEmail);
+
+      if (targetUpdateError) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return false;
+      }
+
+      const nextOutgoing = normalizeFriendList([...currentOutgoing, friendEmail]);
+      const updated = await updateCurrentFriendState(
+        currentFriends,
+        currentIncoming,
+        nextOutgoing,
+        friendRequestSentLabel
+      );
+      return updated;
     },
     [
-      friendAddSuccessLabel,
       friendDuplicateLabel,
       friendInvalidEmailLabel,
+      friendNotFoundLabel,
+      friendRequestAlreadySentLabel,
+      friendRequestSentLabel,
       friendSelfLabel,
       friends,
+      friendsErrorLabel,
+      handleAcceptFriendRequest,
+      incomingFriendRequests,
+      outgoingFriendRequests,
       profile?.email,
-      saveFriends,
+      updateCurrentFriendState,
     ]
   );
 
@@ -988,31 +1301,16 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         setFriendsFeedback(friendInvalidEmailLabel);
         return;
       }
-      setFriendsStatus('loading');
-      setFriendsFeedback('');
-      const supabase = await getSupabaseClient();
-      const { data, error } = await supabase
-        .from('visitors')
-        .select('email')
-        .ilike('email', candidate)
-        .limit(1);
-
-      if (error || !data?.length) {
-        setFriendsStatus('error');
-        setFriendsFeedback(friendNotFoundLabel);
-        return;
+      const success = await sendFriendRequest(candidate);
+      if (success) {
+        setFriendEmailInput('');
       }
-
-      const friendEmail = normalizeEmail(data[0].email || candidate);
-      setFriendEmailInput('');
-      await upsertFriendEmail(friendEmail);
     },
     [
       friendEmailInput,
       friendInvalidEmailLabel,
-      friendNotFoundLabel,
       profile?.email,
-      upsertFriendEmail,
+      sendFriendRequest,
     ]
   );
 
@@ -1040,9 +1338,9 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         return;
       }
 
-      await upsertFriendEmail(data[0].email);
+      await sendFriendRequest(data[0].email);
     },
-    [friendNotFoundLabel, friendSelfLabel, profile?.email, resolveProfileVisitorId, upsertFriendEmail]
+    [friendNotFoundLabel, friendSelfLabel, profile?.email, resolveProfileVisitorId, sendFriendRequest]
   );
 
   const handleRemoveFriend = useCallback(
@@ -1348,7 +1646,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     const supabase = await getSupabaseClient();
     const { data, error } = await supabase
       .from('visitors')
-      .select('first_name,last_name,email,gamerType,visitor_id,friend')
+      .select('first_name,last_name,email,gamerType,visitor_id,friend,friend_requests_in,friend_requests_out')
       .eq('email', trimmedEmail)
       .limit(1);
 
@@ -1367,6 +1665,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
     const gamerType = record.gamerType ?? null;
     const friends = normalizeFriendList(record.friend);
+    const incomingRequests = normalizeFriendList(record.friend_requests_in);
+    const outgoingRequests = normalizeFriendList(record.friend_requests_out);
     setQrStatus('idle');
     setQrDataUrl(null);
     setQrError('');
@@ -1379,6 +1679,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       visitorId: normalizeVisitorId(record.visitor_id),
       friends,
     });
+    setIncomingFriendRequests(incomingRequests);
+    setOutgoingFriendRequests(outgoingRequests);
     setSignInStatus('success');
     setSignInFeedback(signInSuccessMessage);
     handleClose();
@@ -1439,6 +1741,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         study: studyValue,
         first_gamingPlus: attendedValue,
         friend: [],
+        friend_requests_in: [],
+        friend_requests_out: [],
       })
       .select('visitor_id')
       .single();
@@ -1471,6 +1775,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       visitorId,
       friends: [],
     });
+    setIncomingFriendRequests([]);
+    setOutgoingFriendRequests([]);
     handleClose();
 
     const [memberBadge, gamerResult] = await Promise.all([
@@ -2263,18 +2569,102 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                                 <p className="mt-2 text-xs text-red-300">{friendScanError}</p>
                               ) : null}
                               {isFriendScanActive ? (
-                                <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-black/60">
-                                  <video
-                                    ref={friendScanVideoRef}
-                                    className="h-40 w-full object-cover"
-                                    muted
-                                    playsInline
-                                  />
-                                  <div className="px-3 py-2 text-center text-[11px] text-white/60">
-                                    {language === 'ar' ? 'جاري المسح...' : 'Scanning...'}
-                                  </div>
+                                <div className="mt-4 rounded-2xl border border-white/10 bg-black/60 px-4 py-3 text-center text-xs text-white/70">
+                                  {friendScanFullscreenHint}
                                 </div>
                               ) : null}
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="text-xs text-white/60">{friendRequestsLabel}</p>
+                                <span className="text-[11px] text-white/50">
+                                  {incomingFriendRequests.length}
+                                </span>
+                              </div>
+                              {incomingFriendRequests.length ? (
+                                <div className="mt-3 space-y-2">
+                                  {incomingFriendRequests.map((requestEmail) => (
+                                    <div
+                                      key={requestEmail}
+                                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-3 py-2"
+                                    >
+                                      <span className="min-w-0 flex-1 truncate text-sm text-white">
+                                        {requestEmail}
+                                      </span>
+                                      <div className="flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleAcceptFriendRequest(requestEmail)}
+                                          disabled={isFriendsBusy}
+                                          className={`rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-all ${
+                                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                          } ${
+                                            isFriendsBusy
+                                              ? 'cursor-not-allowed opacity-70'
+                                              : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'
+                                          }`}
+                                          style={{
+                                            background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                            border: '1px solid rgba(255,255,255,0.22)',
+                                          }}
+                                        >
+                                          {friendRequestAcceptLabel}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeclineFriendRequest(requestEmail)}
+                                          disabled={isFriendsBusy}
+                                          className={`rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition-all hover:text-white ${
+                                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                          } ${isFriendsBusy ? 'cursor-not-allowed opacity-70' : ''}`}
+                                        >
+                                          {friendRequestDeclineLabel}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="mt-3 text-xs text-white/50">{friendRequestsEmptyLabel}</p>
+                              )}
+                              <div className="mt-4 border-t border-white/10 pt-4">
+                                <div className="flex items-center justify-between gap-3">
+                                  <p className="text-xs text-white/60">{friendRequestsSentLabel}</p>
+                                  <span className="text-[11px] text-white/50">
+                                    {outgoingFriendRequests.length}
+                                  </span>
+                                </div>
+                                {outgoingFriendRequests.length ? (
+                                  <div className="mt-3 space-y-2">
+                                    {outgoingFriendRequests.map((requestEmail) => (
+                                      <div
+                                        key={requestEmail}
+                                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-3 py-2"
+                                      >
+                                        <span className="min-w-0 flex-1 truncate text-sm text-white">
+                                          {requestEmail}
+                                        </span>
+                                        <div className="flex items-center gap-2 text-[11px] text-white/60">
+                                          <span>{friendRequestPendingLabel}</span>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleCancelFriendRequest(requestEmail)}
+                                            disabled={isFriendsBusy}
+                                            className={`rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition-all hover:text-white ${
+                                              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                            } ${isFriendsBusy ? 'cursor-not-allowed opacity-70' : ''}`}
+                                          >
+                                            {friendRequestCancelLabel}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="mt-3 text-xs text-white/50">{friendRequestsSentEmptyLabel}</p>
+                                )}
+                              </div>
                             </div>
 
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -2426,6 +2816,50 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                 </motion.div>
               )}
             </AnimatePresence>,
+            document.body
+          )
+        : null}
+      {canUseDOM && isFriendScanActive
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[70] flex flex-col bg-black"
+              role="dialog"
+              aria-modal="true"
+              aria-label={language === 'ar' ? 'مسح رمز صديق' : 'Friend QR scan'}
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <video
+                ref={friendScanVideoRef}
+                className="absolute inset-0 h-full w-full object-cover"
+                muted
+                playsInline
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/20 to-black/80" aria-hidden="true" />
+              <div className="relative z-10 flex items-start justify-between px-4 pt-4">
+                <div>
+                  <p
+                    className={`text-sm font-semibold text-white ${
+                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                    }`}
+                  >
+                    {friendScanFullscreenLabel}
+                  </p>
+                  <p className="mt-1 text-xs text-white/70">{friendScanHint}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={stopFriendScan}
+                  className={`rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur ${
+                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                  }`}
+                >
+                  {friendScanStopLabel}
+                </button>
+              </div>
+              <div className="relative z-10 mt-auto px-4 pb-6 text-center text-xs text-white/70">
+                {friendScanActiveLabel}
+              </div>
+            </div>,
             document.body
           )
         : null}
