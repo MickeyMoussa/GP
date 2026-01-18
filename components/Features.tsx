@@ -118,15 +118,12 @@ export default function Features() {
       
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <div className="title-underline-container">
-            <h2 className={` inline-block align-text-bottom text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#cb01b6] to-[#ec0144] leading-[2] mb-4 ${
-              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-            }`}>
-              {t('features.title')}
-            </h2>
-            <div className="stats-card-underline"></div>
-          </div>
-          <p className={`text-xl text-gray-300 max-w-2xl mx-auto mt-6 ${
+          <h2 className={`text-4xl md:text-5xl font-bold text-white leading-tight mb-4 ${
+            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+          }`}>
+            {t('features.title')}
+          </h2>
+          <p className={`text-lg text-white/70 max-w-2xl mx-auto ${
             language === 'ar' ? 'font-mokhtar' : 'font-sinter'
           }`}>
             {t('features.subtitle')}

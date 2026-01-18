@@ -25,6 +25,12 @@ type MemberBadge = {
   committeeId: number | string | null;
 };
 
+type FriendProfile = {
+  email: string;
+  fullName: string;
+  gamerType: string | null;
+};
+
 type AccountProfile = {
   fullName: string;
   email: string;
@@ -32,6 +38,7 @@ type AccountProfile = {
   gamerCode: string | null;
   member?: MemberBadge | null;
   visitorId?: number | null;
+  friends?: string[];
 };
 
 const getEmailSuggestions = (value: string) => {
@@ -148,6 +155,56 @@ const normalizeVisitorId = (value: unknown): number | null => {
   return null;
 };
 
+const normalizeEmail = (value: string) => value.trim().toLowerCase();
+
+const normalizeFriendList = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+  const normalized = value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => normalizeEmail(item))
+    .filter(Boolean);
+  return Array.from(new Set(normalized)).sort((a, b) => a.localeCompare(b));
+};
+
+const FRIEND_QR_PREFIX = 'gp:friend:';
+const FRIEND_QR_VERSION = 'v1';
+
+const encodeFriendPayload = (visitorId: number) => {
+  const raw = `${visitorId}|${FRIEND_QR_VERSION}`;
+  try {
+    return `${FRIEND_QR_PREFIX}${btoa(raw)}`;
+  } catch {
+    return `${FRIEND_QR_PREFIX}${raw}`;
+  }
+};
+
+const decodeFriendPayload = (payload: string): number | null => {
+  if (!payload.startsWith(FRIEND_QR_PREFIX)) return null;
+  const encoded = payload.slice(FRIEND_QR_PREFIX.length);
+  let decoded = encoded;
+  try {
+    decoded = atob(encoded);
+  } catch {
+    // Fallback to raw string if not base64-encoded.
+  }
+  const [idPart] = decoded.split('|');
+  const id = Number(idPart);
+  return Number.isFinite(id) ? id : null;
+};
+
+const parseFriendQrValue = (value: string): number | null => {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith(FRIEND_QR_PREFIX)) {
+    return decodeFriendPayload(trimmed);
+  }
+  if (/^\d+$/.test(trimmed)) {
+    const id = Number(trimmed);
+    return Number.isFinite(id) ? id : null;
+  }
+  return null;
+};
+
 const loadImage = (src: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     if (typeof window === 'undefined') {
@@ -217,6 +274,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
           : parsed.visitorId
           ? Number(parsed.visitorId)
           : null;
+      const parsedFriends =
+        (parsed as { friends?: unknown; friend?: unknown }).friends ??
+        (parsed as { friend?: unknown }).friend;
+      const friends = normalizeFriendList(parsedFriends);
       return {
         fullName: parsed.fullName || parsed.email,
         email: parsed.email,
@@ -224,6 +285,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         gamerCode: resolveGamerCode(gamerType, parsed.gamerCode ?? null),
         member,
         visitorId: Number.isFinite(visitorId) ? visitorId : null,
+        friends,
       };
     } catch (error) {
       console.error('Failed to restore account', error);
@@ -234,11 +296,27 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [qrStatus, setQrStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrError, setQrError] = useState('');
+  const [profileTab, setProfileTab] = useState<'profile' | 'friends'>('profile');
+  const [friendsStatus, setFriendsStatus] = useState<'idle' | 'loading' | 'saving' | 'success' | 'error'>('idle');
+  const [friendsFeedback, setFriendsFeedback] = useState('');
+  const [friendEmailInput, setFriendEmailInput] = useState('');
+  const [friendQrStatus, setFriendQrStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [friendQrDataUrl, setFriendQrDataUrl] = useState<string | null>(null);
+  const [friendQrError, setFriendQrError] = useState('');
+  const [isFriendScanActive, setIsFriendScanActive] = useState(false);
+  const [friendScanError, setFriendScanError] = useState('');
+  const [friendDetails, setFriendDetails] = useState<Record<string, FriendProfile>>({});
+  const [friendDetailsStatus, setFriendDetailsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [expandedFriendEmail, setExpandedFriendEmail] = useState<string | null>(null);
   const canUseDOM = typeof document !== 'undefined';
   const modalRef = useRef<HTMLDivElement | null>(null);
   const createFormRef = useRef<HTMLFormElement | null>(null);
   const signInEmailRef = useRef<HTMLInputElement | null>(null);
   const createFirstNameRef = useRef<HTMLInputElement | null>(null);
+  const friendScanVideoRef = useRef<HTMLVideoElement | null>(null);
+  const friendScanStreamRef = useRef<MediaStream | null>(null);
+  const friendScanFrameRef = useRef<number | null>(null);
+  const friendScanActiveRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -291,7 +369,74 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     language === 'ar' ? 'تعذر إنشاء رمز QR الآن. حاول مرة أخرى.' : 'Could not generate your QR code. Please try again.';
   const qrMissingIdLabel =
     language === 'ar' ? 'لم نعثر على رقم الزائر حتى الآن.' : 'We could not find your visitor ID yet.';
+  const profileTabLabel = language === 'ar' ? 'الملف الشخصي' : 'Profile';
+  const friendsTabLabel = language === 'ar' ? 'قائمة الأصدقاء' : 'Friends list';
+  const friendsIntroLabel =
+    language === 'ar'
+      ? 'أضف أصدقاءك عبر البريد أو مسح الرمز.'
+      : 'Add friends by email or scan their QR code.';
+  const friendEmailLabel = language === 'ar' ? 'أضف صديق بالبريد' : 'Add friend by email';
+  const friendEmailPlaceholder = 'name@example.com';
+  const friendAddCta = language === 'ar' ? 'إضافة' : 'Add';
+  const friendScanLabel = language === 'ar' ? 'أضف عبر رمز QR' : 'Add via QR';
+  const friendScanHint =
+    language === 'ar'
+      ? 'وجّه الكاميرا نحو رمز صديقك لإضافته.'
+      : 'Point the camera at your friend’s QR to add them.';
+  const friendScanStartLabel = language === 'ar' ? 'افتح الكاميرا' : 'Open camera';
+  const friendScanStopLabel = language === 'ar' ? 'إيقاف المسح' : 'Stop scanning';
+  const friendScanUnsupportedLabel =
+    language === 'ar'
+      ? 'المسح غير مدعوم على هذا المتصفح. استخدم البريد الإلكتروني بدلاً من ذلك.'
+      : 'Scanning is not supported in this browser. Use email instead.';
+  const friendScanPermissionLabel =
+    language === 'ar'
+      ? 'تعذر الوصول للكاميرا. تحقق من أذونات المتصفح.'
+      : 'Could not access the camera. Check browser permissions.';
+  const friendScanInvalidLabel =
+    language === 'ar'
+      ? 'هذا الرمز غير صالح للأصدقاء.'
+      : 'This QR is not a valid friend code.';
+  const friendQrLabel = language === 'ar' ? 'رمزك للأصدقاء' : 'Your friend QR';
+  const friendQrHint =
+    language === 'ar'
+      ? 'شارك الرمز ليضيفك الآخرون بسرعة.'
+      : 'Share this QR so others can add you fast.';
+  const friendQrButtonLabel = language === 'ar' ? 'إنشاء رمز QR' : 'Generate QR';
+  const friendQrLoadingLabel = language === 'ar' ? 'جارٍ الإنشاء...' : 'Generating...';
+  const friendQrErrorLabel =
+    language === 'ar'
+      ? 'تعذر إنشاء رمز الأصدقاء الآن.'
+      : 'Could not generate your friend QR.';
+  const friendsListLabel = language === 'ar' ? 'قائمة الأصدقاء' : 'Friends list';
+  const friendsEmptyLabel =
+    language === 'ar'
+      ? 'لا يوجد أصدقاء بعد. أضف أول صديق لك.'
+      : 'No friends yet. Add your first friend.';
+  const friendsLoadingLabel = language === 'ar' ? 'جارٍ تحميل الأصدقاء...' : 'Loading friends...';
+  const friendRemoveLabel = language === 'ar' ? 'حذف' : 'Remove';
+  const friendAddSuccessLabel =
+    language === 'ar' ? 'تمت إضافة الصديق بنجاح.' : 'Friend added successfully.';
+  const friendRemoveSuccessLabel =
+    language === 'ar' ? 'تم حذف الصديق.' : 'Friend removed.';
+  const friendInfoButtonLabel =
+    language === 'ar' ? 'تفاصيل الصديق' : 'Friend details';
+  const friendDetailsLoadingLabel =
+    language === 'ar' ? 'جارٍ تحميل بيانات الأصدقاء...' : 'Loading friend details...';
+  const friendGamerTypeMissingLabel =
+    language === 'ar' ? 'لم يجرِ الاختبار بعد' : "Hasn't taken the test yet.";
+  const friendSelfLabel =
+    language === 'ar' ? 'لا يمكنك إضافة بريدك.' : 'You cannot add yourself.';
+  const friendDuplicateLabel =
+    language === 'ar' ? 'الصديق موجود بالفعل.' : 'Friend already added.';
+  const friendNotFoundLabel =
+    language === 'ar' ? 'لم نعثر على هذا البريد.' : 'We could not find that email.';
+  const friendInvalidEmailLabel =
+    language === 'ar' ? 'أدخل بريدًا صحيحًا.' : 'Enter a valid email.';
+  const friendsErrorLabel =
+    language === 'ar' ? 'حدث خطأ أثناء تحديث الأصدقاء.' : 'Something went wrong updating friends.';
   const qrRenderSize = 380;
+  const friendQrRenderSize = 260;
   const signOutLabel = language === 'ar' ? 'تسجيل الخروج' : 'Sign out';
   const memberDetailsLabel = language === 'ar' ? 'اللجنة والدور' : 'Committee & role';
   const attendedLabel =
@@ -386,6 +531,9 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     : null;
   const hasMemberBadge = Boolean(memberCommitteeDisplay || memberRoleDisplay);
   const committeeColor = resolveCommitteeColor(profile?.member?.committeeId ?? null, memberCommitteeDisplay);
+  const friends = profile?.friends ?? [];
+  const isFriendsBusy = friendsStatus === 'loading' || friendsStatus === 'saving';
+  const textAlign = language === 'ar' ? 'text-right' : 'text-left';
 
   const resetSignIn = useCallback(() => {
     setSignInEmail('');
@@ -404,6 +552,17 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const handleOpen = useCallback(() => {
     setIsOpen(true);
     setView(profile ? 'profile' : 'sign-in');
+    setProfileTab('profile');
+    setFriendEmailInput('');
+    setFriendsStatus('idle');
+    setFriendsFeedback('');
+    setFriendQrStatus('idle');
+    setFriendQrDataUrl(null);
+    setFriendQrError('');
+    setFriendScanError('');
+    setExpandedFriendEmail(null);
+    setFriendDetails({});
+    setFriendDetailsStatus('idle');
     resetSignIn();
     resetCreate();
   }, [profile, resetCreate, resetSignIn]);
@@ -411,6 +570,17 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const handleClose = useCallback(() => {
     setIsOpen(false);
     setView('sign-in');
+    setProfileTab('profile');
+    setFriendEmailInput('');
+    setFriendsStatus('idle');
+    setFriendsFeedback('');
+    setFriendQrStatus('idle');
+    setFriendQrDataUrl(null);
+    setFriendQrError('');
+    setFriendScanError('');
+    setExpandedFriendEmail(null);
+    setFriendDetails({});
+    setFriendDetailsStatus('idle');
     resetSignIn();
     resetCreate();
   }, [resetCreate, resetSignIn]);
@@ -418,11 +588,22 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const handleSignOut = useCallback(() => {
     setProfile(null);
     setView('sign-in');
+    setProfileTab('profile');
     resetSignIn();
     resetCreate();
     setQrStatus('idle');
     setQrDataUrl(null);
     setQrError('');
+    setFriendEmailInput('');
+    setFriendsStatus('idle');
+    setFriendsFeedback('');
+    setFriendQrStatus('idle');
+    setFriendQrDataUrl(null);
+    setFriendQrError('');
+    setFriendScanError('');
+    setExpandedFriendEmail(null);
+    setFriendDetails({});
+    setFriendDetailsStatus('idle');
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem(storageKey);
     }
@@ -649,6 +830,391 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     };
   }, [fetchGamerType, isOpen, profile?.email, profile?.gamerType]);
 
+  const resolveProfileVisitorId = useCallback(async (): Promise<number | null> => {
+    if (!profile?.email) return null;
+    let visitorId = profile.visitorId ?? null;
+    if (!visitorId) {
+      visitorId = await fetchVisitorId(profile.email);
+      if (visitorId) {
+        setProfile((current) => {
+          if (!current) return current;
+          return { ...current, visitorId };
+        });
+      }
+    }
+    return visitorId;
+  }, [fetchVisitorId, profile?.email, profile?.visitorId]);
+
+  const refreshFriends = useCallback(async () => {
+    if (!profile?.email) return;
+    setFriendsStatus('loading');
+    setFriendsFeedback('');
+    try {
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('friend')
+        .eq('email', profile.email)
+        .limit(1);
+
+      if (error) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return;
+      }
+
+      const nextFriends = normalizeFriendList(data?.[0]?.friend);
+      setProfile((current) => {
+        if (!current) return current;
+        const currentFriends = current.friends ?? [];
+        if (currentFriends.join('|') === nextFriends.join('|')) {
+          return current;
+        }
+        return { ...current, friends: nextFriends };
+      });
+      setFriendsStatus('idle');
+    } catch (error) {
+      console.error('Failed to load friends', error);
+      setFriendsStatus('error');
+      setFriendsFeedback(friendsErrorLabel);
+    }
+  }, [friendsErrorLabel, profile?.email]);
+
+  useEffect(() => {
+    if (!isOpen || !profile?.email) return;
+    let isCancelled = false;
+
+    const load = async () => {
+      if (isCancelled) return;
+      await refreshFriends();
+    };
+
+    load();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isOpen, profile?.email, refreshFriends]);
+
+  useEffect(() => {
+    if (friendsStatus !== 'success') return;
+    const timeout = window.setTimeout(() => {
+      setFriendsStatus('idle');
+      setFriendsFeedback('');
+    }, 2200);
+    return () => window.clearTimeout(timeout);
+  }, [friendsStatus]);
+
+  const saveFriends = useCallback(
+    async (nextFriends: string[], successMessage?: string) => {
+      if (!profile?.email) return;
+      setFriendsStatus('saving');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { error } = await supabase
+        .from('visitors')
+        .update({ friend: nextFriends })
+        .eq('email', profile.email);
+
+      if (error) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendsErrorLabel);
+        return;
+      }
+
+      setProfile((current) => {
+        if (!current) return current;
+        return { ...current, friends: nextFriends };
+      });
+      setFriendsStatus('success');
+      setFriendsFeedback(successMessage ?? '');
+    },
+    [friendsErrorLabel, profile?.email]
+  );
+
+  const handleToggleFriendDetails = useCallback((email: string) => {
+    const normalizedEmail = normalizeEmail(email);
+    setExpandedFriendEmail((current) => (current === normalizedEmail ? null : normalizedEmail));
+  }, []);
+
+  const upsertFriendEmail = useCallback(
+    async (email: string) => {
+      if (!profile?.email) return;
+      const normalizedEmail = normalizeEmail(email);
+      if (!normalizedEmail) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendInvalidEmailLabel);
+        return;
+      }
+      const selfEmail = normalizeEmail(profile.email);
+      if (normalizedEmail === selfEmail) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendSelfLabel);
+        return;
+      }
+      const currentFriends = normalizeFriendList(friends);
+      if (currentFriends.includes(normalizedEmail)) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendDuplicateLabel);
+        return;
+      }
+      const nextFriends = normalizeFriendList([...currentFriends, normalizedEmail]);
+      await saveFriends(nextFriends, friendAddSuccessLabel);
+    },
+    [
+      friendAddSuccessLabel,
+      friendDuplicateLabel,
+      friendInvalidEmailLabel,
+      friendSelfLabel,
+      friends,
+      profile?.email,
+      saveFriends,
+    ]
+  );
+
+  const handleAddFriendByEmail = useCallback(
+    async (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
+      if (!profile?.email) return;
+      const candidate = normalizeEmail(friendEmailInput);
+      if (!candidate) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendInvalidEmailLabel);
+        return;
+      }
+      setFriendsStatus('loading');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('email')
+        .ilike('email', candidate)
+        .limit(1);
+
+      if (error || !data?.length) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendNotFoundLabel);
+        return;
+      }
+
+      const friendEmail = normalizeEmail(data[0].email || candidate);
+      setFriendEmailInput('');
+      await upsertFriendEmail(friendEmail);
+    },
+    [
+      friendEmailInput,
+      friendInvalidEmailLabel,
+      friendNotFoundLabel,
+      profile?.email,
+      upsertFriendEmail,
+    ]
+  );
+
+  const handleAddFriendByVisitorId = useCallback(
+    async (visitorId: number) => {
+      if (!profile?.email) return;
+      const currentVisitorId = await resolveProfileVisitorId();
+      if (currentVisitorId && visitorId === currentVisitorId) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendSelfLabel);
+        return;
+      }
+      setFriendsStatus('loading');
+      setFriendsFeedback('');
+      const supabase = await getSupabaseClient();
+      const { data, error } = await supabase
+        .from('visitors')
+        .select('email')
+        .eq('visitor_id', visitorId)
+        .limit(1);
+
+      if (error || !data?.length || !data[0].email) {
+        setFriendsStatus('error');
+        setFriendsFeedback(friendNotFoundLabel);
+        return;
+      }
+
+      await upsertFriendEmail(data[0].email);
+    },
+    [friendNotFoundLabel, friendSelfLabel, profile?.email, resolveProfileVisitorId, upsertFriendEmail]
+  );
+
+  const handleRemoveFriend = useCallback(
+    async (email: string) => {
+      const normalizedEmail = normalizeEmail(email);
+      const nextFriends = normalizeFriendList(
+        friends.filter((friendEmail) => normalizeEmail(friendEmail) !== normalizedEmail)
+      );
+      if (nextFriends.length === friends.length) return;
+      await saveFriends(nextFriends, friendRemoveSuccessLabel);
+    },
+    [friendRemoveSuccessLabel, friends, saveFriends]
+  );
+
+  useEffect(() => {
+    if (!expandedFriendEmail) return;
+    const normalized = normalizeEmail(expandedFriendEmail);
+    const exists = friends.some((email) => normalizeEmail(email) === normalized);
+    if (!exists) {
+      setExpandedFriendEmail(null);
+    }
+  }, [expandedFriendEmail, friends]);
+
+  useEffect(() => {
+    if (!isOpen || profileTab !== 'friends') return;
+    if (!friends.length) {
+      setFriendDetails({});
+      setFriendDetailsStatus('idle');
+      return;
+    }
+    let isCancelled = false;
+
+    const loadFriendDetails = async () => {
+      setFriendDetailsStatus('loading');
+      try {
+        const supabase = await getSupabaseClient();
+        const friendEmails = Array.from(
+          new Set(friends.map((email) => normalizeEmail(email)).filter(Boolean))
+        );
+        const { data, error } = await supabase
+          .from('visitors')
+          .select('first_name,last_name,email,gamerType')
+          .in('email', friendEmails);
+
+        if (isCancelled) return;
+        if (error) {
+          console.error('Failed to fetch friend details', error);
+          setFriendDetailsStatus('error');
+          return;
+        }
+
+        const nextDetails: Record<string, FriendProfile> = {};
+        data?.forEach((row) => {
+          const email = normalizeEmail(String(row.email ?? ''));
+          if (!email) return;
+          const fullName = `${row.first_name || ''} ${row.last_name || ''}`.trim();
+          nextDetails[email] = {
+            email,
+            fullName: fullName || email,
+            gamerType: row.gamerType ?? null,
+          };
+        });
+
+        friendEmails.forEach((email) => {
+          if (!nextDetails[email]) {
+            nextDetails[email] = { email, fullName: email, gamerType: null };
+          }
+        });
+
+        setFriendDetails(nextDetails);
+        setFriendDetailsStatus('idle');
+      } catch (error) {
+        console.error('Failed to load friend details', error);
+        if (!isCancelled) {
+          setFriendDetailsStatus('error');
+        }
+      }
+    };
+
+    loadFriendDetails();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [friends, isOpen, profileTab]);
+
+  const handleFriendQrValue = useCallback(
+    async (value: string) => {
+      const visitorId = parseFriendQrValue(value);
+      if (!visitorId) {
+        setFriendScanError(friendScanInvalidLabel);
+        return;
+      }
+      setFriendScanError('');
+      await handleAddFriendByVisitorId(visitorId);
+    },
+    [friendScanInvalidLabel, handleAddFriendByVisitorId]
+  );
+
+  const stopFriendScan = useCallback(() => {
+    friendScanActiveRef.current = false;
+    setIsFriendScanActive(false);
+    if (friendScanFrameRef.current !== null) {
+      cancelAnimationFrame(friendScanFrameRef.current);
+      friendScanFrameRef.current = null;
+    }
+    if (friendScanStreamRef.current) {
+      friendScanStreamRef.current.getTracks().forEach((track) => track.stop());
+      friendScanStreamRef.current = null;
+    }
+  }, []);
+
+  const startFriendScan = useCallback(async () => {
+    if (typeof window === 'undefined') return;
+    const BarcodeDetectorCtor = (
+      window as typeof window & {
+        BarcodeDetector?: new (options: { formats: string[] }) => {
+          detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string; value?: string }>>;
+        };
+      }
+    ).BarcodeDetector;
+    if (!navigator.mediaDevices?.getUserMedia || !BarcodeDetectorCtor) {
+      setFriendScanError(friendScanUnsupportedLabel);
+      return;
+    }
+    setFriendScanError('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false,
+      });
+      friendScanStreamRef.current = stream;
+      if (friendScanVideoRef.current) {
+        friendScanVideoRef.current.srcObject = stream;
+        await friendScanVideoRef.current.play();
+      }
+      setIsFriendScanActive(true);
+      friendScanActiveRef.current = true;
+      const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+
+      const scan = async () => {
+        if (!friendScanActiveRef.current || !friendScanVideoRef.current) return;
+        try {
+          const barcodes = await detector.detect(friendScanVideoRef.current);
+          if (barcodes.length) {
+            const rawValue = barcodes[0].rawValue ?? barcodes[0].value ?? '';
+            if (rawValue) {
+              stopFriendScan();
+              await handleFriendQrValue(rawValue);
+              return;
+            }
+          }
+        } catch (error) {
+          console.error('Failed to scan friend QR', error);
+        }
+        friendScanFrameRef.current = requestAnimationFrame(scan);
+      };
+
+      friendScanFrameRef.current = requestAnimationFrame(scan);
+    } catch (error) {
+      console.error('Failed to start friend scan', error);
+      stopFriendScan();
+      setFriendScanError(friendScanPermissionLabel);
+    }
+  }, [friendScanPermissionLabel, friendScanUnsupportedLabel, handleFriendQrValue, stopFriendScan]);
+
+  useEffect(() => {
+    if (!isOpen || view !== 'profile' || profileTab !== 'friends') {
+      stopFriendScan();
+    }
+  }, [isOpen, profileTab, stopFriendScan, view]);
+
+  useEffect(() => {
+    return () => {
+      stopFriendScan();
+    };
+  }, [stopFriendScan]);
+
   const handleSignInSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedEmail = signInEmail.trim().toLowerCase();
@@ -662,7 +1228,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     const supabase = await getSupabaseClient();
     const { data, error } = await supabase
       .from('visitors')
-      .select('first_name,last_name,email,gamerType,visitor_id')
+      .select('first_name,last_name,email,gamerType,visitor_id,friend')
       .eq('email', trimmedEmail)
       .limit(1);
 
@@ -680,6 +1246,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
 
     const gamerType = record.gamerType ?? null;
+    const friends = normalizeFriendList(record.friend);
     setQrStatus('idle');
     setQrDataUrl(null);
     setQrError('');
@@ -690,6 +1257,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       gamerCode: resolveGamerCode(gamerType, null),
       member: null,
       visitorId: normalizeVisitorId(record.visitor_id),
+      friends,
     });
     setSignInStatus('success');
     setSignInFeedback(signInSuccessMessage);
@@ -750,6 +1318,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         age: ageValue || null,
         study: studyValue,
         first_gamingPlus: attendedValue,
+        friend: [],
       })
       .select('visitor_id')
       .single();
@@ -780,6 +1349,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       gamerCode: null,
       member: null,
       visitorId,
+      friends: [],
     });
     handleClose();
 
@@ -877,6 +1447,39 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       console.error('Failed to generate QR code', error);
       setQrStatus('error');
       setQrError(qrErrorLabel);
+    }
+  };
+
+  const handleGenerateFriendQr = async () => {
+    if (!profile?.email) return;
+    setFriendQrStatus('loading');
+    setFriendQrError('');
+
+    const visitorId = await resolveProfileVisitorId();
+    if (!visitorId) {
+      setFriendQrStatus('error');
+      setFriendQrError(qrMissingIdLabel);
+      return;
+    }
+
+    try {
+      const { default: QRCode } = await import('qrcode');
+      const payload = encodeFriendPayload(visitorId);
+      const qrDataUrl = await QRCode.toDataURL(payload, {
+        width: friendQrRenderSize,
+        margin: 1,
+        errorCorrectionLevel: 'M',
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF',
+        },
+      });
+      setFriendQrDataUrl(qrDataUrl);
+      setFriendQrStatus('ready');
+    } catch (error) {
+      console.error('Failed to generate friend QR code', error);
+      setFriendQrStatus('error');
+      setFriendQrError(friendQrErrorLabel);
     }
   };
 
@@ -1279,142 +1882,397 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                       </form>
 
                     {isProfile ? (
-                      <div className="mt-6 space-y-4">
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                          <p className="text-xs text-white/60">{fullNameLabel}</p>
-                          <p className="mt-1 text-sm text-white">
-                            {profile?.fullName || '--'}
-                          </p>
+                      <div className="mt-6 space-y-5">
+                        <div className="grid grid-cols-2 gap-2 rounded-full bg-white/5 p-1" dir="ltr">
+                          <button
+                            type="button"
+                            onClick={() => setProfileTab('profile')}
+                            aria-pressed={profileTab === 'profile'}
+                            className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
+                              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                            } ${profileTab === 'profile' ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
+                          >
+                            {profileTabLabel}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProfileTab('friends')}
+                            aria-pressed={profileTab === 'friends'}
+                            className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
+                              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                            } ${profileTab === 'friends' ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
+                          >
+                            {friendsTabLabel}
+                          </button>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                          <p className="text-xs text-white/60">{emailLabel}</p>
-                          <p className="mt-1 text-sm text-white">{profile?.email || '--'}</p>
-                        </div>
-                        {hasMemberBadge ? (
-                          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 via-white/5 to-transparent p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]">
-                            <p
-                              className={`text-[11px] text-white/50 ${
-                                language === 'ar' ? '' : 'uppercase tracking-wide'
-                              }`}
-                            >
-                              {memberDetailsLabel}
-                            </p>
-                            <div className="mt-2 flex flex-wrap items-center gap-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-                              {memberCommitteeDisplay ? (
-                                <span
-                                  className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold"
+
+                        {profileTab === 'profile' ? (
+                          <div className="space-y-4">
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <p className="text-xs text-white/60">{fullNameLabel}</p>
+                              <p className="mt-1 text-sm text-white">
+                                {profile?.fullName || '--'}
+                              </p>
+                            </div>
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <p className="text-xs text-white/60">{emailLabel}</p>
+                              <p className="mt-1 text-sm text-white">{profile?.email || '--'}</p>
+                            </div>
+                            {hasMemberBadge ? (
+                              <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 via-white/5 to-transparent p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]">
+                                <p
+                                  className={`text-[11px] text-white/50 ${
+                                    language === 'ar' ? '' : 'uppercase tracking-wide'
+                                  }`}
+                                >
+                                  {memberDetailsLabel}
+                                </p>
+                                <div className="mt-2 flex flex-wrap items-center gap-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                                  {memberCommitteeDisplay ? (
+                                    <span
+                                      className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold"
+                                      style={{
+                                        color: committeeColor,
+                                        borderColor: `${committeeColor}80`,
+                                        backgroundImage: `linear-gradient(90deg, ${committeeColor}26, ${committeeColor}0D)`,
+                                        boxShadow: `0 0 12px ${committeeColor}33`,
+                                      }}
+                                    >
+                                      <span
+                                        className="h-1.5 w-1.5 rounded-full"
+                                        style={{
+                                          backgroundColor: committeeColor,
+                                          boxShadow: `0 0 8px ${committeeColor}99`,
+                                        }}
+                                      />
+                                      {memberCommitteeDisplay}
+                                    </span>
+                                  ) : null}
+                                  {memberRoleDisplay ? (
+                                    <span className="text-sm font-medium text-white/85">
+                                      {memberCommitteeDisplay ? (
+                                        <span className="mx-1 text-white/30">•</span>
+                                      ) : null}
+                                      {memberRoleDisplay}
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                            ) : null}
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <p className="text-xs text-white/60">{gamerTypeLabel}</p>
+                              <div
+                                className="relative mt-2 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#14070f] via-[#0f0b12] to-black/60 p-4 shadow-[0_18px_40px_rgba(236,1,68,0.12)]"
+                                dir={language === 'ar' ? 'rtl' : 'ltr'}
+                              >
+                                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-pink/50 to-transparent" />
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                  <div>
+                                    {hasGamerType ? (
+                                      <>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold text-white/90">
+                                            {gamerTypeDisplay ?? '--'}
+                                          </span>
+                                          <span className="text-xs text-white/50">
+                                            {language === 'ar' ? 'نتيجتك محفوظة' : 'Result saved'}
+                                          </span>
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <p className="text-sm font-semibold text-white">{gamerTypeCtaTitle}</p>
+                                        <p className="mt-1 text-xs text-white/60">{gamerTypeCtaSubtitle}</p>
+                                      </>
+                                    )}
+                                  </div>
+                                  <Link
+                                    href={hasGamerType ? typeDetailsHref : '/gamerTest'}
+                                    className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                    } hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
+                                    style={{
+                                      background: hasGamerType
+                                        ? 'linear-gradient(135deg, rgba(203,1,182,0.22) 0%, rgba(236,1,68,0.35) 100%)'
+                                        : 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                      border: '1px solid rgba(255,255,255,0.22)',
+                                      boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                    }}
+                                  >
+                                    {hasGamerType ? gamerTypeResultAction : gamerTypeCtaAction}
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                  <p className="text-xs text-white/60">{qrLabel}</p>
+                                  <p className="mt-1 text-sm text-white/80">{qrHint}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={handleGenerateQr}
+                                  disabled={qrStatus === 'loading'}
+                                  className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                  } ${qrStatus === 'loading' ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
                                   style={{
-                                    color: committeeColor,
-                                    borderColor: `${committeeColor}80`,
-                                    backgroundImage: `linear-gradient(90deg, ${committeeColor}26, ${committeeColor}0D)`,
-                                    boxShadow: `0 0 12px ${committeeColor}33`,
+                                    background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                    border: '1px solid rgba(255,255,255,0.22)',
+                                    boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
                                   }}
                                 >
-                                  <span
-                                    className="h-1.5 w-1.5 rounded-full"
-                                    style={{
-                                      backgroundColor: committeeColor,
-                                      boxShadow: `0 0 8px ${committeeColor}99`,
-                                    }}
-                                  />
-                                  {memberCommitteeDisplay}
-                                </span>
-                              ) : null}
-                              {memberRoleDisplay ? (
-                                <span className="text-sm font-medium text-white/85">
-                                  {memberCommitteeDisplay ? (
-                                    <span className="mx-1 text-white/30">•</span>
-                                  ) : null}
-                                  {memberRoleDisplay}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
-                        ) : null}
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                          <p className="text-xs text-white/60">{gamerTypeLabel}</p>
-                          <div
-                            className="relative mt-2 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#14070f] via-[#0f0b12] to-black/60 p-4 shadow-[0_18px_40px_rgba(236,1,68,0.12)]"
-                            dir={language === 'ar' ? 'rtl' : 'ltr'}
-                          >
-                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-pink/50 to-transparent" />
-                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                              <div>
-                                {hasGamerType ? (
-                                  <>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold text-white/90">
-                                        {gamerTypeDisplay ?? '--'}
-                                      </span>
-                                      <span className="text-xs text-white/50">
-                                        {language === 'ar' ? 'نتيجتك محفوظة' : 'Result saved'}
-                                      </span>
-                                    </div>
-                                  </>
-                                ) : (
-                                  <>
-                                    <p className="text-sm font-semibold text-white">{gamerTypeCtaTitle}</p>
-                                    <p className="mt-1 text-xs text-white/60">{gamerTypeCtaSubtitle}</p>
-                                  </>
-                                )}
+                                  {qrStatus === 'loading' ? qrLoadingLabel : qrButtonLabel}
+                                </button>
                               </div>
-                              <Link
-                                href={hasGamerType ? typeDetailsHref : '/gamerTest'}
-                                className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
-                                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                                } hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
-                                style={{
-                                  background: hasGamerType
-                                    ? 'linear-gradient(135deg, rgba(203,1,182,0.22) 0%, rgba(236,1,68,0.35) 100%)'
-                                    : 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
-                                  border: '1px solid rgba(255,255,255,0.22)',
-                                  boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
-                                }}
+                              {qrStatus === 'error' ? (
+                                <p className="mt-2 text-xs text-red-300">{qrError || qrErrorLabel}</p>
+                              ) : null}
+                              {qrDataUrl ? (
+                                <div className="mt-4 flex flex-col items-center">
+                                  <Image
+                                    src={qrDataUrl}
+                                    alt={language === 'ar' ? 'رمز QR للزائر' : 'Visitor QR code'}
+                                    width={qrRenderSize}
+                                    height={qrRenderSize}
+                                    unoptimized
+                                    className="h-[340px] w-[340px] max-w-full"
+                                    style={{ imageRendering: 'pixelated' }}
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className={`space-y-4 ${textAlign}`} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                            {friendsFeedback ? (
+                              <p
+                                className={`text-xs ${
+                                  friendsStatus === 'error' ? 'text-red-300' : 'text-emerald-300'
+                                }`}
                               >
-                                {hasGamerType ? gamerTypeResultAction : gamerTypeCtaAction}
-                              </Link>
+                                {friendsFeedback}
+                              </p>
+                            ) : null}
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="space-y-1">
+                                <p className="text-xs text-white/60">{friendEmailLabel}</p>
+                                <p className="text-sm text-white/80">{friendsIntroLabel}</p>
+                              </div>
+                              <form
+                                className="mt-4"
+                                onSubmit={handleAddFriendByEmail}
+                                dir="ltr"
+                              >
+                                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/40 p-2 focus-within:border-primary-pink/60 focus-within:ring-2 focus-within:ring-primary-pink/30">
+                                  <input
+                                    type="email"
+                                    value={friendEmailInput}
+                                    onChange={(event) => {
+                                      setFriendEmailInput(event.target.value);
+                                      if (friendsStatus !== 'idle') {
+                                        setFriendsStatus('idle');
+                                        setFriendsFeedback('');
+                                      }
+                                    }}
+                                    placeholder={friendEmailPlaceholder}
+                                    disabled={isFriendsBusy}
+                                    className="w-full bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={isFriendsBusy}
+                                    className={`inline-flex min-w-[84px] items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                    } ${isFriendsBusy ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
+                                    style={{
+                                      background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                      border: '1px solid rgba(255,255,255,0.22)',
+                                    }}
+                                  >
+                                    {friendAddCta}
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex flex-wrap items-start justify-between gap-4">
+                                <div className="space-y-1">
+                                  <p className="text-xs text-white/60">{friendScanLabel}</p>
+                                  <p className="text-sm text-white/80">{friendScanHint}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={isFriendScanActive ? stopFriendScan : startFriendScan}
+                                  disabled={isFriendsBusy}
+                                  className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                    language === 'ar' ? 'font-mokhtar flex-row-reverse' : 'font-sinter flex-row'
+                                  } ${isFriendsBusy ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
+                                  style={{
+                                    background: isFriendScanActive
+                                      ? 'linear-gradient(135deg, rgba(203,1,182,0.28) 0%, rgba(236,1,68,0.4) 100%)'
+                                      : 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                    border: '1px solid rgba(255,255,255,0.22)',
+                                  }}
+                                >
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M9 7.5l1-2h4l1 2h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 18 19.5H6A1.5 1.5 0 0 1 4.5 18V9A1.5 1.5 0 0 1 6 7.5h3Z"
+                                    />
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M12 15.25a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5Z"
+                                    />
+                                  </svg>
+                                  {isFriendScanActive ? friendScanStopLabel : friendScanStartLabel}
+                                </button>
+                              </div>
+                              {friendScanError ? (
+                                <p className="mt-2 text-xs text-red-300">{friendScanError}</p>
+                              ) : null}
+                              {isFriendScanActive ? (
+                                <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-black/60">
+                                  <video
+                                    ref={friendScanVideoRef}
+                                    className="h-40 w-full object-cover"
+                                    muted
+                                    playsInline
+                                  />
+                                  <div className="px-3 py-2 text-center text-[11px] text-white/60">
+                                    {language === 'ar' ? 'جاري المسح...' : 'Scanning...'}
+                                  </div>
+                                </div>
+                              ) : null}
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <p className="text-xs text-white/60">{friendQrLabel}</p>
+                                  <p className="mt-1 text-sm text-white/80">{friendQrHint}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={handleGenerateFriendQr}
+                                  disabled={friendQrStatus === 'loading'}
+                                  className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                  } ${friendQrStatus === 'loading' ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
+                                  style={{
+                                    background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                    border: '1px solid rgba(255,255,255,0.22)',
+                                  }}
+                                >
+                                  {friendQrStatus === 'loading' ? friendQrLoadingLabel : friendQrButtonLabel}
+                                </button>
+                              </div>
+                              {friendQrStatus === 'error' ? (
+                                <p className="mt-2 text-xs text-red-300">{friendQrError || friendQrErrorLabel}</p>
+                              ) : null}
+                              {friendQrDataUrl ? (
+                                <div className="mt-4 flex flex-col items-center">
+                                  <Image
+                                    src={friendQrDataUrl}
+                                    alt={language === 'ar' ? 'رمز QR للأصدقاء' : 'Friend QR code'}
+                                    width={friendQrRenderSize}
+                                    height={friendQrRenderSize}
+                                    unoptimized
+                                    className="h-[240px] w-[240px] max-w-full"
+                                    style={{ imageRendering: 'pixelated' }}
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="text-xs text-white/60">{friendsListLabel}</p>
+                                <span className="text-[11px] text-white/50">{friends.length}</span>
+                              </div>
+                              {friendsStatus === 'loading' ? (
+                                <p className="mt-3 text-xs text-white/50">{friendsLoadingLabel}</p>
+                              ) : friends.length ? (
+                                <div className="mt-3 space-y-2">
+                                  {friendDetailsStatus === 'loading' ? (
+                                    <p className="text-xs text-white/50">{friendDetailsLoadingLabel}</p>
+                                  ) : null}
+                                  {friends.map((friendEmail) => {
+                                    const friendKey = normalizeEmail(friendEmail);
+                                    const friendInfo = friendDetails[friendKey];
+                                    const displayName = friendInfo?.fullName || friendKey;
+                                    const isExpanded = expandedFriendEmail === friendKey;
+                                    return (
+                                      <div
+                                        key={friendKey}
+                                        className="rounded-xl border border-white/10 bg-black/40 px-3 py-2"
+                                      >
+                                        <div className="flex items-center justify-between gap-3">
+                                          <span className="min-w-0 flex-1 text-sm text-white truncate">
+                                            {displayName}
+                                          </span>
+                                          <div className="flex items-center gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() => handleToggleFriendDetails(friendKey)}
+                                              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-xs font-semibold text-white/70 transition-colors hover:border-white/30 hover:text-white"
+                                              aria-label={friendInfoButtonLabel}
+                                              title={friendInfoButtonLabel}
+                                            >
+                                              i
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => handleRemoveFriend(friendKey)}
+                                              disabled={isFriendsBusy}
+                                              className={`text-xs font-semibold text-red-200 transition-colors hover:text-red-100 ${
+                                                isFriendsBusy ? 'cursor-not-allowed opacity-70' : ''
+                                              }`}
+                                            >
+                                              {friendRemoveLabel}
+                                            </button>
+                                          </div>
+                                        </div>
+                                        {isExpanded ? (
+                                          <div className="mt-2 space-y-2 rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs text-white/80">
+                                            <div className="flex items-center justify-between gap-2">
+                                              <span className="text-white/50">{emailLabel}</span>
+                                              <span className="text-white/80" dir="ltr">
+                                                {friendInfo?.email || friendKey}
+                                              </span>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2">
+                                              <span className="text-white/50">{gamerTypeLabel}</span>
+                                              <span className="text-white/80">
+                                                {friendInfo?.gamerType
+                                                  ? friendInfo.gamerType
+                                                  : friendGamerTypeMissingLabel}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        ) : null}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <p className="mt-3 text-xs text-white/50">{friendsEmptyLabel}</p>
+                              )}
                             </div>
                           </div>
-                        </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                              <p className="text-xs text-white/60">{qrLabel}</p>
-                              <p className="mt-1 text-sm text-white/80">{qrHint}</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={handleGenerateQr}
-                              disabled={qrStatus === 'loading'}
-                              className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
-                                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                              } ${qrStatus === 'loading' ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
-                              style={{
-                                background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
-                                border: '1px solid rgba(255,255,255,0.22)',
-                                boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
-                              }}
-                            >
-                              {qrStatus === 'loading' ? qrLoadingLabel : qrButtonLabel}
-                            </button>
-                          </div>
-                          {qrStatus === 'error' ? (
-                            <p className="mt-2 text-xs text-red-300">{qrError || qrErrorLabel}</p>
-                          ) : null}
-                          {qrDataUrl ? (
-                            <div className="mt-4 flex flex-col items-center">
-                              <Image
-                                src={qrDataUrl}
-                                alt={language === 'ar' ? 'رمز QR للزائر' : 'Visitor QR code'}
-                                width={qrRenderSize}
-                                height={qrRenderSize}
-                                unoptimized
-                                className="h-[340px] w-[340px] max-w-full"
-                                style={{ imageRendering: 'pixelated' }}
-                              />
-                            </div>
-                          ) : null}
-                        </div>
+                        )}
+
                         <button
                           type="button"
                           onClick={handleSignOut}

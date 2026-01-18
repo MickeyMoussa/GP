@@ -117,7 +117,7 @@ export default function EventTournaments() {
     <div className={`container mx-auto px-4 sm:px-6 ${fontClass}`}>
       <div className="max-w-5xl mx-auto relative">
         <div className="relative overflow-hidden rounded-[36px] border border-white/10 bg-gradient-to-br from-[#220c16]/95 via-[#12070f]/98 to-[#060306]/98 p-6 sm:p-10 shadow-[0_40px_100px_-60px_rgba(236,1,68,0.5)]">
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_16%_18%,rgba(236,1,68,0.26),transparent_58%),radial-gradient(circle_at_90%_80%,rgba(255,122,61,0.2),transparent_55%)]" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_16%_18%,rgba(236,1,68,0.26),transparent_58%),radial-gradient(circle_at_90%_80%,rgba(203,1,182,0.2),transparent_55%)]" />
           <div className="absolute -top-24 -right-24 h-52 w-52 rounded-full bg-[#ec0144]/20 blur-3xl" />
           <div className="absolute -bottom-24 -left-24 h-52 w-52 rounded-full bg-[#cb01b6]/20 blur-3xl" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/80 via-[#cb01b6]/60 to-transparent" />

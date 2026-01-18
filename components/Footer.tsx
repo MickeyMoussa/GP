@@ -58,7 +58,7 @@ export default function Footer() {
         {/* Main content */}
         <div className="grid md:grid-cols-3 gap-12">
           {/* Brand */}
-          <div className={`text-center ${isRTL ? 'md:text-right' : 'md:text-left'}`}>
+          <div className={`${isRTL ? 'text-right' : 'text-center md:text-left'}`}>
             <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-6 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)] transition-all duration-300 group hover:shadow-[0_45px_110px_-60px_rgba(236,1,68,0.5)]">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/60 to-transparent" />
               <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
@@ -157,9 +157,9 @@ export default function Footer() {
               </div>
             </div>
             
-            <div className={`flex flex-col w-full items-center gap-6 mt-6 ${isRTL ? 'md:items-end' : 'md:items-start'}`}>
+            <div className={`flex flex-col w-full gap-6 mt-6 ${isRTL ? 'items-end' : 'items-center md:items-start'}`}>
               {/* Social Media */}
-              <div className="flex gap-4">
+              <div className={`flex gap-4 ${isRTL ? 'w-fit ml-auto' : ''}`}>
                 {socialLinks.map((social, index) => (
                   <a
                     key={index}
@@ -180,7 +180,9 @@ export default function Footer() {
               </div>
 
               {/* Email */}
-              <div className="relative overflow-hidden w-56 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#24101c]/95 via-[#140a12]/98 to-[#0c070c]/98 shadow-[0_18px_45px_-30px_rgba(236,1,68,0.4)] flex items-center justify-center transition-all duration-300 group hover:shadow-[0_28px_60px_-40px_rgba(236,1,68,0.45)]">
+              <div className={`relative overflow-hidden w-56 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#24101c]/95 via-[#140a12]/98 to-[#0c070c]/98 shadow-[0_18px_45px_-30px_rgba(236,1,68,0.4)] flex items-center justify-center transition-all duration-300 group hover:shadow-[0_28px_60px_-40px_rgba(236,1,68,0.45)] ${
+                isRTL ? 'ml-auto' : ''
+              }`}>
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/60 via-[#cb01b6]/50 to-transparent" />
                 <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_50%,rgba(236,1,68,0.2),transparent_65%)]" />
                 <div className={`relative z-10 flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : 'flex-row'}`}>
