@@ -31,6 +31,8 @@ type FriendProfile = {
   gamerType: string | null;
 };
 
+type JsQrReader = (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null;
+
 type AccountProfile = {
   fullName: string;
   email: string;
@@ -389,6 +391,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     language === 'ar'
       ? 'المسح غير مدعوم على هذا المتصفح. استخدم البريد الإلكتروني بدلاً من ذلك.'
       : 'Scanning is not supported in this browser. Use email instead.';
+  const friendScanSecureLabel =
+    language === 'ar'
+      ? 'تحتاج الكاميرا لاتصال آمن (HTTPS). افتح الموقع عبر https أو localhost.'
+      : 'Camera access requires HTTPS. Open the site over https or localhost.';
   const friendScanPermissionLabel =
     language === 'ar'
       ? 'تعذر الوصول للكاميرا. تحقق من أذونات المتصفح.'
@@ -1147,7 +1153,26 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       friendScanStreamRef.current.getTracks().forEach((track) => track.stop());
       friendScanStreamRef.current = null;
     }
+    if (friendScanVideoRef.current) {
+      friendScanVideoRef.current.srcObject = null;
+    }
   }, []);
+
+  useEffect(() => {
+    if (!isFriendScanActive) return;
+    const video = friendScanVideoRef.current;
+    const stream = friendScanStreamRef.current;
+    if (!video || !stream) return;
+    if (video.srcObject !== stream) {
+      video.srcObject = stream;
+    }
+    const playPromise = video.play();
+    if (playPromise?.catch) {
+      playPromise.catch((error) => {
+        console.error('Failed to play friend scan video', error);
+      });
+    }
+  }, [isFriendScanActive]);
 
   const startFriendScan = useCallback(async () => {
     if (typeof window === 'undefined') return;
@@ -1158,29 +1183,84 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
         };
       }
     ).BarcodeDetector;
-    if (!navigator.mediaDevices?.getUserMedia || !BarcodeDetectorCtor) {
+    if (!window.isSecureContext) {
+      setFriendScanError(friendScanSecureLabel);
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
       setFriendScanError(friendScanUnsupportedLabel);
       return;
     }
     setFriendScanError('');
+    let stream: MediaStream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
         audio: false,
       });
-      friendScanStreamRef.current = stream;
-      if (friendScanVideoRef.current) {
-        friendScanVideoRef.current.srcObject = stream;
-        await friendScanVideoRef.current.play();
-      }
-      setIsFriendScanActive(true);
-      friendScanActiveRef.current = true;
-      const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+    } catch (error) {
+      console.error('Failed to start friend scan', error);
+      stopFriendScan();
+      setFriendScanError(friendScanPermissionLabel);
+      return;
+    }
 
-      const scan = async () => {
-        if (!friendScanActiveRef.current || !friendScanVideoRef.current) return;
+    friendScanStreamRef.current = stream;
+    setIsFriendScanActive(true);
+    friendScanActiveRef.current = true;
+
+    if (friendScanVideoRef.current) {
+      friendScanVideoRef.current.srcObject = stream;
+      const playPromise = friendScanVideoRef.current.play();
+      if (playPromise?.catch) {
+        playPromise.catch((error) => {
+          console.error('Failed to play friend scan video', error);
+        });
+      }
+    }
+
+    let detector:
+      | { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string; value?: string }>> }
+      | null = null;
+    let jsQrReader: JsQrReader | null = null;
+    let scanCanvas: HTMLCanvasElement | null = null;
+    let scanContext: CanvasRenderingContext2D | null = null;
+
+    if (BarcodeDetectorCtor) {
+      detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+    } else {
+      try {
+        const module = await import('jsqr');
+        jsQrReader = module.default;
+      } catch (error) {
+        console.error('Failed to load QR scanner', error);
+        stopFriendScan();
+        setFriendScanError(friendScanUnsupportedLabel);
+        return;
+      }
+      scanCanvas = document.createElement('canvas');
+      scanContext =
+        scanCanvas.getContext('2d', { willReadFrequently: true }) || scanCanvas.getContext('2d');
+      if (!scanContext) {
+        stopFriendScan();
+        setFriendScanError(friendScanUnsupportedLabel);
+        return;
+      }
+    }
+
+    let lastScanTime = 0;
+    const maxScanWidth = 640;
+    const scan = async (timestamp: number) => {
+      if (!friendScanActiveRef.current) return;
+      const video = friendScanVideoRef.current;
+      if (!video) {
+        friendScanFrameRef.current = requestAnimationFrame(scan);
+        return;
+      }
+
+      if (detector) {
         try {
-          const barcodes = await detector.detect(friendScanVideoRef.current);
+          const barcodes = await detector.detect(video);
           if (barcodes.length) {
             const rawValue = barcodes[0].rawValue ?? barcodes[0].value ?? '';
             if (rawValue) {
@@ -1193,15 +1273,55 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
           console.error('Failed to scan friend QR', error);
         }
         friendScanFrameRef.current = requestAnimationFrame(scan);
-      };
+        return;
+      }
 
+      if (!jsQrReader || !scanCanvas || !scanContext) {
+        friendScanFrameRef.current = requestAnimationFrame(scan);
+        return;
+      }
+
+      if (timestamp - lastScanTime < 120) {
+        friendScanFrameRef.current = requestAnimationFrame(scan);
+        return;
+      }
+      lastScanTime = timestamp;
+
+      const videoWidth = video.videoWidth;
+      const videoHeight = video.videoHeight;
+      if (!videoWidth || !videoHeight) {
+        friendScanFrameRef.current = requestAnimationFrame(scan);
+        return;
+      }
+
+      const scale = Math.min(1, maxScanWidth / videoWidth);
+      const scanWidth = Math.round(videoWidth * scale);
+      const scanHeight = Math.round(videoHeight * scale);
+
+      if (scanCanvas.width !== scanWidth || scanCanvas.height !== scanHeight) {
+        scanCanvas.width = scanWidth;
+        scanCanvas.height = scanHeight;
+      }
+
+      scanContext.drawImage(video, 0, 0, scanWidth, scanHeight);
+      const imageData = scanContext.getImageData(0, 0, scanWidth, scanHeight);
+      const result = jsQrReader(imageData.data, scanWidth, scanHeight);
+      if (result?.data) {
+        stopFriendScan();
+        await handleFriendQrValue(result.data);
+        return;
+      }
       friendScanFrameRef.current = requestAnimationFrame(scan);
-    } catch (error) {
-      console.error('Failed to start friend scan', error);
-      stopFriendScan();
-      setFriendScanError(friendScanPermissionLabel);
-    }
-  }, [friendScanPermissionLabel, friendScanUnsupportedLabel, handleFriendQrValue, stopFriendScan]);
+    };
+
+    friendScanFrameRef.current = requestAnimationFrame(scan);
+  }, [
+    friendScanPermissionLabel,
+    friendScanSecureLabel,
+    friendScanUnsupportedLabel,
+    handleFriendQrValue,
+    stopFriendScan,
+  ]);
 
   useEffect(() => {
     if (!isOpen || view !== 'profile' || profileTab !== 'friends') {
@@ -1507,7 +1627,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
             <AnimatePresence>
               {isOpen && (
                 <motion.div
-                  className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-md px-4 py-6"
+                  className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-md px-4 py-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -1518,7 +1638,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                     role="dialog"
                     aria-modal="true"
                     aria-label={isProfile ? profileTitle : isSignIn ? signInTitle : createTitle}
-                    className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl border border-white/10 bg-dark-bg/95 p-6 sm:p-8 shadow-2xl shadow-primary-pink/20"
+                    className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl border border-white/10 bg-black/90 p-6 sm:p-8 shadow-2xl shadow-primary-pink/20"
                     initial={{ opacity: 0, scale: 0.96, y: 8 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.98, y: 6 }}
