@@ -426,6 +426,10 @@ export const translations: Translations = {  // Navigation
   'sponsors.gold': { ar: 'الرعاية الذهبية', en: 'Gold Sponsorship' },
   'sponsors.silver': { ar: 'الرعاية الفضية', en: 'Silver Sponsorship' },
   'sponsors.success': { ar: 'شركاء النجاح', en: 'Success Partners' },
+  'sponsors.diamond': { ar: 'شريك ماسي', en: 'Diamond Partner' },
+  'sponsors.medical': { ar: 'شريك طبي', en: 'Medical Partner' },
+  'sponsors.education': { ar: 'شريك تعليمي', en: 'Education Partner' },
+  'sponsors.operational': { ar: 'شريك تشغيلي', en: 'Operational Partner' },
 
   'sponsors.modal.about': { ar: 'نبذة عنا', en: 'About Us' },
   'sponsors.modal.vision': { ar: 'الرؤية والرسالة', en: 'Vision & Mission' },

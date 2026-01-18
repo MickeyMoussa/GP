@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useTranslation } from "../hooks/useLanguage";
+import { useLanguage, useTranslation } from "../hooks/useLanguage";
 
 /* Types */
 
 interface Sponsor {
-  name: string;
+  nameAr?: string;
+  nameEn?: string;
+  name?: string;
   logo?: string;
   about?: string;
   vision?: string;
@@ -35,14 +37,14 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, onClick }) => (
     {sponsor.logo ? (
       <Image
         src={sponsor.logo}
-        alt={sponsor.name}
+        alt={sponsor.nameEn || sponsor.nameAr || sponsor.name || "Sponsor"}
         width={120}
         height={120}
         className="opacity-80 object-contain"
       />
     ) : (
       <div className="text-center px-4 text-sm text-gray-200 leading-snug">
-        {sponsor.name}
+        {sponsor.nameEn || sponsor.nameAr || sponsor.name}
       </div>
     )}
   </button>
@@ -123,18 +125,13 @@ const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
 export default function Sponsors() {
   const [selected, setSelected] = useState<Sponsor | null>(null);
   const { t } = useTranslation();
+  const { language } = useLanguage();
+  const isArabic = language === "ar";
 
   /* catgory  */
 
-  // Metallic gradient colors
-  const goldGradient =
-    "bg-gradient-to-r from-yellow-300 via-yellow-500 to-yellow-300 bg-clip-text text-transparent drop-shadow-[0_0_6px_rgba(255,215,0,0.5)]";
-
   const platinumGradient =
     "bg-gradient-to-r from-slate-200 via-gray-300 to-slate-200 bg-clip-text text-transparent drop-shadow-[0_0_6px_rgba(200,200,200,0.5)]";
-
-  const silverGradient =
-    "bg-gradient-to-r from-gray-300 via-gray-400 to-gray-300 bg-clip-text text-transparent drop-shadow-[0_0_6px_rgba(180,180,180,0.4)]";
 
   const categories: { title: string; color: string; sponsors: Sponsor[] }[] = [
     {
@@ -142,9 +139,9 @@ export default function Sponsors() {
       color: "text-white",
       sponsors: [
         {
-          name: "Just An example",
-          about: "bla bla bla",
-          vision: "bla bla bla"
+          nameAr: "فانقارد إي سبورتس شريك رئيسي",
+          nameEn: "Vanguard Esports Main Partner",
+          logo: "/vanguard-esports.png",
         }
       ],
     },
@@ -152,28 +149,50 @@ export default function Sponsors() {
       title: t("sponsors.strategic"),
       color: "text-purple-300",
       sponsors: [
-        { name: "Strategic Sponsor", about: "bla bla bla", vision: "bla bla bla" }
+        { nameAr: "سلام شريك استراتيجي", nameEn: "Salam Strategic Partner" },
+        { nameAr: "الاتحاد السعودي للرياضات الالكترونيه شريك استراتيجي", nameEn: "Saudi Esports Federation Strategic Partner" },
+        { nameAr: "وزاره الاتصالات شريك استراتيجي", nameEn: "Ministry of Communications Strategic Partner" },
       ],
     },
     {
-      title: t("sponsors.platinum"),
+      title: t("sponsors.diamond"),
       color: platinumGradient,
-      sponsors: [{ name: "Platinum Sponsor", about: "bla bla bla", vision: "bla bla bla" }],
+      sponsors: [{ nameAr: "قوسي شريك ماسي", nameEn: "Qosi Diamond Partner" }],
     },
     {
-      title: t("sponsors.gold"),
-      color: goldGradient,
-      sponsors: [{ name: "Gold 1" }, { name: "Gold 2" }, { name: "Gold 3" }],
+      title: t("sponsors.medical"),
+      color: "text-emerald-300",
+      sponsors: [{ nameAr: "الحبيب شريك طبي", nameEn: "Al Habib Medical Partner" }],
     },
     {
-      title: t("sponsors.silver"),
-      color: silverGradient,
-      sponsors: [{ name: "Silver 1" }, { name: "Silver 2" }, { name: "Silver 3" }],
+      title: t("sponsors.education"),
+      color: "text-sky-300",
+      sponsors: [{ nameAr: "كاكست شريك تعليمي", nameEn: "KACST Education Partner" }],
+    },
+    {
+      title: t("sponsors.operational"),
+      color: "text-orange-300",
+      sponsors: [
+        {
+          nameAr: "IE club شريك تشغيلي",
+          nameEn: "IE Club Operational Partner",
+          logo: "/games_logo/ie2Logo-Light.png",
+        },
+      ],
     },
     {
       title: t("sponsors.success"),
       color: "text-green-300",
-      sponsors: [{ name: "Partner 1" }, { name: "Partner 2" }, { name: "Partner 3" }],
+      sponsors: [
+        { nameAr: "القادسيه شريك نجاح", nameEn: "Al Qadsiah Success Partner" },
+        { nameAr: "Savy شريك نجاح", nameEn: "Savy Success Partner" },
+        { nameAr: "ريفلين شريك نجاح", nameEn: "Raivelin Success Partner", logo: "/rivaln.png" },
+        { nameAr: "I hub شريك نجاح", nameEn: "I Hub Success Partner" },
+        { nameAr: "Fab lab شريك نجاح", nameEn: "Fab Lab Success Partner" },
+        { nameAr: "Manga production شريك نجاح", nameEn: "Manga Production Success Partner" },
+        { nameAr: "كملنا شريك نجاح (محتمل)", nameEn: "Kamlna Success Partner (Potential)" },
+        { nameAr: "جامعه الفيصل شريك نجاح (محتمل)", nameEn: "Al Faisal University Success Partner (Potential)" },
+      ],
     },
   ];
 
@@ -202,13 +221,19 @@ export default function Sponsors() {
 
             {/* grid */}
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-6">
-              {section.sponsors.map((s, i) => (
-                <SponsorCard
-                  key={i}
-                  sponsor={s}
-                  onClick={() => setSelected(s)}
-                />
-              ))}
+              {section.sponsors.map((s, i) => {
+                const displayName = isArabic
+                  ? s.nameAr || s.nameEn || s.name || ""
+                  : s.nameEn || s.nameAr || s.name || "";
+                const withDisplayName = { ...s, name: displayName };
+                return (
+                  <SponsorCard
+                    key={i}
+                    sponsor={withDisplayName}
+                    onClick={() => setSelected(withDisplayName)}
+                  />
+                );
+              })}
             </div>
           </div>
         ))}
