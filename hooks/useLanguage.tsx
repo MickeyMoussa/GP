@@ -430,6 +430,9 @@ export const translations: Translations = {  // Navigation
   'sponsors.medical': { ar: 'شريك طبي', en: 'Medical Partner' },
   'sponsors.education': { ar: 'شريك تعليمي', en: 'Education Partner' },
   'sponsors.operational': { ar: 'شريك تشغيلي', en: 'Operational Partner' },
+  'sponsors.closedTitle': { ar: 'صفحة الرعاة مغلقة مؤقتاً', en: 'Sponsors Page Temporarily Closed' },
+  'sponsors.closedMessage': { ar: 'سيتم إعادة فتح صفحة الرعاة قريباً. تابعنا لمعرفة التحديثات القادمة.', en: 'We will reopen the sponsors page soon. Stay tuned for upcoming updates.' },
+  'sponsors.closedCta': { ar: 'العودة للرئيسية', en: 'Back to Home' },
 
   'sponsors.modal.about': { ar: 'نبذة عنا', en: 'About Us' },
   'sponsors.modal.vision': { ar: 'الرؤية والرسالة', en: 'Vision & Mission' },

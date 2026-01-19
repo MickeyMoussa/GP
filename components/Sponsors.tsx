@@ -1,6 +1,7 @@
 'use client';
 
 import Image from "next/image";
+import Link from "next/link";
 import { useLanguage, useTranslation } from "../hooks/useLanguage";
 
 /* Types */
@@ -129,6 +130,7 @@ export default function Sponsors() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const isArabic = language === "ar";
+  const isClosed = true;
 
   /* catgory  */
 
@@ -192,12 +194,34 @@ export default function Sponsors() {
       sponsors: [
         { nameAr: "القادسيه", nameEn: "Al Qadsiah", logo: "/Al%20Qadsiah.png" },
         { nameAr: "Savy", nameEn: "Savy", logo: "/Savy.png" },
-        { nameAr: "I hub", nameEn: "I Hub" },
         { nameAr: "Fab lab", nameEn: "Fab Lab", logo: "/Fab%20Lab.png" },
         { nameAr: "Manga production", nameEn: "Manga Production", logo: "/manga%20productions.png" },
       ],
     },
   ];
+
+  if (isClosed) {
+    return (
+      <section id="sponsors" className="py-24 relative">
+        <div className="max-w-3xl mx-auto px-6 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-white">
+            {t("sponsors.closedTitle")}
+          </h2>
+          <p className="mt-4 text-base text-white/75 leading-relaxed">
+            {t("sponsors.closedMessage")}
+          </p>
+          <div className="mt-8">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              {t("sponsors.closedCta")}
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="sponsors" className="py-24 relative">
