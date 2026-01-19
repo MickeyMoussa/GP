@@ -12,9 +12,8 @@ export default function SubmissionSuccess({ onClose }: Props) {
         flex items-center justify-center
         cursor-pointer
       "
-      onClick={onClose} // 👈 أي ضغط يغلق
+      onClick={onClose} 
     >
-      {/* الخلفية */}
       <div
         className="
           absolute inset-0
@@ -23,7 +22,6 @@ export default function SubmissionSuccess({ onClose }: Props) {
         "
       />
 
-      {/* الكارد */}
       <div
         className="
           relative z-10
@@ -35,7 +33,7 @@ export default function SubmissionSuccess({ onClose }: Props) {
           text-white
           cursor-default
         "
-        onClick={(e) => e.stopPropagation()} // 👈 يمنع الإغلاق عند الضغط على الكارد
+        onClick={(e) => e.stopPropagation()} 
       >
         <img
           src="/logo.png"

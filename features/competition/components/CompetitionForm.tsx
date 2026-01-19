@@ -197,7 +197,7 @@ export default function CompetitionForm({
 {success && (
   <SubmissionSuccess
     onClose={() => {
-      window.location.reload(); // يرجع للفورم
+      window.location.reload(); 
     }}
   />
 )}
