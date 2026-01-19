@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslation } from '../hooks/useLanguage';
 import { ExternalLink, Calendar, Clock, MapPin, Sparkles } from 'lucide-react';
 
@@ -64,17 +65,28 @@ export default function SavvyMasterclass() {
             </div>
 
             {/* Title & Speaker */}
-            <div className={`mb-6 sm:mb-8 ${isRTL ? 'text-right' : 'text-left'}`}>
-              <h3 className={`text-2xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 bg-clip-text text-transparent bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] leading-tight ${isRTL ? 'font-mokhtar' : 'font-sinter'}`}>
+            <div className="mb-6 sm:mb-8">
+              <h3 className={`text-2xl sm:text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] leading-tight ${isRTL ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
                 {t.title}
               </h3>
-              <div>
-                <p className={`text-xl sm:text-2xl md:text-3xl text-white font-bold mb-1 ${isRTL ? 'font-mokhtar' : 'font-sinter'}`}>
-                  {t.speaker}
-                </p>
-                <p className={`text-sm sm:text-base md:text-lg text-[#03E0DE] font-medium ${isRTL ? 'font-mokhtar' : 'font-sinter'}`}>
-                  {t.speakerTitle}
-                </p>
+              <div className={`flex flex-col sm:flex-row items-center gap-4 sm:gap-6 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
+                <div className="relative h-28 w-28 sm:h-32 sm:w-32 md:h-40 md:w-40 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                  <Image
+                    src="/Mohamed-El-Sheakh-Headshot.png"
+                    alt={t.speaker}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 112px, (max-width: 1024px) 128px, 160px"
+                  />
+                </div>
+                <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
+                  <p className={`text-xl sm:text-2xl md:text-3xl text-white font-bold mb-1 ${isRTL ? 'font-mokhtar' : 'font-sinter'}`}>
+                    {t.speaker}
+                  </p>
+                  <p className={`text-sm sm:text-base md:text-lg text-[#03E0DE] font-medium ${isRTL ? 'font-mokhtar' : 'font-sinter'}`}>
+                    {t.speakerTitle}
+                  </p>
+                </div>
               </div>
             </div>
 
