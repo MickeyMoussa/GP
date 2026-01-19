@@ -25,12 +25,23 @@ type Props = {
   loading: boolean;
   error?: string | null;
   success?: boolean;
+
+  initialData?: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+  };
+
+
 };
 
 export default function EventRegistrationForm({
   onSubmit,
   loading,
   error,
+  success,
+  initialData,
 }: Props) {
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -71,11 +82,27 @@ export default function EventRegistrationForm({
   };
 
   return (
-    <main className="min-h-screen bg-black text-white px-4 py-8 flex justify-center">
+    <main className="min-h-screen bg-[#050505] flex items-center justify-center px-4 py-12">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-4xl glass-box rounded-3xl p-6 md:p-10 space-y-8"
-      >
+className="
+       w-full max-w-4xl
+  rounded-[28px]
+  p-8 md:p-10
+  space-y-8
+
+  bg-gradient-to-b
+  from-[#3a1022]
+  via-[#2a0f1e]
+  to-[#12060c]
+
+  border border-white/10
+  backdrop-blur-xl
+
+  ring-1 ring-fuchsia-500/20
+
+  shadow-[0_20px_80px_rgba(0,0,0,0.8),0_0_60px_rgba(192,38,211,0.25)]"
+       >
         <h1
           className="text-2xl md:text-3xl font-bold tracking-wider"
           style={{ fontFamily: "var(--font-gaming)" }}
@@ -90,8 +117,10 @@ export default function EventRegistrationForm({
         )}
 
         <div className="grid md:grid-cols-2 gap-6">
-          <TextInput label="First Name" name="firstName" required />
-          <TextInput label="Last Name" name="lastName" required />
+          <TextInput label="First Name" name="firstName" required
+          defaultValue={initialData?.firstName} />
+          <TextInput label="Last Name" name="lastName" required
+          defaultValue={initialData?.lastName} />
         </div>
 
         <TextInput
@@ -100,6 +129,7 @@ export default function EventRegistrationForm({
           type="email"
           required
           placeholder="example@email.com"
+          defaultValue={initialData?.email}
         />
 
         <PhoneInput required/>
@@ -127,6 +157,13 @@ export default function EventRegistrationForm({
           {loading ? "Submitting..." : "Register"}
         </SubmitButton>
       </form>
+{success && (
+  <SubmissionSuccess
+    onClose={() => {
+      window.location.reload(); // يرجع للفورم
+    }}
+  />
+)}
     </main>
   );
 }

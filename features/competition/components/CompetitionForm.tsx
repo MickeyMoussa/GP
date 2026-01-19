@@ -194,7 +194,13 @@ export default function CompetitionForm({
           {loading ? "Submitting..." : "Register"}
         </SubmitButton>
       </form>
-      {success && <SubmissionSuccess />}
+{success && (
+  <SubmissionSuccess
+    onClose={() => {
+      window.location.reload(); // يرجع للفورم
+    }}
+  />
+)}
     </main>
   );
 }
