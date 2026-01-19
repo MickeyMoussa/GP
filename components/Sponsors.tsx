@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from "react";
 import Image from "next/image";
 import { useLanguage, useTranslation } from "../hooks/useLanguage";
 
@@ -11,6 +10,7 @@ interface Sponsor {
   nameEn?: string;
   name?: string;
   logo?: string;
+  logoClassName?: string;
   about?: string;
   vision?: string;
   aboutImg?: string;
@@ -19,7 +19,6 @@ interface Sponsor {
 
 interface SponsorCardProps {
   sponsor: Sponsor;
-  onClick: () => void;
 }
 
 interface SponsorModalProps {
@@ -29,25 +28,29 @@ interface SponsorModalProps {
 
 /* Sponsor card */
 
-const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, onClick }) => (
-  <button
-    onClick={onClick}
-    className="bg-white/5 border border-white/10 rounded-2xl w-full aspect-square flex items-center justify-center hover:border-red-500 transition-all animate-scale-in"
+const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => (
+  <div
+    className="bg-white/12 border border-white/20 rounded-2xl w-full aspect-square flex flex-col items-center justify-between gap-3 px-3 py-4 text-center transition-all animate-scale-in"
   >
-    {sponsor.logo ? (
-      <Image
-        src={sponsor.logo}
-        alt={sponsor.nameEn || sponsor.nameAr || sponsor.name || "Sponsor"}
-        width={120}
-        height={120}
-        className="opacity-80 object-contain"
-      />
-    ) : (
-      <div className="text-center px-4 text-sm text-gray-200 leading-snug">
-        {sponsor.nameEn || sponsor.nameAr || sponsor.name}
-      </div>
-    )}
-  </button>
+    <div className="h-20 w-full flex items-center justify-center">
+      {sponsor.logo ? (
+        <Image
+          src={sponsor.logo}
+          alt={sponsor.nameEn || sponsor.nameAr || sponsor.name || "Sponsor"}
+          width={120}
+          height={120}
+          className={`max-h-full w-auto object-contain opacity-80 ${sponsor.logoClassName ?? ""}`}
+        />
+      ) : (
+        <div className="text-center px-4 text-sm text-white/85 leading-snug">
+          {sponsor.nameEn || sponsor.nameAr || sponsor.name}
+        </div>
+      )}
+    </div>
+    <div className="min-h-[2.5rem] text-xs text-white leading-snug flex items-center text-center">
+      {sponsor.nameEn || sponsor.nameAr || sponsor.name}
+    </div>
+  </div>
 );
 
 /* popup */
@@ -123,7 +126,6 @@ const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
 /*main*/
 
 export default function Sponsors() {
-  const [selected, setSelected] = useState<Sponsor | null>(null);
   const { t } = useTranslation();
   const { language } = useLanguage();
   const isArabic = language === "ar";
@@ -139,9 +141,10 @@ export default function Sponsors() {
       color: "text-white",
       sponsors: [
         {
-          nameAr: "فانقارد إي سبورتس شريك رئيسي",
-          nameEn: "Vanguard Esports Main Partner",
+          nameAr: "فانقارد إي سبورتس",
+          nameEn: "Vanguard Esports",
           logo: "/vanguard-esports.png",
+          logoClassName: "mix-blend-multiply",
         }
       ],
     },
@@ -149,49 +152,49 @@ export default function Sponsors() {
       title: t("sponsors.strategic"),
       color: "text-purple-300",
       sponsors: [
-        { nameAr: "سلام شريك استراتيجي", nameEn: "Salam Strategic Partner" },
-        { nameAr: "الاتحاد السعودي للرياضات الالكترونيه شريك استراتيجي", nameEn: "Saudi Esports Federation Strategic Partner" },
-        { nameAr: "وزاره الاتصالات شريك استراتيجي", nameEn: "Ministry of Communications Strategic Partner" },
+        { nameAr: "سلام", nameEn: "Salam", logo: "/salam.png" },
+        { nameAr: "الاتحاد السعودي للرياضات الالكترونيه", nameEn: "Saudi Esports Federation", logo: "/Saudi%20Esports.png" },
+        { nameAr: "وزاره الاتصالات", nameEn: "Ministry of Communications", logo: "/Ministry%20of%20communications.png" },
       ],
     },
     {
       title: t("sponsors.diamond"),
       color: platinumGradient,
-      sponsors: [{ nameAr: "قوسي شريك ماسي", nameEn: "Qosi Diamond Partner" }],
+      sponsors: [
+        { nameAr: "GOSI", nameEn: "GOSI", logo: "/gosi.png" },
+      ],
     },
     {
       title: t("sponsors.medical"),
       color: "text-emerald-300",
-      sponsors: [{ nameAr: "الحبيب شريك طبي", nameEn: "Al Habib Medical Partner" }],
+      sponsors: [{ nameAr: "الحبيب", nameEn: "Al Habib", logo: "/Al%20Habib.webp" }],
     },
     {
       title: t("sponsors.education"),
       color: "text-sky-300",
-      sponsors: [{ nameAr: "كاكست شريك تعليمي", nameEn: "KACST Education Partner" }],
+      sponsors: [{ nameAr: "كاكست", nameEn: "KACST", logo: "/KACST.svg" }],
     },
     {
       title: t("sponsors.operational"),
       color: "text-orange-300",
       sponsors: [
         {
-          nameAr: "IE club شريك تشغيلي",
-          nameEn: "IE Club Operational Partner",
+          nameAr: "IE club",
+          nameEn: "IE Club",
           logo: "/games_logo/ie2Logo-Light.png",
         },
+        { nameAr: "ريفلين", nameEn: "Raivelin", logo: "/rivaln.png" },
       ],
     },
     {
       title: t("sponsors.success"),
       color: "text-green-300",
       sponsors: [
-        { nameAr: "القادسيه شريك نجاح", nameEn: "Al Qadsiah Success Partner" },
-        { nameAr: "Savy شريك نجاح", nameEn: "Savy Success Partner" },
-        { nameAr: "ريفلين شريك نجاح", nameEn: "Raivelin Success Partner", logo: "/rivaln.png" },
-        { nameAr: "I hub شريك نجاح", nameEn: "I Hub Success Partner" },
-        { nameAr: "Fab lab شريك نجاح", nameEn: "Fab Lab Success Partner" },
-        { nameAr: "Manga production شريك نجاح", nameEn: "Manga Production Success Partner" },
-        { nameAr: "كملنا شريك نجاح (محتمل)", nameEn: "Kamlna Success Partner (Potential)" },
-        { nameAr: "جامعه الفيصل شريك نجاح (محتمل)", nameEn: "Al Faisal University Success Partner (Potential)" },
+        { nameAr: "القادسيه", nameEn: "Al Qadsiah", logo: "/Al%20Qadsiah.png" },
+        { nameAr: "Savy", nameEn: "Savy", logo: "/Savy.png" },
+        { nameAr: "I hub", nameEn: "I Hub" },
+        { nameAr: "Fab lab", nameEn: "Fab Lab", logo: "/Fab%20Lab.png" },
+        { nameAr: "Manga production", nameEn: "Manga Production", logo: "/manga%20productions.png" },
       ],
     },
   ];
@@ -230,18 +233,12 @@ export default function Sponsors() {
                   <SponsorCard
                     key={i}
                     sponsor={withDisplayName}
-                    onClick={() => setSelected(withDisplayName)}
                   />
                 );
               })}
             </div>
           </div>
         ))}
-
-        {selected && (
-          <SponsorModal sponsor={selected} onClose={() => setSelected(null)} />
-        )}
-
       </div>
     </section>
   );
