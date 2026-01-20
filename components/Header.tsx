@@ -31,6 +31,22 @@ type FriendProfile = {
   gamerType: string | null;
 };
 
+type QuestRow = {
+  quest_id: number;
+  quest_name: string;
+  quest_points: number;
+  quest_description: string | null;
+  repeat_limit: number | null;
+  is_special: boolean;
+  zone_id: number | null;
+};
+
+type QuestProgress = QuestRow & {
+  doneCount: number;
+  requiredCount: number;
+  isComplete: boolean;
+};
+
 type JsQrReader = (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null;
 
 type AccountProfile = {
@@ -317,6 +333,14 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [friendDetails, setFriendDetails] = useState<Record<string, FriendProfile>>({});
   const [friendDetailsStatus, setFriendDetailsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [expandedFriendEmail, setExpandedFriendEmail] = useState<string | null>(null);
+  const [questProgress, setQuestProgress] = useState<QuestProgress[]>([]);
+  const [questsStatus, setQuestsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [questsError, setQuestsError] = useState('');
+  const [questTrackingNote, setQuestTrackingNote] = useState('');
+  const [currentPoints, setCurrentPoints] = useState<number | null>(null);
+  const [pointsStatus, setPointsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [pointsError, setPointsError] = useState('');
+  const [pointsTrackingNote, setPointsTrackingNote] = useState('');
   const canUseDOM = typeof document !== 'undefined';
   const modalRef = useRef<HTMLDivElement | null>(null);
   const createFormRef = useRef<HTMLFormElement | null>(null);
@@ -414,6 +438,31 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     language === 'ar'
       ? 'هذا الرمز غير صالح للأصدقاء.'
       : 'This QR is not a valid friend code.';
+  const pointsTitle = language === 'ar' ? 'نقاطك الحالية' : 'Current points';
+  const pointsLoadingLabel = language === 'ar' ? 'جارٍ تحميل النقاط...' : 'Loading points...';
+  const pointsErrorLabel =
+    language === 'ar' ? 'تعذر تحميل النقاط.' : 'Could not load points.';
+  const pointsMissingIdLabel =
+    language === 'ar'
+      ? 'لم نعثر على رقم الزائر لعرض النقاط.'
+      : 'We could not find your visitor ID to show points.';
+  const questsTitle = language === 'ar' ? 'المهام' : 'Quests';
+  const questsIntroLabel =
+    language === 'ar' ? 'تابع تقدمك في المهام.' : 'Track your quest progress.';
+  const questsLoadingLabel = language === 'ar' ? 'جارٍ تحميل المهام...' : 'Loading quests...';
+  const questsEmptyLabel =
+    language === 'ar' ? 'لا توجد مهام حالياً.' : 'No quests right now.';
+  const questsErrorLabel =
+    language === 'ar' ? 'تعذر تحميل المهام.' : 'Could not load quests.';
+  const questsMissingIdLabel =
+    language === 'ar'
+      ? 'لم نعثر على رقم الزائر لتتبع التقدم.'
+      : 'We could not find your visitor ID to track progress.';
+  const questDoneLabel = language === 'ar' ? 'مكتملة' : 'Done';
+  const questInProgressLabel = language === 'ar' ? 'قيد التنفيذ' : 'In progress';
+  const questProgressLabel = language === 'ar' ? 'التقدم' : 'Progress';
+  const questPointsLabel = language === 'ar' ? 'النقاط' : 'Points';
+  const questSpecialLabel = language === 'ar' ? 'مميزة' : 'Special';
   const friendRequestsLabel = language === 'ar' ? 'طلبات الصداقة' : 'Friend requests';
   const friendRequestsEmptyLabel =
     language === 'ar' ? 'لا توجد طلبات حالياً.' : 'No requests right now.';
@@ -600,6 +649,14 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setExpandedFriendEmail(null);
     setFriendDetails({});
     setFriendDetailsStatus('idle');
+    setQuestProgress([]);
+    setQuestsStatus('idle');
+    setQuestsError('');
+    setQuestTrackingNote('');
+    setCurrentPoints(null);
+    setPointsStatus('idle');
+    setPointsError('');
+    setPointsTrackingNote('');
     resetSignIn();
     resetCreate();
   }, [profile, resetCreate, resetSignIn]);
@@ -620,6 +677,14 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setExpandedFriendEmail(null);
     setFriendDetails({});
     setFriendDetailsStatus('idle');
+    setQuestProgress([]);
+    setQuestsStatus('idle');
+    setQuestsError('');
+    setQuestTrackingNote('');
+    setCurrentPoints(null);
+    setPointsStatus('idle');
+    setPointsError('');
+    setPointsTrackingNote('');
     resetSignIn();
     resetCreate();
   }, [resetCreate, resetSignIn]);
@@ -645,6 +710,14 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setExpandedFriendEmail(null);
     setFriendDetails({});
     setFriendDetailsStatus('idle');
+    setQuestProgress([]);
+    setQuestsStatus('idle');
+    setQuestsError('');
+    setQuestTrackingNote('');
+    setCurrentPoints(null);
+    setPointsStatus('idle');
+    setPointsError('');
+    setPointsTrackingNote('');
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem(storageKey);
     }
@@ -885,6 +958,136 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
     return visitorId;
   }, [fetchVisitorId, profile?.email, profile?.visitorId]);
+
+  const refreshQuests = useCallback(async () => {
+    if (!profile?.email) return;
+    setQuestsStatus('loading');
+    setQuestsError('');
+    setQuestTrackingNote('');
+    try {
+      const supabase = await getSupabaseClient();
+      const { data: questsData, error: questsFetchError } = await supabase
+        .from('quests')
+        .select('quest_id,quest_name,quest_points,quest_description,repeat_limit,is_special,zone_id')
+        .order('quest_id', { ascending: true });
+
+      if (questsFetchError) {
+        setQuestsStatus('error');
+        setQuestsError(questsErrorLabel);
+        return;
+      }
+
+      const visitorId = await resolveProfileVisitorId();
+      const doneCounts: Record<number, number> = {};
+
+      if (visitorId) {
+        const { data: doneData, error: doneError } = await supabase
+          .from('quests_done')
+          .select('quest_id')
+          .eq('visitor_id', visitorId);
+
+        if (doneError) {
+          setQuestsStatus('error');
+          setQuestsError(questsErrorLabel);
+          return;
+        }
+
+        doneData?.forEach((row) => {
+          doneCounts[row.quest_id] = (doneCounts[row.quest_id] ?? 0) + 1;
+        });
+      } else {
+        setQuestTrackingNote(questsMissingIdLabel);
+      }
+
+      const nextQuests = (questsData ?? []).map((quest) => {
+        const requiredCount = quest.repeat_limit && quest.repeat_limit > 0 ? quest.repeat_limit : 1;
+        const doneCount = doneCounts[quest.quest_id] ?? 0;
+        return {
+          ...quest,
+          doneCount,
+          requiredCount,
+          isComplete: doneCount >= requiredCount,
+        };
+      });
+
+      setQuestProgress(nextQuests);
+      setQuestsStatus('idle');
+    } catch (error) {
+      console.error('Failed to load quests', error);
+      setQuestsStatus('error');
+      setQuestsError(questsErrorLabel);
+    }
+  }, [profile?.email, questsErrorLabel, questsMissingIdLabel, resolveProfileVisitorId]);
+
+  useEffect(() => {
+    if (!isOpen || !profile?.email || profileTab !== 'profile') return;
+    let isCancelled = false;
+
+    const load = async () => {
+      if (isCancelled) return;
+      await refreshQuests();
+    };
+
+    load();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isOpen, profile?.email, profileTab, refreshQuests]);
+
+  const refreshPoints = useCallback(async () => {
+    if (!profile?.email) return;
+    setPointsStatus('loading');
+    setPointsError('');
+    setPointsTrackingNote('');
+    try {
+      const supabase = await getSupabaseClient();
+      const visitorId = await resolveProfileVisitorId();
+
+      if (!visitorId) {
+        setCurrentPoints(null);
+        setPointsTrackingNote(pointsMissingIdLabel);
+        setPointsStatus('idle');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('pointtable')
+        .select('current_points')
+        .eq('visitor_id', visitorId)
+        .limit(1);
+
+      if (error) {
+        setPointsStatus('error');
+        setPointsError(pointsErrorLabel);
+        return;
+      }
+
+      const points = typeof data?.[0]?.current_points === 'number' ? data[0].current_points : null;
+      setCurrentPoints(points);
+      setPointsStatus('idle');
+    } catch (error) {
+      console.error('Failed to load points', error);
+      setPointsStatus('error');
+      setPointsError(pointsErrorLabel);
+    }
+  }, [profile?.email, pointsErrorLabel, pointsMissingIdLabel, resolveProfileVisitorId]);
+
+  useEffect(() => {
+    if (!isOpen || !profile?.email || profileTab !== 'profile') return;
+    let isCancelled = false;
+
+    const load = async () => {
+      if (isCancelled) return;
+      await refreshPoints();
+    };
+
+    load();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isOpen, profile?.email, profileTab, refreshPoints]);
 
   const refreshFriends = useCallback(async () => {
     if (!profile?.email) return;
@@ -2429,6 +2632,92 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                                   </Link>
                                 </div>
                               </div>
+                            </div>
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="text-xs text-white/60">{pointsTitle}</p>
+                                <span className="text-sm font-semibold text-white">
+                                  {pointsStatus === 'loading'
+                                    ? '...'
+                                    : currentPoints ?? '--'}
+                                </span>
+                              </div>
+                              {pointsStatus === 'error' ? (
+                                <p className="mt-2 text-xs text-red-300">{pointsError || pointsErrorLabel}</p>
+                              ) : null}
+                              {pointsTrackingNote ? (
+                                <p className="mt-2 text-xs text-white/50">{pointsTrackingNote}</p>
+                              ) : null}
+                              {pointsStatus === 'loading' ? (
+                                <p className="mt-2 text-xs text-white/50">{pointsLoadingLabel}</p>
+                              ) : null}
+                            </div>
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <p className="text-xs text-white/60">{questsTitle}</p>
+                                  <p className="mt-1 text-sm text-white/80">{questsIntroLabel}</p>
+                                </div>
+                                <span className="text-[11px] text-white/50">{questProgress.length}</span>
+                              </div>
+                              {questsStatus === 'error' ? (
+                                <p className="mt-2 text-xs text-red-300">{questsError || questsErrorLabel}</p>
+                              ) : null}
+                              {questTrackingNote ? (
+                                <p className="mt-2 text-xs text-white/50">{questTrackingNote}</p>
+                              ) : null}
+                              {questsStatus === 'loading' ? (
+                                <p className="mt-3 text-xs text-white/50">{questsLoadingLabel}</p>
+                              ) : questProgress.length ? (
+                                <div className="mt-3 space-y-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                                  {questProgress.map((quest) => (
+                                    <div
+                                      key={quest.quest_id}
+                                      className="rounded-xl border border-white/10 bg-black/40 px-3 py-3"
+                                    >
+                                      <div className="flex items-start justify-between gap-3">
+                                        <div className="space-y-1">
+                                          <p className="text-sm font-semibold text-white">
+                                            {quest.quest_name}
+                                          </p>
+                                          {quest.quest_description ? (
+                                            <p className="text-xs text-white/60">
+                                              {quest.quest_description}
+                                            </p>
+                                          ) : null}
+                                        </div>
+                                        <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                                          <span
+                                            className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
+                                              quest.isComplete
+                                                ? 'bg-emerald-500/15 text-emerald-200'
+                                                : 'bg-white/10 text-white/70'
+                                            }`}
+                                          >
+                                            {quest.isComplete ? questDoneLabel : questInProgressLabel}
+                                          </span>
+                                          <span className="text-[11px] text-white/60">
+                                            {questPointsLabel}: {quest.quest_points}
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/60">
+                                        <span>{questProgressLabel}</span>
+                                        <span className="text-white/80">
+                                          {quest.doneCount}/{quest.requiredCount}
+                                        </span>
+                                        {quest.is_special ? (
+                                          <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/70">
+                                            {questSpecialLabel}
+                                          </span>
+                                        ) : null}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="mt-3 text-xs text-white/50">{questsEmptyLabel}</p>
+                              )}
                             </div>
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                               <div className="flex flex-wrap items-center justify-between gap-3">
