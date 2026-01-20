@@ -7,6 +7,8 @@ type Props = {
   required?: boolean;
   textarea?: boolean;
   placeholder?: string;
+  defaultValue?: string;
+  disabled?: boolean;
 };
 
 export default function TextInput({
@@ -16,6 +18,8 @@ export default function TextInput({
   required = false,
   textarea = false,
   placeholder,
+  defaultValue,
+  disabled = false,
 }: Props) {
   return (
     <div className="relative group">
@@ -33,6 +37,8 @@ export default function TextInput({
           name={name}
           required={required}
           rows={3}
+          defaultValue={defaultValue}
+          disabled={disabled}
           className="
             w-full bg-transparent text-white text-sm
             outline-none resize-none
@@ -45,6 +51,8 @@ export default function TextInput({
           name={name}
           required={required}
           placeholder={placeholder}
+          defaultValue={defaultValue}
+          disabled={disabled}
           className="
             w-full bg-transparent text-white text-sm
             outline-none border-none
