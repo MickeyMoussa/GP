@@ -14,7 +14,7 @@ export default function SubmitButton({ children, disabled = false }: Props) {
       type="submit"
       disabled={disabled}
       className={clsx(
-        "relative overflow-hidden h-14 w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-sm font-semibold text-white mt-4",
+        "relative overflow-hidden h-14 w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-500 text-sm font-semibold text-white mt-4",
         disabled && "opacity-60 cursor-not-allowed"
       )}
     >
@@ -34,4 +34,3 @@ export default function SubmitButton({ children, disabled = false }: Props) {
     </button>
   );
 }
-

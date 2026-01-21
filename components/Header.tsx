@@ -320,6 +320,9 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrError, setQrError] = useState('');
   const [profileTab, setProfileTab] = useState<'profile' | 'friends'>('profile');
+  const [eventRegistrationStatus, setEventRegistrationStatus] = useState<
+    'unknown' | 'registered' | 'missing' | 'error'
+  >('unknown');
   const [friendsStatus, setFriendsStatus] = useState<'idle' | 'loading' | 'saving' | 'success' | 'error'>('idle');
   const [friendsFeedback, setFriendsFeedback] = useState('');
   const [friendEmailInput, setFriendEmailInput] = useState('');
@@ -528,6 +531,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       ? 'هل حضرت النسخة الأولى من Gaming+؟'
       : 'Did you attend the first Gaming+ edition?';
   const signInSubmitLabel = language === 'ar' ? 'تسجيل الدخول' : 'Sign in';
+  const eventRegistrationLabel =
+    language === 'ar' ? 'التسجيل في الفعالية' : 'Register for the event';
   const createSubmitLabel = language === 'ar' ? 'إنشاء حساب' : 'Create account';
   const loadingLabel = language === 'ar' ? 'جارٍ الإرسال...' : 'Sending link...';
   const signInHelperText =
@@ -546,12 +551,16 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       : 'Could not sign in. Check the email and try again.';
   const signInNotRegisteredMessage =
     language === 'ar' ? 'البريد الإلكتروني غير مسجل.' : 'Email is not registered.';
+  const eventRegistrationMissingTitle =
+    language === 'ar'
+      ? 'لم تسجل في الفعالية بعد.'
+      : 'You have not registered for the event.';
+  const eventRegistrationMissingCta =
+    language === 'ar' ? 'سجل الآن' : 'Register now';
   const createErrorMessage =
     language === 'ar'
       ? 'تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.'
       : 'Could not create the account. Check the details and try again.';
-  const toggleSignInLabel = language === 'ar' ? 'تسجيل الدخول' : 'Sign in';
-  const toggleCreateLabel = language === 'ar' ? 'إنشاء حساب' : 'Create account';
   const isSignIn = view === 'sign-in';
   const isProfile = view === 'profile';
   const ageOptions = [
@@ -943,6 +952,49 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       isCancelled = true;
     };
   }, [fetchGamerType, isOpen, profile?.email, profile?.gamerType]);
+
+  useEffect(() => {
+    if (!isOpen || !profile?.email || view !== 'profile' || profileTab !== 'profile') return;
+    let isCancelled = false;
+
+    const refreshEventRegistration = async () => {
+      setEventRegistrationStatus('unknown');
+      try {
+        const supabase = await getSupabaseClient();
+        const { data, error } = await supabase
+          .from('visitors')
+          .select('attending_days,heard_from')
+          .eq('email', profile.email)
+          .limit(1);
+
+        if (isCancelled) return;
+        if (error) {
+          setEventRegistrationStatus('error');
+          return;
+        }
+
+        const record = data?.[0];
+        const attendingDays = record?.attending_days ?? null;
+        const heardFrom = record?.heard_from ?? null;
+        const hasDays = Array.isArray(attendingDays)
+          ? attendingDays.length > 0
+          : Boolean(attendingDays);
+        const isRegistered = hasDays || Boolean(heardFrom);
+        setEventRegistrationStatus(isRegistered ? 'registered' : 'missing');
+      } catch (err) {
+        if (!isCancelled) {
+          console.error('Failed to fetch event registration status', err);
+          setEventRegistrationStatus('error');
+        }
+      }
+    };
+
+    refreshEventRegistration();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isOpen, profile?.email, profileTab, view]);
 
   const resolveProfileVisitorId = useCallback(async (): Promise<number | null> => {
     if (!profile?.email) return null;
@@ -2176,31 +2228,6 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                       </button>
                     </div>
 
-                    {!isProfile ? (
-                      <div className="mt-6 grid grid-cols-2 gap-2 rounded-full bg-white/5 p-1">
-                        <button
-                          type="button"
-                          onClick={() => setView('sign-in')}
-                          aria-pressed={isSignIn}
-                          className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
-                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                          } ${isSignIn ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
-                        >
-                          {toggleSignInLabel}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setView('create')}
-                          aria-pressed={!isSignIn}
-                          className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
-                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                          } ${!isSignIn ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
-                        >
-                          {toggleCreateLabel}
-                        </button>
-                      </div>
-                    ) : null}
-
                     <form
                       className={`mt-6 space-y-4 ${isSignIn ? '' : 'hidden'}`}
                       onSubmit={handleSignInSubmit}
@@ -2271,6 +2298,15 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                         >
                           {signInStatus === 'loading' ? loadingLabel : signInSubmitLabel}
                         </button>
+                        <Link
+                          href="/event-registration"
+                          onClick={handleClose}
+                          className={`inline-flex w-full items-center justify-center rounded-full border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white/80 transition hover:border-white/30 hover:bg-white/10 hover:text-white ${
+                            language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                          }`}
+                        >
+                          {eventRegistrationLabel}
+                        </Link>
                       </form>
                     <form
                       className={`mt-6 space-y-4 ${view === 'create' ? '' : 'hidden'}`}
@@ -2537,6 +2573,27 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
                         {profileTab === 'profile' ? (
                           <div className="space-y-4">
+                            {eventRegistrationStatus === 'missing' ? (
+                              <div className="rounded-2xl border border-primary-pink/30 bg-primary-pink/10 p-4 shadow-[0_18px_40px_-30px_rgba(236,1,68,0.45)]">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                  <p className="text-sm text-white/85">{eventRegistrationMissingTitle}</p>
+                                  <Link
+                                    href="/event-registration"
+                                    onClick={handleClose}
+                                    className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                    } hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
+                                    style={{
+                                      background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                      border: '1px solid rgba(255,255,255,0.22)',
+                                      boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                    }}
+                                  >
+                                    {eventRegistrationMissingCta}
+                                  </Link>
+                                </div>
+                              </div>
+                            ) : null}
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                               <p className="text-xs text-white/60">{fullNameLabel}</p>
                               <p className="mt-1 text-sm text-white">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Track } from "@/components/types/Track";
 
@@ -8,14 +8,33 @@ type Props = {
   items: Track[];
   name: string;
   onChange?: (ids: string[]) => void;
+  label?: string;
+  required?: boolean;
+  labelClassName?: string;
+  gridClassName?: string;
+  itemClassName?: string;
+  activeClassName?: string;
+  inactiveClassName?: string;
+  iconClassName?: string;
+  nameClassName?: string;
 };
 
 export default function HackathonPicker({
   items,
   name,
   onChange,
+  label,
+  required = true,
+  labelClassName,
+  gridClassName,
+  itemClassName,
+  activeClassName,
+  inactiveClassName,
+  iconClassName,
+  nameClassName,
 }: Props) {
   const [selected, setSelected] = useState<string[]>([]);
+  const onChangeRef = useRef(onChange);
 
   const toggleSelect = (id: string) => {
     setSelected((prev) =>
@@ -26,14 +45,18 @@ export default function HackathonPicker({
   };
 
   useEffect(() => {
-    onChange?.(selected);
-  }, [selected, onChange]);
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    onChangeRef.current?.(selected);
+  }, [selected]);
 
   return (
     <section className="space-y-4">
-      <p className="text-sm text-white/70">
-        Choose the competition
-        <span className="text-red-500 ml-1">*</span>
+      <p className={clsx("text-sm text-white/70", labelClassName)}>
+        {label ?? "Choose the competition"}
+        {required && <span className="text-red-500 ml-1">*</span>}
       </p>
 
       {/* hidden inputs */}
@@ -41,9 +64,24 @@ export default function HackathonPicker({
         <input key={id} type="hidden" name={name} value={id} />
       ))}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      <div className={clsx("grid grid-cols-2 sm:grid-cols-3 gap-4", gridClassName)}>
         {items.map((item) => {
           const isActive = selected.includes(item.id);
+
+          const activeClasses =
+            activeClassName ??
+            `
+                    border-fuchsia-500
+                    bg-fuchsia-500/10
+                    ring-2 ring-fuchsia-500/40
+                  `;
+          const inactiveClasses =
+            inactiveClassName ??
+            `
+                    border-white/10
+                    hover:border-white/30
+                    hover:bg-white/5
+                  `;
 
           return (
             <button
@@ -57,21 +95,12 @@ export default function HackathonPicker({
                 text-sm transition-all duration-300
                 border
                 `,
-                isActive
-                  ? `
-                    border-fuchsia-500
-                    bg-fuchsia-500/10
-                    ring-2 ring-fuchsia-500/40
-                  `
-                  : `
-                    border-white/10
-                    hover:border-white/30
-                    hover:bg-white/5
-                  `
+                itemClassName,
+                isActive ? activeClasses : inactiveClasses
               )}
             >
-              <span className="text-2xl">{item.icon}</span>
-              <span className="text-white/80 text-center">
+              <span className={clsx("text-2xl", iconClassName)}>{item.icon}</span>
+              <span className={clsx("text-white/80 text-center", nameClassName)}>
                 {item.name}
               </span>
             </button>
