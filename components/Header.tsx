@@ -557,6 +557,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       : 'You have not registered for the event.';
   const eventRegistrationMissingCta =
     language === 'ar' ? 'سجل الآن' : 'Register now';
+  const eventTicketsLabel =
+    language === 'ar' ? 'تذاكر الفعالية' : 'Event tickets';
+  const eventTicketsCta =
+    language === 'ar' ? 'عرض التذاكر' : 'View tickets';
   const createErrorMessage =
     language === 'ar'
       ? 'تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.'
@@ -2603,6 +2607,25 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                               <p className="text-xs text-white/60">{emailLabel}</p>
                               <p className="mt-1 text-sm text-white">{profile?.email || '--'}</p>
+                            </div>
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                <p className="text-sm text-white/80">{eventTicketsLabel}</p>
+                                <Link
+                                  href="/event-registration/tickets"
+                                  onClick={handleClose}
+                                  className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                  } hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
+                                  style={{
+                                    background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                    border: '1px solid rgba(255,255,255,0.22)',
+                                    boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                  }}
+                                >
+                                  {eventTicketsCta}
+                                </Link>
+                              </div>
                             </div>
                             {hasMemberBadge ? (
                               <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 via-white/5 to-transparent p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]">

@@ -133,15 +133,15 @@ export const translations: Translations = {  // Navigation
     en: 'Gaming Plus'
   },
   'hero.subtitle': {
-    ar: 'هنا تلتقي الاساطير',
+    ar: 'هنا تولد الأساطير',
     en: 'Where Legends Spawn'
   },
   'hero.description': {
-    ar: 'الحدث الاحترافي الأبرز من نوعه في المملكة لتطوير مهارات صناعة وتطوير الألعاب',
+    ar: 'أقوى فعالية احترافية في السعودية لتطوير مهارات صناعة الألعاب',
     en: 'The premier professional event of its kind in the Kingdom for developing gaming industry skills'
   },
   'hero.discoverMore': {
-    ar: 'اكتشف المزيد',
+    ar: 'اعرف أكثر',
     en: 'Discover More'
   },
   // About Section
@@ -530,9 +530,9 @@ export const translations: Translations = {  // Navigation
   },
 
   // Countdown
-  'countdown.title': { ar: 'العد التنازلي للحدث', en: 'Event Countdown' },
+  'countdown.title': { ar: 'كم باقي على الفعالية؟', en: 'Event Countdown' },
   'countdown.days':  { ar: 'يوم',                 en: 'Day' },
-  'countdown.hours': { ar: 'ساعه',                en: 'Hour' },
+  'countdown.hours': { ar: 'ساعة',                en: 'Hour' },
   'countdown.mins':  { ar: 'دقيقة',               en: 'Minute' },
 
   // Hackathon Page
@@ -654,9 +654,9 @@ export const translations: Translations = {  // Navigation
     en: 'Industry judges evaluate impact, speed of execution, and post-event vision.'
   },
   'hackathonBrief.focusAreas': { ar: 'محاور التركيز', en: 'Focus areas' },
-  'hackathonBrief.focus1': { ar: 'تحويل الأفكار إلى مشاريع قابلة للنمو', en: 'Transform ideas into scalable projects' },
-  'hackathonBrief.focus2': { ar: 'إرشاد مكثف من خبراء ورياديين', en: 'Intensive mentorship from experts and entrepreneurs' },
-  'hackathonBrief.focus3': { ar: 'عرض المشاريع أمام محكّمين ومستثمرين', en: 'Present projects to judges and investors' },
+  'hackathonBrief.focus1': { ar: 'نحوّل الأفكار لمشاريع تكبر', en: 'Transform ideas into scalable projects' },
+  'hackathonBrief.focus2': { ar: 'إرشاد قوي من خبراء وروّاد أعمال', en: 'Intensive mentorship from experts and entrepreneurs' },
+  'hackathonBrief.focus3': { ar: 'تعرض مشروعك قدّام المحكّمين والمستثمرين', en: 'Present projects to judges and investors' },
   'hackathonBrief.stats.days': { ar: '31 - 29 يناير', en: '31 - 29 Jan' },
   'hackathonBrief.stats.experts': { ar: 'العديد من المرشدين والمحكمين', en: 'Many mentors & judges' },
   'hackathonBrief.stats.teams': { ar: 'حتى 30 فريقاً', en: 'Up to 30 teams' },
@@ -676,10 +676,10 @@ export const translations: Translations = {  // Navigation
 
   'hackathonIntro.briefTitle': { ar: 'هاكاثون ريادة الأعمال', en: 'Entrepreneurship Hackathon' },
   'hackathonIntro.briefBody': {
-    ar: 'تجربة تنافسية تركّز على ابتكار حلول وتحويلها إلى نماذج أعمال حقيقية، عبر مسارات ريادة الأعمال، التسويق والربح، والذكاء الاصطناعي مع البيانات، بإشراف خبراء وتحكيم متخصص.\n29–31 يناير | جامعة الملك فهد للبترول والمعادن',
+    ar: 'تجربة منافسة تركّز على ابتكار حلول وتحويلها لنماذج أعمال حقيقية، عبر مسارات ريادة الأعمال والتسويق والربح والذكاء الاصطناعي مع البيانات، مع خبراء وتحكيم متخصص.\n29–31 يناير | جامعة الملك فهد للبترول والمعادن',
     en: 'A competitive experience focused on creating solutions and turning them into real business models, through entrepreneurship, marketing & monetization, and AI with data tracks, supervised by experts and specialized judges.\n29–31 Jan | KFUPM'
   },
-  'hackathonIntro.briefButton': { ar: 'اقرأ الملخص الكامل', en: 'Read full brief' },
+  'hackathonIntro.briefButton': { ar: 'شوف الملخص كامل', en: 'Read full brief' },
 
   'hackathon.standOut': { ar: 'وش يخليك تتميز؟', en: 'What helps you stand out' },
   'hackathon.standOut1': { ar: 'نماذج جاهزة للتشغيل أحسن من الشرائح، ورّنا تفاعلات حقيقية.', en: 'Ship-ready prototypes over slides; show real interactions.' },
@@ -740,8 +740,8 @@ export const translations: Translations = {  // Navigation
    // Global Game Jam Registration
    'ggj.badge': { ar: 'Global Game Jam', en: 'Global Game Jam' },
    'ggj.tagline': { ar: 'انضم لأكبر حدث لتطوير الألعاب في العالم', en: 'Join the world\'s largest game development event' },
-   'ggj.title': { ar: 'سجّل في Global Game Jam', en: 'Register for Global Game Jam' },
-   'ggj.subtitle': { ar: 'شارك في تجربة تطوير ألعاب فريدة على مدار 48 ساعة. اصنع لعبة، تعلم مهارات جديدة، وكوّن صداقات دائمة.', en: 'Join a unique 48-hour game development experience. Create a game, learn new skills, and make lasting connections.' },
+   'ggj.title': { ar: 'سجّل معنا في Global Game Jam', en: 'Register for Global Game Jam' },
+   'ggj.subtitle': { ar: 'تعال جرّب تجربة تطوير ألعاب فريدة لمدة 48 ساعة. سو لعبة، تعلّم مهارات جديدة، وتعرّف على ناس جدد.', en: 'Join a unique 48-hour game development experience. Create a game, learn new skills, and make lasting connections.' },
    'ggj.moreInfo': { ar: 'معلومات إضافية عن GGJ', en: 'More about GGJ' },
    'ggj.date': { ar: 'التاريخ', en: 'Date' },
   'ggj.dateValue': { ar: '٢٦ - ٢٨ يناير', en: '26 - 28 Jan' },
@@ -776,7 +776,7 @@ export const translations: Translations = {  // Navigation
    'ggj.specializationHint': { ar: 'مثال: برمجة، تصميم، فن، صوت، إدارة مشاريع، كتابة قصص، إلخ.', en: 'Examples: Programming, Design, Art, Audio, Project Management, Storytelling, etc.' },
    'ggj.agreeTerms': { ar: 'أوافق على الشروط وسياسة الخصوصية', en: 'I agree to the terms & privacy policy' },
    'ggj.submitting': { ar: 'جاري التسجيل...', en: 'Submitting...' },
-   'ggj.register': { ar: 'سجّل الآن', en: 'Register Now' },
+   'ggj.register': { ar: 'سجّل الحين', en: 'Register Now' },
    'ggj.submitError': { ar: 'حدث خطأ، يرجى المحاولة مرة أخرى', en: 'Something went wrong, please try again' },
    'ggj.emailExists': { ar: 'هذا البريد الإلكتروني مسجّل مسبقاً', en: 'This email is already registered' },
    'ggj.successTitle': { ar: 'تم التسجيل بنجاح!', en: 'Registration Successful!' },

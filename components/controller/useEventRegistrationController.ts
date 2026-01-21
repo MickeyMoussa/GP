@@ -3,11 +3,15 @@
 import { useState } from "react";
 import { EventRegistrationService } from "@/components/services/EventRegistrationService";
 import { EventRegistrationData } from "@/components/repository/EventRegistrationDbRepository";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function useEventRegistrationController() {
+  const { language } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const submitErrorMessage =
+    language === "ar" ? "تعذر إرسال تسجيل الفعالية." : "Failed to submit event registration";
 
   const service = new EventRegistrationService();
 
@@ -21,7 +25,7 @@ export function useEventRegistrationController() {
 
       setSuccess(true);
     } catch {
-      setError("Failed to submit event registration");
+      setError(submitErrorMessage);
     } finally {
       setLoading(false);
     }

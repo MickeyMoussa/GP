@@ -9,6 +9,7 @@ import HackathonPicker from "@/components/HackathonPicker";
 import { EVENT_DATES } from "@/components/constants/eventDates";
 import type { EventRegistrationData } from "@/components/repository/EventRegistrationDbRepository";
 import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/hooks/useLanguage";
 
 type Props = {
   onSubmit: (data: EventRegistrationData) => void;
@@ -36,34 +37,67 @@ type Option = {
   label: string;
 };
 
-const AGE_OPTIONS: Option[] = [
-  { value: "under_18", label: "Under 18" },
-  { value: "18_30", label: "18 to 30" },
-  { value: "above_30", label: "Above 30" },
-];
+const AGE_OPTIONS = {
+  en: [
+    { value: "under_18", label: "Under 18" },
+    { value: "18_30", label: "18 to 30" },
+    { value: "above_30", label: "Above 30" },
+  ],
+  ar: [
+    { value: "under_18", label: "أقل من 18" },
+    { value: "18_30", label: "18 إلى 30" },
+    { value: "above_30", label: "أكثر من 30" },
+  ],
+};
 
-const STUDY_OPTIONS: Option[] = [
-  { value: "kfupm_student", label: "KFUPM student" },
-  { value: "school_student", label: "School student" },
-  { value: "non_kfupm_student", label: "Non-KFUPM student" },
-  { value: "non_student", label: "Non-student" },
-  { value: "faculty_family", label: "Faculty and their family" },
-  { value: "other", label: "Other" },
-];
+const STUDY_OPTIONS = {
+  en: [
+    { value: "kfupm_student", label: "KFUPM student" },
+    { value: "school_student", label: "School student" },
+    { value: "non_kfupm_student", label: "Non-KFUPM student" },
+    { value: "non_student", label: "Non-student" },
+    { value: "faculty_family", label: "Faculty and their family" },
+    { value: "other", label: "Other" },
+  ],
+  ar: [
+    { value: "kfupm_student", label: "طالب في جامعة الملك فهد" },
+    { value: "school_student", label: "طالب مدرسة" },
+    { value: "non_kfupm_student", label: "طالب غير تابع لجامعة الملك فهد" },
+    { value: "non_student", label: "غير طالب" },
+    { value: "faculty_family", label: "هيئة التدريس وعائلاتهم" },
+    { value: "other", label: "أخرى" },
+  ],
+};
 
-const ATTENDED_OPTIONS: Option[] = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" },
-];
+const ATTENDED_OPTIONS = {
+  en: [
+    { value: "yes", label: "Yes" },
+    { value: "no", label: "No" },
+  ],
+  ar: [
+    { value: "yes", label: "نعم" },
+    { value: "no", label: "لا" },
+  ],
+};
 
-const HEARD_FROM_OPTIONS: Option[] = [
-  { value: "email", label: "Email" },
-  { value: "friend", label: "Friend" },
-  { value: "social_media", label: "Social media" },
-  { value: "posters", label: "Posters" },
-  { value: "past_gaming_plus", label: "Past Gaming Plus" },
-  { value: "other", label: "Other" },
-];
+const HEARD_FROM_OPTIONS = {
+  en: [
+    { value: "email", label: "Email" },
+    { value: "friend", label: "Friend" },
+    { value: "social_media", label: "Social media" },
+    { value: "posters", label: "Posters" },
+    { value: "past_gaming_plus", label: "Past Gaming Plus" },
+    { value: "other", label: "Other" },
+  ],
+  ar: [
+    { value: "email", label: "البريد الإلكتروني" },
+    { value: "friend", label: "صديق" },
+    { value: "social_media", label: "وسائل التواصل الاجتماعي" },
+    { value: "posters", label: "الملصقات" },
+    { value: "past_gaming_plus", label: "قيمنق+ سابقًا" },
+    { value: "other", label: "أخرى" },
+  ],
+};
 
 const ACCOUNT_FIELD_NAMES = new Set([
   "firstName",
@@ -124,6 +158,142 @@ export default function EventRegistrationForm({
   });
   const [accountProfile, setAccountProfile] = useState<AccountProfile | null>(null);
 
+  const { language } = useLanguage();
+  const isArabic = language === "ar";
+  const typographyClass = isArabic ? "font-arabic" : "font-sinter";
+  const eventDates = isArabic
+    ? EVENT_DATES.map((date) => ({ ...date, name: "يونيو" }))
+    : EVENT_DATES;
+  const ageOptions = isArabic ? AGE_OPTIONS.ar : AGE_OPTIONS.en;
+  const studyOptions = isArabic ? STUDY_OPTIONS.ar : STUDY_OPTIONS.en;
+  const attendedOptions = isArabic ? ATTENDED_OPTIONS.ar : ATTENDED_OPTIONS.en;
+  const heardFromOptions = isArabic ? HEARD_FROM_OPTIONS.ar : HEARD_FROM_OPTIONS.en;
+  const genderOptions = isArabic
+    ? [
+        { value: "male", label: "ذكر" },
+        { value: "female", label: "أنثى" },
+      ]
+    : [
+        { value: "male", label: "Male" },
+        { value: "female", label: "Female" },
+      ];
+  const copy = isArabic
+    ? {
+        accountPromptTitle: "هل لديك حساب قيمنق+؟",
+        accountPromptBody: "سجّل الدخول لاستخدام بياناتك المحفوظة وإكمال التسجيل بشكل أسرع.",
+        accountPromptCta: "إذا كان لديك حساب، سجّل الدخول",
+        badge: "فعالية قيمنق+",
+        title: "سجّل في الفعالية",
+        intro:
+          "عرّفنا عليك شوي، وحدد الأيام اللي بتجي فيها، وقل لنا كيف سمعت عن الفعالية. مكانك محجوز.",
+        dateRange: "28-31 يونيو",
+        daysCount: "4 أيام",
+        eventWindow: "فترة الفعالية",
+        selectEveryDay: "اختر كل يوم تخطط لحضوره.",
+        selectedCountSuffix: "مختارة",
+        signedIn: "تم تسجيل الدخول",
+        accountDetails: "بيانات الحساب",
+        accountDetailsBody:
+          "هذه الأسئلة مطابقة لنموذج حساب Gaming+. بعد التسجيل سيكون لديك حساب جاهز.",
+        registrationProgress: "تقدم التسجيل",
+        accountDetailsShort: "بيانات الحساب",
+        ready: "جاهز",
+        required: "مطلوب",
+        addAccountInfo: "أضف بيانات حسابك",
+        eventPreferences: "تفضيلات الفعالية",
+        pickDaysAndSource: "اختر الأيام والمصدر",
+        selectedDays: "الأيام المختارة",
+        heardFrom: "مصدر المعرفة",
+        step1: "الخطوة 1",
+        createAccount: "أنشئ حسابك",
+        firstName: "الاسم الأول",
+        lastName: "اسم العائلة",
+        emailAddress: "البريد الإلكتروني",
+        emailPlaceholder: "name@example.com",
+        gender: "الجنس",
+        ageRange: "الفئة العمرية",
+        select: "اختر",
+        studyStatus: "الحالة الدراسية",
+        attendedQuestion: "هل حضرت النسخة الأولى من Gaming+؟",
+        step2: "الخطوة 2",
+        daySelection: "اختيار الأيام",
+        selectDays: "اختر الأيام التي ستحضرها",
+        heardQuestion: "كيف سمعت عن الفعالية؟",
+        submit: "تسجيل",
+        submitting: "جارٍ الإرسال...",
+        successTitle: "تم التسجيل بنجاح",
+        successBody: "تم استلام تسجيلك. سجّل دخولك عشان تشوف تذكرتك.",
+        registerAnother: "تسجيل مشارك آخر",
+        chooseDays: "اختر الأيام",
+        chooseSource: "اختر المصدر",
+        allDays: `كل ${eventDates.length} أيام`,
+        errorDay: "يرجى اختيار يوم واحد على الأقل.",
+        errorHeard: "يرجى اختيار كيف سمعت عن الفعالية.",
+        errorGender: "يرجى اختيار الجنس.",
+        errorRequired: "يرجى إكمال الحقول المطلوبة.",
+        errorEmailRequired: "البريد الإلكتروني مطلوب.",
+        errorEmailVerify: "تعذر التحقق من البريد الإلكتروني. حاول مرة أخرى.",
+        errorEmailUsed: "البريد الإلكتروني مرتبط بحساب. سجّل الدخول.",
+      }
+    : {
+        accountPromptTitle: "Already have a Gaming+ account?",
+        accountPromptBody:
+          "Sign in to use your saved details and complete registration faster.",
+        accountPromptCta: "If you have an account, sign in",
+        badge: "Gaming+ Event",
+        title: "Event Registration",
+        intro:
+          "Tell us a bit about you, pick the days you will attend, and let us know how you discovered the event. We will keep your spot ready.",
+        dateRange: "Jun 28-31",
+        daysCount: "4 days",
+        eventWindow: "Event window",
+        selectEveryDay: "Select every day you plan to attend.",
+        selectedCountSuffix: "selected",
+        signedIn: "Signed in",
+        accountDetails: "Account details",
+        accountDetailsBody:
+          "These questions match the Gaming+ account form. Once you register, you will have an account ready.",
+        registrationProgress: "Registration progress",
+        accountDetailsShort: "Account details",
+        ready: "Ready",
+        required: "Required",
+        addAccountInfo: "Add your account info",
+        eventPreferences: "Event preferences",
+        pickDaysAndSource: "Pick your days and source",
+        selectedDays: "Selected days",
+        heardFrom: "Heard from",
+        step1: "Step 1",
+        createAccount: "Create your account",
+        firstName: "First name",
+        lastName: "Last name",
+        emailAddress: "Email address",
+        emailPlaceholder: "name@example.com",
+        gender: "Gender",
+        ageRange: "Age range",
+        select: "Select",
+        studyStatus: "Study status",
+        attendedQuestion: "Did you attend the first Gaming+ edition?",
+        step2: "Step 2",
+        daySelection: "Day selection",
+        selectDays: "Select the days you will attend",
+        heardQuestion: "Where did you hear about the event?",
+        submit: "Register",
+        submitting: "Submitting...",
+        successTitle: "Registration successful",
+        successBody: "We received your registration. Sign in to view your ticket.",
+        registerAnother: "Register another attendee",
+        chooseDays: "Choose days",
+        chooseSource: "Choose a source",
+        allDays: `All ${eventDates.length} days`,
+        errorDay: "Please select at least one day.",
+        errorHeard: "Please choose how you heard about the event.",
+        errorGender: "Please select a gender.",
+        errorRequired: "Please complete the required fields.",
+        errorEmailRequired: "Email is required.",
+        errorEmailVerify: "Unable to verify email. Please try again.",
+        errorEmailUsed: "Email is used to an account. Sign in.",
+      };
+
   const isSignedIn = Boolean(accountProfile?.email);
   const displayName = accountProfile?.fullName || accountProfile?.email || "";
   const accountFieldValues = [
@@ -157,17 +327,21 @@ export default function EventRegistrationForm({
   const progressPercent = progressTotalCount
     ? Math.round((progressCompletedCount / progressTotalCount) * 100)
     : 0;
-  const selectedDateLabels = EVENT_DATES.filter((date) => selectedDates.includes(date.id)).map(
-    (date) => `${date.icon} ${date.name}`
-  );
+  const selectedDateLabels = eventDates
+    .filter((date) => selectedDates.includes(date.id))
+    .map((date) => `${date.icon} ${date.name}`);
   const selectedDateSummary =
     selectedDateLabels.length === 0
-      ? "Choose days"
-      : selectedDateLabels.length === EVENT_DATES.length
-      ? "All 4 days"
-      : selectedDateLabels.join(", ");
+      ? copy.chooseDays
+      : selectedDateLabels.length === eventDates.length
+      ? copy.allDays
+      : selectedDateLabels.join(isArabic ? "، " : ", ");
   const heardFromLabel =
-    HEARD_FROM_OPTIONS.find((option) => option.value === heardFrom)?.label ?? "Choose a source";
+    heardFromOptions.find((option) => option.value === heardFrom)?.label ??
+    copy.chooseSource;
+  const progressPercentLabel = isArabic
+    ? `جاهزية ${progressPercent}%`
+    : `${progressPercent}% ready`;
 
   const loadAccountProfile = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -217,7 +391,10 @@ export default function EventRegistrationForm({
   }, []);
 
   const handleFormChange = useCallback((event: ChangeEvent<HTMLFormElement>) => {
-    const target = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    const target = event.target as EventTarget | null;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) {
+      return;
+    }
     if (!ACCOUNT_FIELD_NAMES.has(target.name)) return;
     const field = target.name as keyof AccountInputs;
     setAccountInputs((prev) => ({ ...prev, [field]: target.value }));
@@ -234,20 +411,20 @@ export default function EventRegistrationForm({
     } = {};
 
     if (selectedDates.length === 0) {
-      nextErrors.dates = "Please select at least one day.";
+      nextErrors.dates = copy.errorDay;
     }
 
     if (!heardFrom) {
-      nextErrors.heardFrom = "Please choose how you heard about the event.";
+      nextErrors.heardFrom = copy.errorHeard;
     }
 
     if (!isSignedIn && !gender) {
-      nextErrors.gender = "Please select a gender.";
+      nextErrors.gender = copy.errorGender;
     }
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
-      setLocalError("Please complete the required fields.");
+      setLocalError(copy.errorRequired);
       return;
     }
 
@@ -267,14 +444,14 @@ export default function EventRegistrationForm({
       : String(formData.get("email") || "");
 
     if (!email) {
-      setLocalError("Email is required.");
+      setLocalError(copy.errorEmailRequired);
       return;
     }
 
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail) {
-      setLocalError("Email is required.");
+      setLocalError(copy.errorEmailRequired);
       return;
     }
 
@@ -286,12 +463,12 @@ export default function EventRegistrationForm({
         .limit(1);
 
       if (emailError) {
-        setLocalError("Unable to verify email. Please try again.");
+        setLocalError(copy.errorEmailVerify);
         return;
       }
 
       if (data && data.length > 0) {
-        setLocalError("Email is used to an account. Sign in.");
+        setLocalError(copy.errorEmailUsed);
         return;
       }
     }
@@ -319,8 +496,9 @@ export default function EventRegistrationForm({
 
   return (
     <main
-      className="relative min-h-screen overflow-hidden text-white bg-subtle-glow"
+      className={`relative min-h-screen overflow-hidden text-white bg-subtle-glow ${typographyClass}`}
       style={rootStyle}
+      dir={isArabic ? "rtl" : "ltr"}
     >
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <div className="absolute inset-0 z-0 bg-[radial-gradient(1200px_circle_at_20%_10%,rgba(236,1,68,0.2),transparent_60%),radial-gradient(1000px_circle_at_85%_80%,rgba(203,1,182,0.18),transparent_55%)]" />
@@ -333,9 +511,11 @@ export default function EventRegistrationForm({
           <div className="mb-8 rounded-[24px] border border-white/10 bg-gradient-to-br from-[#24101d]/95 via-[#160b14]/98 to-[#0f070d]/98 p-5 shadow-[0_24px_70px_-50px_rgba(236,1,68,0.35)]">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-white/60">Already have a Gaming+ account?</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/60">
+                  {copy.accountPromptTitle}
+                </p>
                 <p className="mt-2 text-sm text-white/75">
-                  Sign in to use your saved details and complete registration faster.
+                  {copy.accountPromptBody}
                 </p>
               </div>
               <button
@@ -343,7 +523,7 @@ export default function EventRegistrationForm({
                 onClick={openAccountModal}
                 className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/10 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:border-white/30 hover:bg-white/20"
               >
-                If you have an account, sign in
+                {copy.accountPromptCta}
               </button>
             </div>
           </div>
@@ -362,34 +542,39 @@ export default function EventRegistrationForm({
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
               <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[11px] uppercase tracking-[0.25em] text-white/70">
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-                Gaming+ Event
+                {copy.badge}
               </div>
 
               <h1
                 className="mt-4 text-3xl font-bold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-[var(--accent)] md:text-4xl"
-                style={{ fontFamily: "var(--font-gaming)" }}
+                style={isArabic ? undefined : { fontFamily: "var(--font-gaming)" }}
               >
-                Event Registration
+                {copy.title}
               </h1>
 
               <p className="mt-4 text-sm text-white/70 md:text-base">
-                Tell us a bit about you, pick the days you will attend, and let us know how you
-                discovered the event. We will keep your spot ready.
+                {copy.intro}
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.2em] text-white/60">
-                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1">Jun 28-31</span>
-                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1">4 days</span>
+                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1">
+                  {copy.dateRange}
+                </span>
+                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1">
+                  {copy.daysCount}
+                </span>
               </div>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <div className="relative rounded-2xl border border-white/10 bg-gradient-to-br from-[#24101d]/90 via-[#150a13]/95 to-[#0f070d]/95 p-4 shadow-[0_20px_70px_-50px_rgba(236,1,68,0.35)]">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
-              <p className="text-xs uppercase tracking-[0.2em] text-white/60">Event window</p>
+              <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/35 to-transparent" />
+              <p className="text-xs uppercase tracking-[0.2em] text-white/60">
+                {copy.eventWindow}
+              </p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
-                {EVENT_DATES.map((date) => (
+                {eventDates.map((date) => (
                   <div
                     key={date.id}
                     className="flex items-center justify-between rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs font-semibold text-white/80"
@@ -402,27 +587,30 @@ export default function EventRegistrationForm({
                 ))}
               </div>
               <div className="mt-4 flex items-center justify-between text-xs text-white/60">
-                <span>Select every day you plan to attend.</span>
+                <span>{copy.selectEveryDay}</span>
                 <span className="rounded-full border border-white/10 bg-black/40 px-2 py-1 text-[11px] font-semibold text-white/70">
-                  {selectedDates.length}/{EVENT_DATES.length} selected
+                  {selectedDates.length}/{eventDates.length} {copy.selectedCountSuffix}
                 </span>
               </div>
             </div>
 
             {isSignedIn ? (
               <div className="relative rounded-2xl border border-white/10 bg-gradient-to-br from-[#24101d]/90 via-[#150a13]/95 to-[#0f070d]/95 p-4 shadow-[0_20px_70px_-50px_rgba(236,1,68,0.35)]">
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
-                <p className="text-xs uppercase tracking-[0.2em] text-white/60">Signed in</p>
+                <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/35 to-transparent" />
+                <p className="text-xs uppercase tracking-[0.2em] text-white/60">
+                  {copy.signedIn}
+                </p>
                 <p className="mt-2 text-sm font-semibold text-white">{displayName}</p>
                 <p className="text-xs text-white/60">{accountProfile?.email}</p>
               </div>
             ) : (
               <div className="relative rounded-2xl border border-white/10 bg-gradient-to-br from-[#24101d]/90 via-[#150a13]/95 to-[#0f070d]/95 p-4 shadow-[0_20px_70px_-50px_rgba(236,1,68,0.35)]">
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ec0144]/70 via-[#cb01b6]/60 to-transparent" />
-                <p className="text-xs uppercase tracking-[0.2em] text-white/60">Account details</p>
+                <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/35 to-transparent" />
+                <p className="text-xs uppercase tracking-[0.2em] text-white/60">
+                  {copy.accountDetails}
+                </p>
                 <p className="mt-2 text-sm text-white/70">
-                  These questions match the Gaming+ account form. Once you register, you will
-                  have an account ready.
+                  {copy.accountDetailsBody}
                 </p>
               </div>
             )}
@@ -464,8 +652,10 @@ export default function EventRegistrationForm({
               <div className="space-y-6">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                   <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-white/60">
-                    <span>Registration progress</span>
-                    <span className="text-[11px] font-semibold text-white/70">{progressPercent}% ready</span>
+                    <span>{copy.registrationProgress}</span>
+                    <span className="text-[11px] font-semibold text-white/70">
+                      {progressPercentLabel}
+                    </span>
                   </div>
                   <div className="mt-3 h-2 rounded-full bg-white/10">
                     <div
@@ -479,88 +669,91 @@ export default function EventRegistrationForm({
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
                       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-white/50">
-                        <span>Account details</span>
+                        <span>{copy.accountDetailsShort}</span>
                         <span className={stepOneComplete ? "text-emerald-200" : "text-white/50"}>
-                          {stepOneComplete ? "Ready" : "Required"}
+                          {stepOneComplete ? copy.ready : copy.required}
                         </span>
                       </div>
                       <p className="mt-2 text-xs text-white/70">
-                        {isSignedIn ? "Signed in" : "Add your account info"}
+                        {isSignedIn ? copy.signedIn : copy.addAccountInfo}
                       </p>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
                       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-white/50">
-                        <span>Event preferences</span>
+                        <span>{copy.eventPreferences}</span>
                         <span className={stepTwoComplete ? "text-emerald-200" : "text-white/50"}>
-                          {stepTwoComplete ? "Ready" : "Required"}
+                          {stepTwoComplete ? copy.ready : copy.required}
                         </span>
                       </div>
-                      <p className="mt-2 text-xs text-white/70">Pick your days and source</p>
+                      <p className="mt-2 text-xs text-white/70">{copy.pickDaysAndSource}</p>
                     </div>
                   </div>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">Selected days</p>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">
+                        {copy.selectedDays}
+                      </p>
                       <p className="mt-2 text-xs font-semibold text-white/80">{selectedDateSummary}</p>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">Heard from</p>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">
+                        {copy.heardFrom}
+                      </p>
                       <p className="mt-2 text-xs font-semibold text-white/80">{heardFromLabel}</p>
                     </div>
                   </div>
                 </div>
-            {(error || localError) && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-                {localError || error}
-              </div>
-            )}
-
-            {!isSignedIn && (
-              <section
-                className="space-y-6 rounded-2xl border p-6 backdrop-blur-xl"
-                style={{
-                  background: "var(--panel)",
-                  borderColor: "var(--panel-border)",
-                }}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/40 text-sm font-semibold text-white/80">
-                      01
-                    </span>
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-white/60">Step 1</p>
-                      <h2 className="text-lg font-semibold text-white">Create your account</h2>
-                    </div>
+                {(error || localError) && (
+                  <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                    {localError || error}
                   </div>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/60">
-                    Required
-                  </span>
-                </div>
+                )}
+
+                {!isSignedIn && (
+                  <section
+                    className="space-y-6 rounded-2xl border p-6 backdrop-blur-xl"
+                    style={{
+                      background: "var(--panel)",
+                      borderColor: "var(--panel-border)",
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/40 text-sm font-semibold text-white/80">
+                          01
+                        </span>
+                        <div>
+                          <p className="text-xs uppercase tracking-[0.2em] text-white/60">
+                            {copy.step1}
+                          </p>
+                          <h2 className="text-lg font-semibold text-white">{copy.createAccount}</h2>
+                        </div>
+                      </div>
+                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/60">
+                        {copy.required}
+                      </span>
+                    </div>
 
                 <div className="grid gap-6 md:grid-cols-2">
-                  <TextInput label="First name" name="firstName" required />
-                  <TextInput label="Last name" name="lastName" required />
+                  <TextInput label={copy.firstName} name="firstName" required />
+                  <TextInput label={copy.lastName} name="lastName" required />
                 </div>
 
                 <TextInput
-                  label="Email address"
+                  label={copy.emailAddress}
                   name="email"
                   type="email"
                   required
-                  placeholder="name@example.com"
+                  placeholder={copy.emailPlaceholder}
                 />
 
                 <div className="space-y-3">
                   <label className="text-xs uppercase tracking-[0.2em] text-white/60">
-                    Gender
+                    {copy.gender}
                     <span className="text-red-500 ml-1">*</span>
                   </label>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    {[
-                      { value: "male", label: "Male" },
-                      { value: "female", label: "Female" },
-                    ].map((option) => {
+                    {genderOptions.map((option) => {
                       const isActive = gender === option.value;
                       return (
                         <button
@@ -592,7 +785,7 @@ export default function EventRegistrationForm({
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className="text-xs uppercase tracking-[0.2em] text-white/60">
-                      Age range
+                      {copy.ageRange}
                       <span className="text-red-500 ml-1">*</span>
                     </label>
                     <select
@@ -600,8 +793,8 @@ export default function EventRegistrationForm({
                       required
                       className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none transition focus:border-primary-pink/60 focus:ring-2 focus:ring-primary-pink/30"
                     >
-                      <option value="">Select</option>
-                      {AGE_OPTIONS.map((option) => (
+                      <option value="">{copy.select}</option>
+                      {ageOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
@@ -611,7 +804,7 @@ export default function EventRegistrationForm({
 
                   <div className="space-y-2">
                     <label className="text-xs uppercase tracking-[0.2em] text-white/60">
-                      Study status
+                      {copy.studyStatus}
                       <span className="text-red-500 ml-1">*</span>
                     </label>
                     <select
@@ -619,8 +812,8 @@ export default function EventRegistrationForm({
                       required
                       className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none transition focus:border-primary-pink/60 focus:ring-2 focus:ring-primary-pink/30"
                     >
-                      <option value="">Select</option>
-                      {STUDY_OPTIONS.map((option) => (
+                      <option value="">{copy.select}</option>
+                      {studyOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
@@ -631,16 +824,16 @@ export default function EventRegistrationForm({
 
                 <div className="space-y-2">
                   <label className="text-xs uppercase tracking-[0.2em] text-white/60">
-                    Did you attend the first Gaming+ edition?
+                    {copy.attendedQuestion}
                     <span className="text-red-500 ml-1">*</span>
                   </label>
                   <select
                     name="attended"
                     required
-                  className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none transition focus:border-primary-pink/60 focus:ring-2 focus:ring-primary-pink/30"
+                    className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none transition focus:border-primary-pink/60 focus:ring-2 focus:ring-primary-pink/30"
                   >
-                    <option value="">Select</option>
-                    {ATTENDED_OPTIONS.map((option) => (
+                    <option value="">{copy.select}</option>
+                    {attendedOptions.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
@@ -663,31 +856,33 @@ export default function EventRegistrationForm({
                     02
                   </span>
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-white/60">Step 2</p>
-                    <h2 className="text-lg font-semibold text-white">Event preferences</h2>
+                    <p className="text-xs uppercase tracking-[0.2em] text-white/60">
+                      {copy.step2}
+                    </p>
+                    <h2 className="text-lg font-semibold text-white">{copy.eventPreferences}</h2>
                   </div>
                 </div>
                 <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/60">
-                  Required
+                  {copy.required}
                 </span>
               </div>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-white/60">
-                  <span>Day selection</span>
+                  <span>{copy.daySelection}</span>
                   <span className="rounded-full border border-primary-pink/30 bg-primary-pink/10 px-2 py-1 text-[11px] font-semibold text-white/80 shadow-[0_10px_24px_-14px_rgba(236,1,68,0.6)]">
-                    {selectedDates.length}/{EVENT_DATES.length} selected
+                    {selectedDates.length}/{eventDates.length} {copy.selectedCountSuffix}
                   </span>
                 </div>
                 <HackathonPicker
                   name="dates"
-                  items={EVENT_DATES}
+                  items={eventDates}
                   onChange={(dates) => {
                     setSelectedDates(dates);
                     setFieldErrors((prev) => ({ ...prev, dates: undefined }));
                     setLocalError(null);
                   }}
-                  label="Select the days you will attend"
+                  label={copy.selectDays}
                   labelClassName="sr-only"
                   required
                   gridClassName="grid-cols-2 sm:grid-cols-4 gap-3"
@@ -704,11 +899,11 @@ export default function EventRegistrationForm({
 
               <div className="space-y-3">
                 <label className="text-xs uppercase tracking-[0.2em] text-white/60">
-                  Where did you hear about the event?
+                  {copy.heardQuestion}
                   <span className="text-red-500 ml-1">*</span>
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {HEARD_FROM_OPTIONS.map((option) => {
+                  {heardFromOptions.map((option) => {
                     const isActive = heardFrom === option.value;
                     return (
                       <button
@@ -741,7 +936,7 @@ export default function EventRegistrationForm({
             <div className="relative">
               <div className="pointer-events-none absolute -inset-2 rounded-2xl bg-[radial-gradient(circle,rgba(236,1,68,0.35),transparent_70%)] blur-2xl" />
               <SubmitButton disabled={loading}>
-                {loading ? "Submitting..." : "Register"}
+                {loading ? copy.submitting : copy.submit}
               </SubmitButton>
             </div>
           </div>
@@ -767,19 +962,19 @@ export default function EventRegistrationForm({
             <div className="rounded-[27px] border border-white/10 bg-[#0a0a12] p-8 text-center shadow-[0_40px_120px_-60px_rgba(236,1,68,0.45)]">
               <h3
                 className="text-2xl font-semibold"
-                style={{ fontFamily: "var(--font-gaming)" }}
+                style={isArabic ? undefined : { fontFamily: "var(--font-gaming)" }}
               >
-                Registration successful
+                {copy.successTitle}
               </h3>
               <p className="mt-3 text-sm text-white/70">
-                We received your registration. Check your email for updates.
+                {copy.successBody}
               </p>
               <button
                 type="button"
                 className="mt-6 w-full rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30"
                 onClick={() => window.location.reload()}
               >
-                Register another attendee
+                {copy.registerAnother}
               </button>
             </div>
           </div>
