@@ -13,6 +13,7 @@ import { useTranslation, useLanguage } from '../hooks/useLanguage';
 import type { Member } from '@/lib/supabase';
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
+const SHOW_QUESTS = false;
 
 type GamerTypeResult = { gamerType: string | null; gamerCode: string | null };
 type LanguageKey = 'ar' | 'en';
@@ -1076,6 +1077,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   }, [profile?.email, questsErrorLabel, questsMissingIdLabel, resolveProfileVisitorId]);
 
   useEffect(() => {
+    if (!SHOW_QUESTS) return;
     if (!isOpen || !profile?.email || profileTab !== 'profile') return;
     let isCancelled = false;
 
@@ -2732,73 +2734,75 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                                 <p className="mt-2 text-xs text-white/50">{pointsLoadingLabel}</p>
                               ) : null}
                             </div>
-                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="text-xs text-white/60">{questsTitle}</p>
-                                  <p className="mt-1 text-sm text-white/80">{questsIntroLabel}</p>
+                            {SHOW_QUESTS ? (
+                              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div>
+                                    <p className="text-xs text-white/60">{questsTitle}</p>
+                                    <p className="mt-1 text-sm text-white/80">{questsIntroLabel}</p>
+                                  </div>
+                                  <span className="text-[11px] text-white/50">{questProgress.length}</span>
                                 </div>
-                                <span className="text-[11px] text-white/50">{questProgress.length}</span>
-                              </div>
-                              {questsStatus === 'error' ? (
-                                <p className="mt-2 text-xs text-red-300">{questsError || questsErrorLabel}</p>
-                              ) : null}
-                              {questTrackingNote ? (
-                                <p className="mt-2 text-xs text-white/50">{questTrackingNote}</p>
-                              ) : null}
-                              {questsStatus === 'loading' ? (
-                                <p className="mt-3 text-xs text-white/50">{questsLoadingLabel}</p>
-                              ) : questProgress.length ? (
-                                <div className="mt-3 space-y-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-                                  {questProgress.map((quest) => (
-                                    <div
-                                      key={quest.quest_id}
-                                      className="rounded-xl border border-white/10 bg-black/40 px-3 py-3"
-                                    >
-                                      <div className="flex items-start justify-between gap-3">
-                                        <div className="space-y-1">
-                                          <p className="text-sm font-semibold text-white">
-                                            {quest.quest_name}
-                                          </p>
-                                          {quest.quest_description ? (
-                                            <p className="text-xs text-white/60">
-                                              {quest.quest_description}
+                                {questsStatus === 'error' ? (
+                                  <p className="mt-2 text-xs text-red-300">{questsError || questsErrorLabel}</p>
+                                ) : null}
+                                {questTrackingNote ? (
+                                  <p className="mt-2 text-xs text-white/50">{questTrackingNote}</p>
+                                ) : null}
+                                {questsStatus === 'loading' ? (
+                                  <p className="mt-3 text-xs text-white/50">{questsLoadingLabel}</p>
+                                ) : questProgress.length ? (
+                                  <div className="mt-3 space-y-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                                    {questProgress.map((quest) => (
+                                      <div
+                                        key={quest.quest_id}
+                                        className="rounded-xl border border-white/10 bg-black/40 px-3 py-3"
+                                      >
+                                        <div className="flex items-start justify-between gap-3">
+                                          <div className="space-y-1">
+                                            <p className="text-sm font-semibold text-white">
+                                              {quest.quest_name}
                                             </p>
+                                            {quest.quest_description ? (
+                                              <p className="text-xs text-white/60">
+                                                {quest.quest_description}
+                                              </p>
+                                            ) : null}
+                                          </div>
+                                          <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                                            <span
+                                              className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
+                                                quest.isComplete
+                                                  ? 'bg-emerald-500/15 text-emerald-200'
+                                                  : 'bg-white/10 text-white/70'
+                                              }`}
+                                            >
+                                              {quest.isComplete ? questDoneLabel : questInProgressLabel}
+                                            </span>
+                                            <span className="text-[11px] text-white/60">
+                                              {questPointsLabel}: {quest.quest_points}
+                                            </span>
+                                          </div>
+                                        </div>
+                                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/60">
+                                          <span>{questProgressLabel}</span>
+                                          <span className="text-white/80">
+                                            {quest.doneCount}/{quest.requiredCount}
+                                          </span>
+                                          {quest.is_special ? (
+                                            <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/70">
+                                              {questSpecialLabel}
+                                            </span>
                                           ) : null}
                                         </div>
-                                        <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-                                          <span
-                                            className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
-                                              quest.isComplete
-                                                ? 'bg-emerald-500/15 text-emerald-200'
-                                                : 'bg-white/10 text-white/70'
-                                            }`}
-                                          >
-                                            {quest.isComplete ? questDoneLabel : questInProgressLabel}
-                                          </span>
-                                          <span className="text-[11px] text-white/60">
-                                            {questPointsLabel}: {quest.quest_points}
-                                          </span>
-                                        </div>
                                       </div>
-                                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/60">
-                                        <span>{questProgressLabel}</span>
-                                        <span className="text-white/80">
-                                          {quest.doneCount}/{quest.requiredCount}
-                                        </span>
-                                        {quest.is_special ? (
-                                          <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/70">
-                                            {questSpecialLabel}
-                                          </span>
-                                        ) : null}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="mt-3 text-xs text-white/50">{questsEmptyLabel}</p>
-                              )}
-                            </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="mt-3 text-xs text-white/50">{questsEmptyLabel}</p>
+                                )}
+                              </div>
+                            ) : null}
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                               <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
