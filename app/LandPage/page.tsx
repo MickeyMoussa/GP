@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import LandingPageClient from '../../components/LandingPageClient';
 
 export const metadata: Metadata = {
-  title: 'Gaming+ - Landing Page',
+  title: 'Gaming+',
   description:
     'انضم إلى Gaming+ - اكتشف البطولات، ورش العمل، والمؤتمرات في صناعة الألعاب الإلكترونية.',
   alternates: {

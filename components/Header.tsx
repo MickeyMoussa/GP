@@ -2262,11 +2262,16 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           <AnimatePresence>
                             {signInSuggestions.length ? (
                               <motion.div
-                                className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap pb-2"
+                                className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap pb-2 scrollbar-hide"
                                 initial={{ opacity: 0, y: -4 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -4 }}
                                 transition={{ duration: 0.2, ease: 'easeOut' }}
+                                style={{ 
+                                  scrollbarWidth: 'none',
+                                  msOverflowStyle: 'none',
+                                  WebkitOverflowScrolling: 'touch'
+                                }}
                               >
                                 {signInSuggestions.map((option) => {
                                   const domainLabel = option.split('@')[1] || option;
@@ -2380,11 +2385,16 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                             <AnimatePresence>
                               {createSuggestions.length ? (
                                 <motion.div
-                                  className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap pb-2"
+                                  className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap pb-2 scrollbar-hide"
                                   initial={{ opacity: 0, y: -4 }}
                                   animate={{ opacity: 1, y: 0 }}
                                   exit={{ opacity: 0, y: -4 }}
                                   transition={{ duration: 0.2, ease: 'easeOut' }}
+                                  style={{ 
+                                    scrollbarWidth: 'none',
+                                    msOverflowStyle: 'none',
+                                    WebkitOverflowScrolling: 'touch'
+                                  }}
                                 >
                                   {createSuggestions.map((option) => {
                                     const domainLabel = option.split('@')[1] || option;

@@ -66,7 +66,7 @@ export default function SavvyMasterclass() {
 
             {/* Title & Speaker */}
             <div className="mb-6 sm:mb-8">
-              <h3 className={`text-2xl sm:text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] leading-tight ${isRTL ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+              <h3 className={`text-2xl sm:text-4xl md:text-5xl font-bold mb-4 text-white leading-tight ${isRTL ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
                 {t.title}
               </h3>
               <div className={`flex flex-col sm:flex-row items-center gap-4 sm:gap-6 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>

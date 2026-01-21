@@ -534,6 +534,9 @@ export const translations: Translations = {  // Navigation
   'countdown.days':  { ar: 'يوم',                 en: 'Day' },
   'countdown.hours': { ar: 'ساعة',                en: 'Hour' },
   'countdown.mins':  { ar: 'دقيقة',               en: 'Minute' },
+  'countdown.registrationOpen': { ar: 'التسجيل في الفعالية مفتوح الآن', en: 'Event Registration is Open' },
+  'countdown.registerNow': { ar: 'سجّل الآن', en: 'Register Now' },
+  'countdown.registerDesc': { ar: 'احجز مقعدك في أكبر فعالية للألعاب الإلكترونية', en: 'Secure your spot at the biggest gaming event' },
 
   // Hackathon Page
   'hackathon.badge': { ar: 'هاكاثون قيمنق بلس', en: 'Gaming Plus Hackathon' },

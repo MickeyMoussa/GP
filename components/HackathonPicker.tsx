@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { Track } from "@/components/types/Track";
 
@@ -17,6 +17,8 @@ type Props = {
   inactiveClassName?: string;
   iconClassName?: string;
   nameClassName?: string;
+  disabledIds?: string[];
+  getItemBadge?: (item: Track, isActive: boolean) => ReactNode;
 };
 
 export default function HackathonPicker({
@@ -32,6 +34,8 @@ export default function HackathonPicker({
   inactiveClassName,
   iconClassName,
   nameClassName,
+  disabledIds,
+  getItemBadge,
 }: Props) {
   const [selected, setSelected] = useState<string[]>([]);
   const onChangeRef = useRef(onChange);
@@ -67,6 +71,7 @@ export default function HackathonPicker({
       <div className={clsx("grid grid-cols-2 sm:grid-cols-3 gap-4", gridClassName)}>
         {items.map((item) => {
           const isActive = selected.includes(item.id);
+          const isDisabled = disabledIds?.includes(item.id) ?? false;
 
           const activeClasses =
             activeClassName ??
@@ -87,7 +92,10 @@ export default function HackathonPicker({
             <button
               key={item.id}
               type="button"
-              onClick={() => toggleSelect(item.id)}
+              onClick={() => {
+                if (!isDisabled) toggleSelect(item.id);
+              }}
+              disabled={isDisabled}
               className={clsx(
                 `
                 relative h-28 rounded-2xl
@@ -96,13 +104,19 @@ export default function HackathonPicker({
                 border
                 `,
                 itemClassName,
-                isActive ? activeClasses : inactiveClasses
+                isActive ? activeClasses : inactiveClasses,
+                isDisabled && "opacity-50 cursor-not-allowed"
               )}
             >
               <span className={clsx("text-2xl", iconClassName)}>{item.icon}</span>
               <span className={clsx("text-white/80 text-center", nameClassName)}>
                 {item.name}
               </span>
+              {getItemBadge && (
+                <div className="pointer-events-none absolute inset-0">
+                  {getItemBadge(item, isActive)}
+                </div>
+              )}
             </button>
           );
         })}

@@ -41,9 +41,6 @@ export default function LandingPageClient() {
     <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-clip">
       <header>
         <div className="fixed inset-0 bg-main-gradient z-0" />
-        <DeferredRender timeoutMs={1400}>
-          <BackgroundParticlesClient />
-        </DeferredRender>
       </header>
 
       <div className="relative z-10 w-full">
@@ -83,12 +80,91 @@ export default function LandingPageClient() {
                 },
               }}
             />
+
+            {/* Registration CTA */}
+            <section className="mt-20 w-full px-4 sm:px-8 lg:px-16">
+              <div className="max-w-5xl mx-auto relative">
+                {/* Outer glow container */}
+                <div className="relative">
+                  {/* Ambient glow effects */}
+                  <div className="absolute -inset-12 bg-gradient-to-r from-[#ec0144]/20 via-[#cb01b6]/20 to-[#ec0144]/20 rounded-full blur-[100px] opacity-60" />
+                  
+                  {/* Main card */}
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a0a12]/95 via-[#0d0508]/98 to-black/95 border border-white/10 shadow-2xl">
+                    {/* Animated gradient border effect */}
+                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-[#ec0144]/40 via-[#cb01b6]/40 to-[#ec0144]/40 opacity-50 blur-sm" />
+                    <div className="absolute inset-[1px] rounded-3xl bg-gradient-to-br from-[#1a0a12] via-[#0d0508] to-black" />
+                    
+                    {/* Content wrapper */}
+                    <div className="relative z-10 px-6 py-8 sm:px-10 sm:py-10 md:px-12 md:py-12">
+                      {/* Decorative elements */}
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                      <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-[#ec0144]/30 rounded-full blur-[80px]" />
+                      
+                      <div className="relative text-center space-y-4 sm:space-y-5">
+                        {/* Status Badge */}
+                        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-4 py-1.5 backdrop-blur-sm">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                          </span>
+                          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                            {t('countdown.registrationOpen')}
+                          </span>
+                        </div>
+                        
+                        {/* Heading */}
+                        <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-[1.1] tracking-tight">
+                          {t('countdown.registerDesc')}
+                        </h3>
+                        
+                        {/* CTA Button */}
+                        <div className="pt-1 sm:pt-2">
+                          <Link
+                            href="/event-registration"
+                            className="group relative inline-flex items-center justify-center gap-2.5 px-8 py-3.5 sm:px-10 sm:py-4 rounded-full font-bold text-sm sm:text-base text-white overflow-hidden transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                          >
+                            {/* Button background gradient */}
+                            <div className="absolute inset-0 bg-gradient-to-r from-[#ec0144] to-[#cb01b6] transition-all duration-300" />
+                            
+                            {/* Hover gradient overlay */}
+                            <div className="absolute inset-0 bg-gradient-to-r from-[#ff1a5c] to-[#e01bd1] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            
+                            {/* Shine effect */}
+                            <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-12" />
+                            
+                            {/* Button shadow */}
+                            <div className="absolute -inset-1 bg-gradient-to-r from-[#ec0144] to-[#cb01b6] rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-300 -z-10" />
+                            
+                            {/* Button text */}
+                            <span className="relative z-10 font-extrabold">
+                              {t('countdown.registerNow')}
+                            </span>
+                            
+                            {/* Arrow icon */}
+                            <svg 
+                              className={`relative z-10 w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 ${language === 'ar' ? 'rotate-180' : ''}`}
+                              fill="none" 
+                              viewBox="0 0 24 24" 
+                              stroke="currentColor" 
+                              strokeWidth={3}
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
           </section>
 
           {/* Savvy Masterclass - separate section under timer */}
           <section
             id="savvy-masterclass"
-            className="w-full pt-32 px-4 sm:px-8 lg:px-16"
+            className="w-full pt-16 px-4 sm:px-8 lg:px-16"
             aria-label="Savvy Masterclass"
           >
             <DeferredRender>
@@ -234,7 +310,7 @@ export default function LandingPageClient() {
                 <CTA />
               </DeferredRender>
             </section>
-          </div>
+            </div>
         </main>
 
         <footer className="w-full">
