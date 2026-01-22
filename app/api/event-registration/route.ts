@@ -5,6 +5,14 @@ import type { EventRegistrationData } from "@/components/repository/EventRegistr
 const normalizeString = (value: unknown) =>
   typeof value === "string" ? value.trim() : "";
 
+const normalizeDayCode = (value: string) => {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("jun_")) {
+    return `jan_${trimmed.slice(4)}`;
+  }
+  return trimmed;
+};
+
 const resolveBaseUrl = (request: Request) => {
   const origin = request.headers.get("origin");
   if (origin) return origin;
@@ -13,13 +21,19 @@ const resolveBaseUrl = (request: Request) => {
 
 const coerceDays = (value: unknown): string[] => {
   if (Array.isArray(value)) {
-    return value.filter((day) => typeof day === "string");
+    return value
+      .filter((day) => typeof day === "string")
+      .map((day) => normalizeDayCode(day))
+      .filter(Boolean);
   }
   if (typeof value === "string") {
     try {
       const parsed = JSON.parse(value) as unknown;
       if (Array.isArray(parsed)) {
-        return parsed.filter((day) => typeof day === "string");
+        return parsed
+          .filter((day) => typeof day === "string")
+          .map((day) => normalizeDayCode(day))
+          .filter(Boolean);
       }
     } catch {
       return [];
@@ -80,7 +94,11 @@ export async function POST(request: Request) {
     const payload = (await request.json()) as EventRegistrationData;
     const email = normalizeString(payload.email).toLowerCase();
     const heardFrom = normalizeString(payload.heardFrom);
-    const dates = Array.isArray(payload.dates) ? payload.dates.filter(Boolean) : [];
+    const dates = Array.isArray(payload.dates)
+      ? payload.dates
+          .filter((day): day is string => typeof day === "string" && day.trim() !== "")
+          .map((day) => normalizeDayCode(day))
+      : [];
 
     if (!email || dates.length === 0 || !heardFrom) {
       return NextResponse.json(
