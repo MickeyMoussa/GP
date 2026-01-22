@@ -5,7 +5,7 @@ import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage } from "@/hooks/useLanguage";
 
 
-const DAY_ORDER = ["jun_28", "jun_29", "jun_30", "jun_31"];
+const DAY_ORDER = ["jan_28", "jan_29", "jan_30", "jan_31"];
 const TICKET_MAP: Record<
   string,
   {
@@ -13,10 +13,10 @@ const TICKET_MAP: Record<
     label: { ar: string; en: string };
   }
 > = {
-  jun_28: { file: "day-1.png", label: { ar: "اليوم الأول", en: "Day 1" } },
-  jun_29: { file: "day-2.png", label: { ar: "اليوم الثاني", en: "Day 2" } },
-  jun_30: { file: "day-3.png", label: { ar: "اليوم الثالث", en: "Day 3" } },
-  jun_31: { file: "day-4.png", label: { ar: "اليوم الرابع", en: "Day 4" } },
+  jan_28: { file: "day-1.png", label: { ar: "اليوم الأول", en: "Day 1" } },
+  jan_29: { file: "day-2.png", label: { ar: "اليوم الثاني", en: "Day 2" } },
+  jan_30: { file: "day-3.png", label: { ar: "اليوم الثالث", en: "Day 3" } },
+  jan_31: { file: "day-4.png", label: { ar: "اليوم الرابع", en: "Day 4" } },
 };
 
 type TicketResponse = {
@@ -172,7 +172,7 @@ export default function TicketPage() {
 
           <div className="rounded-2xl border border-white/10 bg-black/40 p-6 backdrop-blur-sm">
             {email ? (
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 text-center sm:flex-row sm:items-center sm:justify-center sm:gap-8">
                 <div>
                   <p className="text-sm text-white/70">{labels.emailLabel}</p>
                   <p className="mt-1 text-sm text-white">{email}</p>
@@ -199,7 +199,7 @@ export default function TicketPage() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 text-center sm:flex-row sm:items-center sm:justify-center sm:gap-8">
                 <p className="text-sm text-white/70">{labels.notSignedIn}</p>
                 <button
                   type="button"
@@ -215,7 +215,7 @@ export default function TicketPage() {
             )}
 
             {error && (
-              <p className="mt-4 text-sm text-red-300">{error}</p>
+              <p className="mt-4 text-center text-sm text-red-300">{error}</p>
             )}
           </div>
 
@@ -240,7 +240,7 @@ export default function TicketPage() {
                       alt={ticket.label[language]}
                       className="h-auto w-full"
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                    <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-3 text-center text-sm">
                       <span className="text-white/80">
                         {ticket.label[language]}
                       </span>

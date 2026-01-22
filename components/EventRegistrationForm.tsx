@@ -184,7 +184,7 @@ export default function EventRegistrationForm({
   const isArabic = language === "ar";
   const typographyClass = isArabic ? "font-arabic" : "font-sinter";
   const eventDates = isArabic
-    ? EVENT_DATES.map((date) => ({ ...date, name: "يونيو" }))
+    ? EVENT_DATES.map((date) => ({ ...date, name: "يناير" }))
     : EVENT_DATES;
   const ageOptions = isArabic ? AGE_OPTIONS.ar : AGE_OPTIONS.en;
   const studyOptions = isArabic ? STUDY_OPTIONS.ar : STUDY_OPTIONS.en;

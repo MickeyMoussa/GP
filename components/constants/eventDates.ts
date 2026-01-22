@@ -2,23 +2,23 @@ import { Track } from "@/components/types/Track";
 
 export const EVENT_DATES: Track[] = [
   {
-    id: "jun_28",
+    id: "jan_28",
     icon: "28",
-    name: "Jun",
+    name: "Jan",
   },
   {
-    id: "jun_29",
+    id: "jan_29",
     icon: "29",
-    name: "Jun",
+    name: "Jan",
   },
   {
-    id: "jun_30",
+    id: "jan_30",
     icon: "30",
-    name: "Jun",
+    name: "Jan",
   },
   {
-    id: "jun_31",
+    id: "jan_31",
     icon: "31",
-    name: "Jun",
+    name: "Jan",
   },
 ];

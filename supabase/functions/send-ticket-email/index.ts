@@ -1,15 +1,15 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
 
-const EVENT_DAY_ORDER = ["jun_28", "jun_29", "jun_30", "jun_31"];
+const EVENT_DAY_ORDER = ["jan_28", "jan_29", "jan_30", "jan_31"];
 const TICKET_IMAGE_MAP: Record<
   string,
   { file: string; label: string }
 > = {
-  jun_28: { file: "day-1.png", label: "اليوم الأول" },
-  jun_29: { file: "day-2.png", label: "اليوم الثاني" },
-  jun_30: { file: "day-3.png", label: "اليوم الثالث" },
-  jun_31: { file: "day-4.png", label: "اليوم الرابع" },
+  jan_28: { file: "day-1.png", label: "اليوم الأول" },
+  jan_29: { file: "day-2.png", label: "اليوم الثاني" },
+  jan_30: { file: "day-3.png", label: "اليوم الثالث" },
+  jan_31: { file: "day-4.png", label: "اليوم الرابع" },
 };
 
 const normalizeString = (value: unknown) =>
