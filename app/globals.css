@@ -1383,6 +1383,7 @@
 .anim-delay-500 { animation-delay: 0.5s; }
 .anim-delay-700 { animation-delay: 0.7s; }
 .anim-delay-900 { animation-delay: 0.9s; }
+.animation-delay-2000 { animation-delay: 2s; }
 
 .css-modal-backdrop {
   opacity: 0;

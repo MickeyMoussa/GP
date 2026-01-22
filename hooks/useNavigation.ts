@@ -12,11 +12,13 @@ export const useNavigation = () => {
   // Main navigation links used for the header
   const navLinks = useMemo(
     () => [
-      { title: t('nav.home'), href: "/", id: "hero" },
-      { title: t('nav.about'), href: "#about", id: "about" },
-      { title: t('nav.eventGoals'), href: "#event-goals", id: "event-goals" },
-      { title: t('nav.tracks'), href: "#game-dev", id: "game-dev" },
-      { title: t('nav.contact'), href: "#contact", id: "contact" },
+      { title: t('nav.home') || 'Home', href: "/", id: "hero" },
+      { title: 'Leaderboard', href: "/leaderboard", id: "leaderboard" },
+      { title: 'Store', href: "/store", id: "store" },
+      { title: 'Info', href: "/info", id: "info" },
+      { title: 'Speakers', href: "#speakers", id: "speakers" },
+      { title: 'Sponsors', href: "/sponsers", id: "sponsors" },
+      { title: 'Members', href: "/Members", id: "members" },
     ],
     [t]
   );

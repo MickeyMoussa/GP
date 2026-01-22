@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FaBars, FaMars, FaVenus } from 'react-icons/fa';
 import { useState, useEffect, useRef, useCallback, useDeferredValue, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { motion, AnimatePresence } from './CssMotion';
@@ -11,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
 import type { Member } from '@/lib/supabase';
+import RegistrationOptions from './RegistrationOptions'; 
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
 const SHOW_QUESTS = false;
@@ -3256,13 +3258,15 @@ const MobileMenu = ({
   links, 
   activeSection,
   onClose,
-  pathname
+  pathname,
+  onRegisterClick,
 }: { 
   isOpen: boolean, 
   links: { title: string, href: string, id: string }[],
   activeSection: string,
   onClose: () => void,
-  pathname: string
+  pathname: string,
+  onRegisterClick?: () => void,
 }) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -3417,18 +3421,23 @@ const MobileMenu = ({
               transition={{ delay: 0.4 }}
             >
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  href="/hackathon"
-                  onClick={() => onClose()}
-                  className={`block w-full px-6 py-4 text-white text-center text-lg font-bold rounded-2xl shadow-lg shadow-primary-pink/25 transition-all duration-300 ${
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onRegisterClick?.();
+                  }}
+                  className={`w-full inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white transition-all ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  }`}
+                  } shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
                   style={{
-                    background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)'
+                    background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                    border: '1px solid rgba(255,255,255,0.22)',
+                    boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
                   }}
                 >
-                  {language === 'ar' ? 'تسجيل' : 'Register'}
-                </Link>
+                  {language === 'ar' ? 'سجل الآن' : 'Register now'}
+                </button>
               </motion.div>
             </motion.div>
 
@@ -3517,10 +3526,12 @@ const resolveNavLink = (href: string, pathname: string): string => {
 };
 
 // Main Header component with NEW colors and Arabic font support
-export default function Header() {
+export default function Header({ onRegisterClick }: { onRegisterClick?: () => void }) {
   const { navLinks, activeSection, isMenuOpen, toggleMenu } = useNavigation();
   const { language } = useLanguage();
   const pathname = usePathname();
+  const router = useRouter();
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   
   return (
     <>
@@ -3586,8 +3597,9 @@ export default function Header() {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
             >
-              <Link
-                href="/hackathon"
+              <button
+                type="button"
+                onClick={() => (onRegisterClick ? onRegisterClick() : setShowRegistrationModal(true))}
                 className={`px-4 py-3 rounded-full text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-pink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                   language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                 }`}
@@ -3596,7 +3608,7 @@ export default function Header() {
                 }}
               >
                 {language === 'ar' ? 'تسجيل' : 'Register'}
-              </Link>
+              </button>
             </motion.div>
             <LanguageSwitcher />
           </div>
@@ -3631,7 +3643,39 @@ export default function Header() {
         activeSection={activeSection} 
         onClose={() => toggleMenu(false)}
         pathname={pathname}
+        onRegisterClick={onRegisterClick ?? (() => setShowRegistrationModal(true))}
       />
+
+      {showRegistrationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
+          <div className="absolute inset-0" onClick={() => setShowRegistrationModal(false)} />
+
+          <div className="relative z-10 w-full max-w-5xl my-auto overflow-y-auto max-h-[90vh] rounded-[28px] border border-white/12 bg-gradient-to-br from-[#13060c]/98 via-[#0c0509]/98 to-black/98 p-6 sm:p-10 shadow-[0_38px_110px_-48px_rgba(236,1,68,0.65)]">
+            <div className="absolute inset-0 opacity-70" aria-hidden style={{
+              background:
+                'radial-gradient(circle at 20% 18%, rgba(236,1,68,0.18), transparent 40%), radial-gradient(circle at 82% 10%, rgba(203,1,182,0.16), transparent 38%), radial-gradient(circle at 50% 88%, rgba(236,1,68,0.12), transparent 36%)'
+            }} />
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" aria-hidden />
+
+            <button
+              onClick={() => setShowRegistrationModal(false)}
+              className="absolute top-4 right-4 rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
+              aria-label="Close modal"
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M6 18L18 6" />
+              </svg>
+            </button>
+
+            <div className="relative text-center space-y-3 mb-10">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white">{language === 'ar' ? 'اختر وجهتك التالية' : 'Choose your next step'}</h2>
+              <p className="text-sm sm:text-base text-white/70">{language === 'ar' ? 'اختر المسار الذي يناسبك للمتابعة' : 'Pick the experience you want to join.'}</p>
+            </div>
+
+            <RegistrationOptions language={language} router={router as any} closeModal={() => setShowRegistrationModal(false)} />
+          </div>
+        </div>
+      )}
     </>
   );
 }

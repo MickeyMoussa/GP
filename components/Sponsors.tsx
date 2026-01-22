@@ -130,7 +130,7 @@ export default function Sponsors() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const isArabic = language === "ar";
-  const isClosed = true;
+  const isClosed = false;
 
   /* catgory  */
 
