@@ -119,6 +119,14 @@ export const translations: Translations = {  // Navigation
     ar: 'المسارات',
     en: 'Tracks'
   },
+  'nav.register': {
+    ar: 'التسجيل',
+    en: 'Register'
+  },
+  'nav.speakers': {
+    ar: 'المتحدثون',
+    en: 'Speakers'
+  },
   'nav.contact': {
     ar: 'تواصل',
     en: 'Contact'

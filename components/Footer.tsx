@@ -91,7 +91,13 @@ export default function Footer() {
               }`}>
                 {t('footer.quickLinks')}
               </h3>
-              <div className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}>
+              <div
+                className={`absolute -bottom-2 flex ${
+                  isRTL
+                    ? 'left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0'
+                    : 'left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0'
+                }`}
+              >
                 <span className="h-1 w-10 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] rounded-full shadow-sm shadow-primary-pink/40"></span>
               </div>
             </div>
@@ -100,7 +106,9 @@ export default function Footer() {
               <li>
                 <Link 
                   href="/" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                    isRTL ? 'justify-center md:justify-end' : 'justify-center md:justify-start'
+                  } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
@@ -110,35 +118,41 @@ export default function Footer() {
               </li>
               <li>
                 <Link 
-                  href="#about" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
+                  href="/Register" 
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                    isRTL ? 'justify-center md:justify-end' : 'justify-center md:justify-start'
+                  } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
                   <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
-                  <span>{t('nav.about')}</span>
+                  <span>{t('nav.register')}</span>
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="#event-goals" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
+                  href="/speakers" 
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                    isRTL ? 'justify-center md:justify-end' : 'justify-center md:justify-start'
+                  } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
                   <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
-                  <span>{t('nav.eventGoals')}</span>
+                  <span>{t('nav.speakers')}</span>
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="#game-dev" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center justify-start gap-2 group ${
+                  href="/sponsers" 
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                    isRTL ? 'justify-center md:justify-end' : 'justify-center md:justify-start'
+                  } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                   }`}
                 >
                   <span className="inline-block w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-4 transition-all duration-300"></span>
-                  <span>{t('nav.tracks')}</span>
+                  <span>{t('nav.sponsors')}</span>
                 </Link>
               </li>
             </ul>
@@ -152,14 +166,24 @@ export default function Footer() {
               }`}>
                 {t('footer.contactUs')}
               </h3>
-              <div className={`absolute -bottom-2 ${isRTL ? 'right-0' : 'left-0'} flex`}>
+              <div
+                className={`absolute -bottom-2 flex ${
+                  isRTL
+                    ? 'left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0'
+                    : 'left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0'
+                }`}
+              >
                 <span className="h-1 w-10 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] rounded-full shadow-sm shadow-primary-pink/40"></span>
               </div>
             </div>
             
-            <div className={`flex flex-col w-full gap-6 mt-6 ${isRTL ? 'items-end' : 'items-center md:items-start'}`}>
+            <div className={`flex flex-col w-full gap-6 mt-6 ${isRTL ? 'items-center md:items-end' : 'items-center md:items-start'}`}>
               {/* Social Media */}
-              <div className={`flex gap-4 ${isRTL ? 'w-fit ml-auto' : ''}`}>
+              <div
+                className={`flex w-full gap-4 ${
+                  isRTL ? 'justify-center md:justify-end' : 'justify-center md:justify-start'
+                }`}
+              >
                 {socialLinks.map((social, index) => (
                   <a
                     key={index}
@@ -180,9 +204,7 @@ export default function Footer() {
               </div>
 
               {/* Email */}
-              <div className={`relative overflow-hidden w-56 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#24101c]/95 via-[#140a12]/98 to-[#0c070c]/98 shadow-[0_18px_45px_-30px_rgba(236,1,68,0.4)] flex items-center justify-center transition-all duration-300 group hover:shadow-[0_28px_60px_-40px_rgba(236,1,68,0.45)] ${
-                isRTL ? 'ml-auto' : ''
-              }`}>
+              <div className="relative overflow-hidden w-full sm:w-56 h-11 rounded-full border border-white/10 bg-gradient-to-br from-[#24101c]/95 via-[#140a12]/98 to-[#0c070c]/98 shadow-[0_18px_45px_-30px_rgba(236,1,68,0.4)] flex items-center justify-center transition-all duration-300 group hover:shadow-[0_28px_60px_-40px_rgba(236,1,68,0.45)] mx-auto md:mx-0">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/60 via-[#cb01b6]/50 to-transparent" />
                 <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_50%,rgba(236,1,68,0.2),transparent_65%)]" />
                 <div className={`relative z-10 flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : 'flex-row'}`}>
