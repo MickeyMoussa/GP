@@ -6,13 +6,21 @@ import { ReactNode } from "react";
 type Props = {
   children: ReactNode;
   disabled?: boolean;
+  type?: "button" | "submit" | "reset";
+  onClick?: () => void;
 };
 
-export default function SubmitButton({ children, disabled = false }: Props) {
+export default function SubmitButton({
+  children,
+  disabled = false,
+  type = "submit",
+  onClick,
+}: Props) {
   return (
     <button
-      type="submit"
+      type={type}
       disabled={disabled}
+      onClick={onClick}
       className={clsx(
         "relative overflow-hidden h-14 w-full rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-500 text-sm font-semibold text-white mt-4",
         disabled && "opacity-60 cursor-not-allowed"

@@ -269,6 +269,7 @@ export default function EventRegistrationForm({
         errorEmailRequired: "البريد الإلكتروني مطلوب.",
         errorEmailVerify: "تعذر التحقق من البريد الإلكتروني. حاول مرة أخرى.",
         errorEmailUsed: "البريد الإلكتروني مرتبط بحساب. سجّل الدخول.",
+        fullBooked: "مكتمل الحجز",
       }
     : {
         accountPromptTitle: "Already have a Gaming+ account?",
@@ -340,6 +341,7 @@ export default function EventRegistrationForm({
         errorEmailRequired: "Email is required.",
         errorEmailVerify: "Unable to verify email. Please try again.",
         errorEmailUsed: "Email is used to an account. Sign in.",
+        fullBooked: "Fully booked",
       };
 
   const isSignedIn = Boolean(accountProfile?.email);
@@ -433,27 +435,27 @@ export default function EventRegistrationForm({
     setFieldErrors((prev) => ({ ...prev, gender: undefined }));
   }, [isSignedIn]);
 
-  useEffect(() => {
-    const fetchEventDaysCapacity = async () => {
-      const { data, error } = await supabase
-        .from("event_days")
-        .select("id, capacity, booked")
-        .order("day_date", { ascending: true });
+  const fetchEventDaysCapacity = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("day_capacity")
+      .select("day_code, capacity, booked")
+      .order("day_code", { ascending: true });
 
-      if (!error && data) {
-        const capacityMap: Record<string, { capacity: number; booked: number }> = {};
-        data.forEach((day: any) => {
-          capacityMap[day.id] = {
-            capacity: day.capacity,
-            booked: day.booked,
-          };
-        });
-        setEventDaysCapacity(capacityMap);
-      }
-    };
-
-    fetchEventDaysCapacity();
+    if (!error && data) {
+      const capacityMap: Record<string, { capacity: number; booked: number }> = {};
+      data.forEach((day: any) => {
+        capacityMap[day.day_code] = {
+          capacity: day.capacity,
+          booked: day.booked,
+        };
+      });
+      setEventDaysCapacity(capacityMap);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchEventDaysCapacity();
+  }, [fetchEventDaysCapacity]);
 
   useEffect(() => {
     const checkExistingRegistration = async () => {
@@ -633,19 +635,7 @@ export default function EventRegistrationForm({
     };
 
     await onSubmit(data);
-
-    // Decrement booked seats for each selected day
-    if (selectedDates.length > 0) {
-      for (const dayId of selectedDates) {
-        const dayInfo = eventDaysCapacity[dayId];
-        if (dayInfo) {
-          await supabase
-            .from("event_days")
-            .update({ booked: dayInfo.booked + 1 })
-            .eq("id", dayId);
-        }
-      }
-    }
+    await fetchEventDaysCapacity();
 
     // Auto sign-in after successful registration
     if (!isSignedIn && typeof window !== "undefined") {
@@ -1129,10 +1119,9 @@ export default function EventRegistrationForm({
                 </div>
                 <HackathonPicker
                   name="dates"
-                  items={eventDates.map((date) => ({
-                    ...date,
-                    disabled: isDayFullBooked(date.id),
-                  }))}
+                  items={eventDates}
+                  disabledIds={eventDates.filter((date) => isDayFullBooked(date.id)).map((date) => date.id)}
+                  selectedIds={selectedDates}
                   onChange={(dates) => {
                     setSelectedDates(dates);
                     setFieldErrors((prev) => ({ ...prev, dates: undefined }));
@@ -1147,29 +1136,16 @@ export default function EventRegistrationForm({
                   inactiveClassName="border-white/10 bg-[radial-gradient(circle_at_20%_10%,rgba(236,1,68,0.2),transparent_70%),radial-gradient(circle_at_80%_85%,rgba(203,1,182,0.16),transparent_75%),linear-gradient(160deg,rgba(18,9,15,0.96),rgba(8,6,11,0.96))] hover:border-primary-pink/40 hover:shadow-[0_18px_55px_-40px_rgba(236,1,68,0.45)] disabled:hover:shadow-none disabled:hover:border-white/10"
                   iconClassName="text-3xl font-semibold text-white drop-shadow-[0_10px_30px_rgba(236,1,68,0.55)]"
                   nameClassName="text-[10px] uppercase tracking-[0.45em] text-white/70"
-                />
-                {/* Display capacity badges */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {eventDates.map((date) => {
-                    const isDisabled = isDayFullBooked(date.id);
-                    const remaining = getRemainingSeats(date.id);
-                    
+                  getItemBadge={(item) => {
+                    const isDisabled = isDayFullBooked(item.id);
+                    if (!isDisabled) return null;
                     return (
-                      <div key={date.id} className="relative h-1">
-                        {isDisabled && (
-                          <div className="absolute inset-0 flex items-center justify-center -top-12">
-                            <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">Full Booked</span>
-                          </div>
-                        )}
-                        {!isDisabled && remaining > 0 && (
-                          <div className="absolute -top-8 right-0 bg-emerald-500/90 text-white text-[10px] font-bold px-2 py-1 rounded-full">
-                            {remaining} left
-                          </div>
-                        )}
-                      </div>
+                      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-primary-pink/40 bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.18em] text-white shadow-[0_10px_22px_-12px_rgba(236,1,68,0.8)]">
+                        {copy.fullBooked}
+                      </span>
                     );
-                  })}
-                </div>
+                  }}
+                />
                 {fieldErrors.dates && (
                   <p className="text-xs text-red-300">{fieldErrors.dates}</p>
                 )}

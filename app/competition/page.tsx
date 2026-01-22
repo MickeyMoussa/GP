@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import HackathonPicker from "@/components/fields/HackathonPicker";
 import TeamStatus from "@/components/fields/TeamStatus";
@@ -13,10 +12,6 @@ import SubmitButton from "@/components/fields/SubmitButton";
 import TextInput from "@/components/fields/TextInput";
 import { useLanguage } from "@/hooks/useLanguage";
 
-const BackgroundParticlesClient = dynamic(
-  () => import("@/components/BackgroundParticlesClient"),
-  { ssr: false }
-);
 
 const COMPETITIONS = [
   { id: "c1", icon: "🏆", name: "Main Competition" },
@@ -81,7 +76,6 @@ export default function CompetitionPage() {
     >
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
-      {!lowEffectMode && <BackgroundParticlesClient />}
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
         <div className="mx-auto max-w-5xl space-y-8">

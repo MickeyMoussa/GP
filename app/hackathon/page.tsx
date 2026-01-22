@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BackgroundParticlesClient from "../../components/BackgroundParticlesClient";
 import MinimalNavBar from "../../components/MinimalNavBar";
 import HackathonPicker from "@/components/fields/HackathonPicker";
 import HackathonMembers from "@/components/fields/HackathonMembers";
@@ -176,7 +175,6 @@ export default function HackathonPage() {
       <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
         <div className="fixed inset-0 bg-main-gradient z-0" />
         <MinimalNavBar />
-        {!lowEffectMode && <BackgroundParticlesClient />}
 
         <div className="relative z-10 flex items-center justify-center px-4 py-24 sm:py-36">
           <div className="w-full max-w-3xl">
@@ -195,7 +193,6 @@ export default function HackathonPage() {
     <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
-      {!lowEffectMode && <BackgroundParticlesClient />}
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
         <div className="mx-auto max-w-5xl space-y-10">

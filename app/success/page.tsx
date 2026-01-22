@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
-import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 
 function SuccessPageContent() {
   const { language } = useTranslation();
@@ -37,7 +36,6 @@ function SuccessPageContent() {
   return (
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative overflow-hidden">
       <MinimalNavBar />
-      <BackgroundParticlesClient />
       
       {/* Confetti Animation */}
       {showConfetti && (

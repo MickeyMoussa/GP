@@ -16,7 +16,7 @@ export const useNavigation = () => {
       { title: 'Leaderboard', href: "/leaderboard", id: "leaderboard" },
       { title: 'Store', href: "/store", id: "store" },
       { title: 'Info', href: "/info", id: "info" },
-      { title: 'Speakers', href: "#speakers", id: "speakers" },
+      { title: 'Speakers', href: "/speakers", id: "speakers" },
       { title: 'Sponsors', href: "/sponsers", id: "sponsors" },
       { title: 'Members', href: "/Members", id: "members" },
     ],

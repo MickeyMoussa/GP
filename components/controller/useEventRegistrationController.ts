@@ -24,8 +24,10 @@ export function useEventRegistrationController() {
       await service.register(data);
 
       setSuccess(true);
-    } catch {
-      setError(submitErrorMessage);
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message ? err.message : submitErrorMessage;
+      setError(message);
     } finally {
       setLoading(false);
     }

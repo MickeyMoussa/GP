@@ -1,6 +1,5 @@
 "use client";
 
-import BackgroundParticlesClient from "@/components/BackgroundParticlesClient";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 import Link from "next/link";
@@ -53,7 +52,6 @@ export default function HackathonBriefPage() {
     >
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
-      <BackgroundParticlesClient />
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24">
         <div className="max-w-5xl mx-auto space-y-14">

@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation';
 import Header from './Header';
 import Hero from './Hero';
 import FlipCountdown from './FlipCountdown';
-import BackgroundParticlesClient from './BackgroundParticlesClient';
 import DeferredRender from './DeferredRender';
 import RegistrationOptions from './RegistrationOptions';
 import { useTranslation, translations } from '../hooks/useLanguage';

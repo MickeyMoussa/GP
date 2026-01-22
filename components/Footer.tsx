@@ -219,13 +219,7 @@ export default function Footer() {
           <div className="absolute inset-0 flex items-center">
             <div className="w-full h-px bg-gradient-to-r from-transparent via-primary-pink/20 to-transparent"></div>
           </div>
-          <div className="relative flex justify-center">
-            <span className="px-4 bg-dark-bg text-[#cb01b6]">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="opacity-30">
-                <path d="M12 2L1 21h22L12 2zm0 4.6l7.1 12.4H4.9L12 6.6z"/>
-              </svg>
-            </span>
-          </div>
+          <div className="relative flex justify-center" />
         </div>
         
         {/* Copyright */}

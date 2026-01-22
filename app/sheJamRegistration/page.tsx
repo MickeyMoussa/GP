@@ -3,7 +3,6 @@
 import { FormEvent, useCallback, useMemo, useRef, useState } from 'react';
 import { motion } from '@/components/CssMotion';
 import MinimalNavBar from '../../components/MinimalNavBar';
-import BackgroundParticlesClient from '../../components/BackgroundParticlesClient';
 import { useTranslation } from '../../hooks/useLanguage';
 
 type LanguageKey = 'ar' | 'en';
@@ -201,7 +200,6 @@ export default function SheJamRegistrationPage() {
   return (
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative overflow-hidden text-white">
       <MinimalNavBar />
-      <BackgroundParticlesClient />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 relative z-10">
         <motion.div

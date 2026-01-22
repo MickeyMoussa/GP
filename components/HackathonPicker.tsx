@@ -8,6 +8,7 @@ type Props = {
   items: Track[];
   name: string;
   onChange?: (ids: string[]) => void;
+  selectedIds?: string[];
   label?: string;
   required?: boolean;
   labelClassName?: string;
@@ -25,6 +26,7 @@ export default function HackathonPicker({
   items,
   name,
   onChange,
+  selectedIds,
   label,
   required = true,
   labelClassName,
@@ -37,7 +39,7 @@ export default function HackathonPicker({
   disabledIds,
   getItemBadge,
 }: Props) {
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(() => selectedIds ?? []);
   const onChangeRef = useRef(onChange);
 
   const toggleSelect = (id: string) => {
@@ -55,6 +57,11 @@ export default function HackathonPicker({
   useEffect(() => {
     onChangeRef.current?.(selected);
   }, [selected]);
+
+  useEffect(() => {
+    if (!selectedIds) return;
+    setSelected(selectedIds);
+  }, [selectedIds]);
 
   return (
     <section className="space-y-4">

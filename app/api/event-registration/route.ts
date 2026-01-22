@@ -11,6 +11,70 @@ const resolveBaseUrl = (request: Request) => {
   return new URL(request.url).origin;
 };
 
+const coerceDays = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((day) => typeof day === "string");
+  }
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed.filter((day) => typeof day === "string");
+      }
+    } catch {
+      return [];
+    }
+  }
+  return [];
+};
+
+const syncDayCapacity = async () => {
+  const { data: dayRows, error: dayError } = await supabaseServer
+    .from("day_capacity")
+    .select("day_code");
+
+  if (dayError) {
+    return { error: dayError };
+  }
+
+  const { data: visitors, error: visitorsError } = await supabaseServer
+    .from("visitors")
+    .select("attending_days");
+
+  if (visitorsError) {
+    return { error: visitorsError };
+  }
+
+  const daySet = new Set(dayRows?.map((row) => row.day_code) ?? []);
+  const counts: Record<string, number> = {};
+  daySet.forEach((code) => {
+    counts[code] = 0;
+  });
+
+  (visitors ?? []).forEach((visitor) => {
+    const days = coerceDays(visitor.attending_days);
+    days.forEach((day) => {
+      if (daySet.has(day)) {
+        counts[day] += 1;
+      }
+    });
+  });
+
+  for (const dayCode of daySet) {
+    const booked = counts[dayCode] ?? 0;
+    const { error: updateError } = await supabaseServer
+      .from("day_capacity")
+      .update({ booked })
+      .eq("day_code", dayCode);
+
+    if (updateError) {
+      return { error: updateError };
+    }
+  }
+
+  return { error: null };
+};
+
 export async function POST(request: Request) {
   try {
     const payload = (await request.json()) as EventRegistrationData;
@@ -67,8 +131,17 @@ export async function POST(request: Request) {
     if (error) {
       console.error("Supabase insert error:", error);
       return NextResponse.json(
-        { error: "Failed to submit event registration." },
+        { error: error.message || "Failed to submit event registration." },
         { status: 400 }
+      );
+    }
+
+    const { error: syncError } = await syncDayCapacity();
+    if (syncError) {
+      console.error("Failed to sync day capacity:", syncError);
+      return NextResponse.json(
+        { error: "Failed to sync day capacity." },
+        { status: 500 }
       );
     }
 

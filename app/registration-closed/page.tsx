@@ -3,7 +3,6 @@
 import { motion } from '@/components/CssMotion';
 import MinimalNavBar from '../../components/MinimalNavBar';
 import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
-import BackgroundParticlesClient from '@/components/BackgroundParticlesClient';
 
 function RegistrationClosedContent() {
   const { language } = useTranslation();
@@ -11,7 +10,6 @@ function RegistrationClosedContent() {
   return (
     <div className="min-h-screen bg-main-gradient bg-subtle-glow relative">
       <MinimalNavBar />
-      <BackgroundParticlesClient />
       
       <div className="container mx-auto px-4 py-16 pt-24 relative z-10">
         <motion.div

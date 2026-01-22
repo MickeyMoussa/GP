@@ -1,14 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage } from "@/hooks/useLanguage";
 
-const BackgroundParticlesClient = dynamic(
-  () => import("@/components/BackgroundParticlesClient"),
-  { ssr: false }
-);
 
 const DAY_ORDER = ["jun_28", "jun_29", "jun_30", "jun_31"];
 const TICKET_MAP: Record<
@@ -160,7 +155,6 @@ export default function TicketPage() {
     >
       <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
-      <BackgroundParticlesClient />
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
         <div className="mx-auto max-w-4xl space-y-8">
