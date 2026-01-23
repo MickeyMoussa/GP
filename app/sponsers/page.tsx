@@ -13,14 +13,16 @@ export const metadata: Metadata = {
 
 export default function SponsorsPage() {
   return (
-    <div className="min-h-screen relative text-white bg-subtle-glow overflow-hidden">
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <div className="min-h-screen relative text-white bg-subtle-glow overflow-x-clip">
+      <header>
+        <div className="fixed inset-0 bg-main-gradient z-0" />
+      </header>
 
       <div className="relative z-10 w-full">
         <Header />
 
         <main className="w-full pt-24 pb-16">
-          <section id="sponsors" aria-label="Sponsors Section" className="max-w-6xl mx-auto px-4">
+          <section id="sponsors" aria-label="Sponsors Section" className="w-full">
             <Sponsors />
           </section>
         </main>

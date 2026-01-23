@@ -151,6 +151,12 @@ export default function LandingPageClient() {
               </div>
             </section>
 
+            <section id="about" aria-label="About Gaming+" className="w-full">
+              <DeferredRender>
+                <LandingInfo centerHeader />
+              </DeferredRender>
+            </section>
+
             <DeferredRender>
               <SavvyMasterclass />
             </DeferredRender>
@@ -266,12 +272,6 @@ export default function LandingPageClient() {
           </section>
 
           <div className="w-full">
-            <section id="about" aria-label="About Gaming+" className="w-full">
-              <DeferredRender>
-                <LandingInfo centerHeader />
-              </DeferredRender>
-            </section>
-
             <section id="features" aria-label="Event Features" className="w-full">
               <DeferredRender>
                 <Features />

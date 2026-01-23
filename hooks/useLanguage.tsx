@@ -103,6 +103,18 @@ export const translations: Translations = {  // Navigation
     ar: 'الرئيسية',
     en: 'Home'
   },
+  'nav.leaderboard': {
+    ar: 'لوحة الصدارة',
+    en: 'Leaderboard'
+  },
+  'nav.store': {
+    ar: 'المتجر',
+    en: 'Store'
+  },
+  'nav.info': {
+    ar: 'المعلومات',
+    en: 'Info'
+  },
   'nav.about': {
     ar: 'من نحن',
     en: 'About'
@@ -134,6 +146,10 @@ export const translations: Translations = {  // Navigation
   'nav.sponsors': { 
     ar: 'الرعاة والشركاء', 
     en: 'Sponsors' },
+  'nav.members': {
+    ar: 'الأعضاء',
+    en: 'Members'
+  },
 
   // Hero Section
   'hero.title': {
@@ -197,7 +213,7 @@ export const translations: Translations = {  // Navigation
   'info.event.dateLabel': { ar: 'التاريخ', en: 'Date' },
   'info.event.dateValue': { ar: '28 - 31 يناير 2026', en: 'January 28 - 31, 2026' },
   'info.event.timeLabel': { ar: 'الوقت', en: 'Time' },
-  'info.event.timeValue': { ar: '09:00 صباحًا - 11:00 مساءً', en: '09:00 AM - 11:00 PM' },
+  'info.event.timeValue': { ar: '04:00 مساءً - 10:30 مساءً', en: '04:00 PM - 10:30 PM' },
   'about.whyGamingTitle': {
     ar: 'لماذا قيمنق+ ؟',
     en: 'Why Gaming+?'
@@ -438,6 +454,9 @@ export const translations: Translations = {  // Navigation
   'sponsors.medical': { ar: 'شريك طبي', en: 'Medical Partner' },
   'sponsors.education': { ar: 'شريك تعليمي', en: 'Education Partner' },
   'sponsors.operational': { ar: 'شريك تشغيلي', en: 'Operational Partner' },
+  'sponsors.knowledge': { ar: 'شريك معرفي', en: 'Knowledge Partner' },
+  'sponsors.fragrance': { ar: 'راعي الطيب', en: 'Fragrance Sponsor' },
+  'sponsors.media': { ar: 'الراعي الإعلامي', en: 'Media Sponsor' },
   'sponsors.closedTitle': { ar: 'صفحة الرعاة مغلقة مؤقتاً', en: 'Sponsors Page Temporarily Closed' },
   'sponsors.closedMessage': { ar: 'سيتم إعادة فتح صفحة الرعاة قريباً. تابعنا لمعرفة التحديثات القادمة.', en: 'We will reopen the sponsors page soon. Stay tuned for upcoming updates.' },
   'sponsors.closedCta': { ar: 'العودة للرئيسية', en: 'Back to Home' },

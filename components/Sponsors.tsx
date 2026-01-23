@@ -30,25 +30,24 @@ interface SponsorModalProps {
 /* Sponsor card */
 
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => (
-  <div
-    className="bg-white/12 border border-white/20 rounded-2xl w-full aspect-square flex flex-col items-center justify-between gap-3 px-3 py-4 text-center transition-all animate-scale-in"
-  >
-    <div className="h-20 w-full flex items-center justify-center">
+  <div className="group flex w-40 flex-col items-center gap-3 px-2 py-4 text-center transition duration-300 hover:-translate-y-1 sm:w-44 md:w-56 lg:w-64 animate-scale-in">
+    <div className="relative flex h-24 w-36 items-center justify-center sm:h-28 sm:w-40 md:h-32 md:w-48 lg:h-36 lg:w-52">
+      <div className="absolute inset-0 rounded-full bg-white/10 blur-2xl opacity-0 transition duration-300 group-hover:opacity-100" />
       {sponsor.logo ? (
         <Image
           src={sponsor.logo}
           alt={sponsor.nameEn || sponsor.nameAr || sponsor.name || "Sponsor"}
-          width={120}
-          height={120}
-          className={`max-h-full w-auto object-contain opacity-80 ${sponsor.logoClassName ?? ""}`}
+          width={220}
+          height={220}
+          className={`relative h-full w-full object-contain opacity-90 transition duration-300 group-hover:opacity-100 group-hover:scale-[1.03] ${sponsor.logoClassName ?? ""}`}
         />
       ) : (
-        <div className="text-center px-4 text-sm text-white/85 leading-snug">
+        <div className="text-center px-2 text-xs text-white/85 leading-snug">
           {sponsor.nameEn || sponsor.nameAr || sponsor.name}
         </div>
       )}
     </div>
-    <div className="min-h-[2.5rem] text-xs text-white leading-snug flex items-center text-center">
+    <div className="min-h-[2.25rem] text-xs text-white/70 leading-snug flex items-center text-center transition duration-300 group-hover:text-white sm:text-sm">
       {sponsor.nameEn || sponsor.nameAr || sponsor.name}
     </div>
   </div>
@@ -130,7 +129,10 @@ export default function Sponsors() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const isArabic = language === "ar";
-  const isClosed = true;
+  const isClosed = false;
+  const introCopy = isArabic
+    ? "نفخر بالشركاء الذين يصنعون تجربة Gaming+ ويشاركوننا الشغف."
+    : "Proudly supported by partners who shape the Gaming+ experience.";
 
   /* catgory  */
 
@@ -146,35 +148,36 @@ export default function Sponsors() {
           nameAr: "فانقارد إي سبورتس",
           nameEn: "Vanguard Esports",
           logo: "/vanguard-esports.png",
-          logoClassName: "mix-blend-multiply",
-        }
-      ],
-    },
-    {
-      title: t("sponsors.strategic"),
-      color: "text-purple-300",
-      sponsors: [
-        { nameAr: "سلام", nameEn: "Salam", logo: "/salam.png" },
-        { nameAr: "الاتحاد السعودي للرياضات الالكترونيه", nameEn: "Saudi Esports Federation", logo: "/Saudi%20Esports.png" },
-        { nameAr: "وزاره الاتصالات", nameEn: "Ministry of Communications", logo: "/Ministry%20of%20communications.png" },
+          logoClassName: "mix-blend-multiply scale-[1.15]",
+        },
       ],
     },
     {
       title: t("sponsors.diamond"),
       color: platinumGradient,
-      sponsors: [
-        { nameAr: "GOSI", nameEn: "GOSI", logo: "/gosi.png" },
-      ],
+      sponsors: [{ nameAr: "قوسي", nameEn: "GOSI", logo: "/gosi-wh.png", logoClassName: "scale-[1.2]" }],
     },
     {
-      title: t("sponsors.medical"),
-      color: "text-emerald-300",
-      sponsors: [{ nameAr: "الحبيب", nameEn: "Al Habib", logo: "/Al%20Habib.webp" }],
+      title: t("sponsors.strategic"),
+      color: "text-purple-300",
+      sponsors: [
+        { nameAr: "سلام", nameEn: "Salam", logo: "/salam-wh.png" },
+        { nameAr: "القادسيه", nameEn: "Al Qadsiah", logo: "/Al%20Qadsiah.png" },
+        { nameAr: "وزاره الاتصالات", nameEn: "Ministry of Communications", logo: "/ministary%20of%20comunication-wh.png" },
+      ],
     },
     {
       title: t("sponsors.education"),
       color: "text-sky-300",
-      sponsors: [{ nameAr: "كاكست", nameEn: "KACST", logo: "/KACST.svg" }],
+      sponsors: [
+        { nameAr: "جامعة الفيصل", nameEn: "Alfaisal University", logo: "/alfaisal.png" },
+        { nameAr: "كاكست", nameEn: "KACST", logo: "/KACST-wh.png" },
+      ],
+    },
+    {
+      title: t("sponsors.media"),
+      color: "text-blue-300",
+      sponsors: [{ nameAr: "فرق", nameEn: "FRQ", logo: "/%D9%81%D8%B1%D9%82.svg", logoClassName: "scale-[0.8]" }],
     },
     {
       title: t("sponsors.operational"),
@@ -184,19 +187,30 @@ export default function Sponsors() {
           nameAr: "IE club",
           nameEn: "IE Club",
           logo: "/games_logo/ie2Logo-Light.png",
+          logoClassName: "scale-[0.85]",
         },
-        { nameAr: "ريفلين", nameEn: "Raivelin", logo: "/rivaln.png" },
+        { nameAr: "ريفالن", nameEn: "RivalN", logo: "/rivaln.png", logoClassName: "scale-[0.85]" },
       ],
     },
     {
       title: t("sponsors.success"),
       color: "text-green-300",
       sponsors: [
-        { nameAr: "القادسيه", nameEn: "Al Qadsiah", logo: "/Al%20Qadsiah.png" },
-        { nameAr: "Savy", nameEn: "Savy", logo: "/Savy.png" },
+        { nameAr: "سافي", nameEn: "Savvy", logo: "/Savy.png" },
+        { nameAr: "الاتحاد السعودي للرياضات الالكترونيه", nameEn: "Saudi Esports Federation", logo: "/SaudiEsports-wh.png" },
         { nameAr: "Fab lab", nameEn: "Fab Lab", logo: "/Fab%20Lab.png" },
         { nameAr: "Manga production", nameEn: "Manga Production", logo: "/manga%20productions.png" },
+        { nameAr: "إيجيف", nameEn: "Egiv", logo: "/egiv.png" },
+        { nameAr: "هيئة التراث", nameEn: "Heritage Commission", logo: "/Heritage%20Commission-wh.png" },
+        { nameAr: "كينزا", nameEn: "Kinza", logo: "/kinza-wh.png" },
+        { nameAr: "KFUPM Global Engagement", nameEn: "KFUPM Global Engagement", logo: "/global%20eng.png" },
+        { nameAr: "منشآت", nameEn: "Monsha'at", logo: "/monshaat_logo-white.png" },
       ],
+    },
+    {
+      title: t("sponsors.medical"),
+      color: "text-emerald-300",
+      sponsors: [{ nameAr: "الحبيب", nameEn: "Al Habib", logo: "/alhabib-wh.png" }],
     },
   ];
 
@@ -224,45 +238,54 @@ export default function Sponsors() {
   }
 
   return (
-    <section id="sponsors" className="py-24 relative">
-      <div className="max-w-6xl mx-auto px-6">
+    <section id="sponsors" className="py-24 relative overflow-x-hidden overflow-y-visible">
+      <div className="pointer-events-none absolute inset-x-0 -top-32 bottom-0">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_12%,rgba(236,1,68,0.05),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[url('/plus%20bg.png')] bg-[length:360px_360px] opacity-5 mix-blend-soft-light" />
+      </div>
+      <div className="relative w-full px-4 sm:px-6 lg:px-16">
+        <div className="mx-auto mb-16 max-w-3xl text-center">
+          <h2 className="mt-5 text-3xl md:text-4xl lg:text-5xl font-bold text-white">
+            {t("sponsors.title")}
+          </h2>
+          <p className="mt-4 text-base text-white/70 leading-relaxed">
+            {introCopy}
+          </p>
+        </div>
 
-        {/* Main Title */}
-        <h2 className="text-3xl md:text-4xl font-bold mb-12">
-          {t("sponsors.title")}
-        </h2>
-
-        {categories.map((section, idx) => (
-          <div key={idx} className="mb-20">
-
-            {/* section divider */}
-            <div className="flex items-center gap-4 mb-6">
-              <hr className="flex-grow border-gray-600" />
-
-              <span className={`text-lg font-semibold ${section.color}`}>
+        {categories.map((section, idx) => {
+          return (
+            <div key={idx} className="mb-14">
+            <div className="flex items-center gap-6">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#ec0144]/70" />
+              <span
+                className={`text-center text-base font-semibold text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)] md:text-lg lg:text-xl ${isArabic ? "" : "uppercase tracking-[0.22em]"}`}
+              >
                 {section.title}
               </span>
-
-              <hr className="flex-grow border-gray-600" />
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#ec0144]/70" />
             </div>
-
-            {/* grid */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-6">
-              {section.sponsors.map((s, i) => {
-                const displayName = isArabic
-                  ? s.nameAr || s.nameEn || s.name || ""
-                  : s.nameEn || s.nameAr || s.name || "";
-                const withDisplayName = { ...s, name: displayName };
-                return (
-                  <SponsorCard
-                    key={i}
-                    sponsor={withDisplayName}
-                  />
-                );
-              })}
+            <div className="mt-8 py-5 sm:py-7">
+              <div className="px-2 sm:px-4">
+                <div className="flex flex-wrap items-stretch justify-center gap-6 sm:gap-8 lg:gap-10">
+                  {section.sponsors.map((s, i) => {
+                    const displayName = isArabic
+                      ? s.nameAr || s.nameEn || s.name || ""
+                      : s.nameEn || s.nameAr || s.name || "";
+                    const withDisplayName = { ...s, name: displayName };
+                    return (
+                      <SponsorCard
+                        key={i}
+                        sponsor={withDisplayName}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

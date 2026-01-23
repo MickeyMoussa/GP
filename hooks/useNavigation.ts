@@ -1,10 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from './useLanguage';
+
+const normalizePath = (path: string) => {
+  if (!path) return '/';
+  if (path.length > 1 && path.endsWith('/')) {
+    return path.slice(0, -1);
+  }
+  return path;
+};
 
 export const useNavigation = () => {
   const { t } = useTranslation();
+  const pathname = usePathname();
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("hero");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -13,57 +23,37 @@ export const useNavigation = () => {
   const navLinks = useMemo(
     () => [
       { title: t('nav.home') || 'Home', href: "/", id: "hero" },
-      { title: 'Leaderboard', href: "/leaderboard", id: "leaderboard" },
-      { title: 'Store', href: "/store", id: "store" },
-      { title: 'Info', href: "/info", id: "info" },
-      { title: 'Speakers', href: "/speakers", id: "speakers" },
-      { title: 'Sponsors', href: "/sponsers", id: "sponsors" },
-      { title: 'Members', href: "/Members", id: "members" },
+      { title: t('nav.leaderboard') || 'Leaderboard', href: "/leaderboard", id: "leaderboard" },
+      { title: t('nav.store') || 'Store', href: "/store", id: "store" },
+      { title: t('nav.info') || 'Info', href: "/info", id: "info" },
+      { title: t('nav.speakers') || 'Speakers', href: "/speakers", id: "speakers" },
+      { title: t('nav.sponsors') || 'Sponsors', href: "/sponsers", id: "sponsors" },
+      { title: t('nav.members') || 'Members', href: "/Members", id: "members" },
     ],
     [t]
   );
-  
-  // Enhanced scroll event handler to update progress and active section
+
+  useEffect(() => {
+    if (!pathname) return;
+    const normalizedPath = normalizePath(pathname);
+    const matchedLink = navLinks.find((link) => {
+      if (link.href.startsWith('#')) {
+        return false;
+      }
+      const normalizedHref = normalizePath(link.href);
+      if (normalizedHref === '/' || normalizedHref === '/LandPage') {
+        return normalizedPath === '/' || normalizedPath === '/LandPage';
+      }
+      return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);
+    });
+
+    setActiveSection(matchedLink ? matchedLink.id : 'hero');
+  }, [pathname, navLinks]);
+
+  // Enhanced scroll event handler to update progress only
   useEffect(() => {
     // Make sure we're running in the browser environment only
     if (typeof window === 'undefined') return;
-    
-    // Define a more accurate threshold for section detection
-    const SECTION_THRESHOLD = 100; // pixels from top of viewport
-    // Function to calculate which section is most visible in the viewport
-    const calculateMostVisibleSection = () => {
-      const sections = navLinks.map(link => link.id);
-      let maxVisibility = -1;
-      let mostVisibleSection = null;
-      
-      sections.forEach(section => {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          const windowHeight = window.innerHeight;
-          
-          // Calculate how much of the section is visible in the viewport
-          const visibleTop = Math.max(0, rect.top);
-          const visibleBottom = Math.min(windowHeight, rect.bottom);
-          const visibleHeight = Math.max(0, visibleBottom - visibleTop);
-          const sectionHeight = rect.height;
-          
-          // Calculate visibility ratio (0 to 1)
-          const visibilityRatio = sectionHeight > 0 ? visibleHeight / sectionHeight : 0;
-          
-          // Consider sections near the top more important
-          const topProximityBonus = rect.top <= SECTION_THRESHOLD ? 0.3 : 0;
-          const adjustedVisibility = visibilityRatio + topProximityBonus;
-          
-          if (adjustedVisibility > maxVisibility) {
-            maxVisibility = adjustedVisibility;
-            mostVisibleSection = section;
-          }
-        }
-      });
-      
-      return mostVisibleSection;
-    };
     
     const handleScroll = () => {
       // Calculate scroll progress
@@ -71,25 +61,6 @@ export const useNavigation = () => {
       const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
       const progress = Math.max(0, Math.min(100, (scrollTop / scrollHeight) * 100));
       setScrollProgress(progress);
-      
-      // Handle edge cases first
-      if (scrollTop < 50) {
-        // At the top of the page
-        setActiveSection("hero");
-        return;
-      }
-      
-      if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 50) {
-        // At the bottom of the page
-        setActiveSection(navLinks[navLinks.length - 1].id);
-        return;
-      }
-      
-      // Find the most visible section
-      const visibleSection = calculateMostVisibleSection();
-      if (visibleSection) {
-        setActiveSection(visibleSection);
-      }
     };
     
     // Add scroll listener with throttling for better performance
@@ -105,16 +76,14 @@ export const useNavigation = () => {
     window.addEventListener('scroll', throttledScroll, { passive: true });
     
     // Initial call to set initial values after a brief delay to ensure DOM is ready
-    const timeoutId = setTimeout(() => {
-      handleScroll();
-    }, 100);
+    const timeoutId = setTimeout(handleScroll, 100);
     
     // Clean up
     return () => {
       window.removeEventListener('scroll', throttledScroll);
       clearTimeout(timeoutId);
     };
-  }, [navLinks]);
+  }, []);
   
   // Function to toggle the mobile menu
   const toggleMenu = (isOpen?: boolean) => {
