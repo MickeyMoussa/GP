@@ -155,7 +155,7 @@ export default function Sponsors() {
     {
       title: t("sponsors.diamond"),
       color: platinumGradient,
-      sponsors: [{ nameAr: "قوسي", nameEn: "GOSI", logo: "/gosi-wh.png", logoClassName: "scale-[1.2]" }],
+      sponsors: [{ nameAr: "قوسي", nameEn: "GOSI", logo: "/GOSI%20LOGO%20PRIMARY%20W%20RGB.png" }],
     },
     {
       title: t("sponsors.strategic"),

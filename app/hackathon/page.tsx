@@ -199,7 +199,7 @@ export default function HackathonPage() {
           <header className="space-y-6">
             <div className="flex flex-wrap items-center gap-6">
               <Image
-                src="/gosi wh.png"
+                src="/GOSI%20LOGO%20PRIMARY%20W%20RGB.png"
                 alt="GOSI"
                 width={280}
                 height={112}
