@@ -16,6 +16,7 @@ export default function WorkshopRegistrationPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [workshopError, setWorkshopError] = useState<string | null>(null);
+  const [workshopSelection, setWorkshopSelection] = useState("");
 
   const copy = useMemo(
     () =>
@@ -33,6 +34,10 @@ export default function WorkshopRegistrationPage() {
             basicsWorkshop: "ورشة الأساسيات والتعليق",
             arbitrationWorkshop: "ورشة التحكيم والنزاعات",
             bothWorkshops: "كل الورش",
+            scheduleBasics: "ورشة عمل اساسيات التعليق - الإثنين 26 الساعة 7 مساءً",
+            scheduleArbitration: "ورشة عمل التحكيم وإدارة النزاعات - الثلاثاء 27 الساعة 7 مساءً",
+            scheduleLabel: "موعد الورشة:",
+            scheduleLabelMultiple: "مواعيد الورش:",
             workshopError: "الرجاء اختيار ورشة.",
             workshopPlaceholder: "اختر ورشة",
             submit: "إرسال التسجيل",
@@ -55,6 +60,10 @@ export default function WorkshopRegistrationPage() {
             basicsWorkshop: "Workshop Basics & Commentary",
             arbitrationWorkshop: "Workshop Arbitration & Conflict",
             bothWorkshops: "Both workshops",
+            scheduleBasics: "Workshop Basics & Commentary - Monday 26 at 7 PM",
+            scheduleArbitration: "Workshop Arbitration & Conflict Management - Tuesday 27 at 7 PM",
+            scheduleLabel: "Workshop date:",
+            scheduleLabelMultiple: "Workshop dates:",
             workshopError: "Please select a workshop.",
             workshopPlaceholder: "Select a workshop",
             submit: "Submit registration",
@@ -76,6 +85,13 @@ export default function WorkshopRegistrationPage() {
     [copy]
   );
 
+  const scheduleText = useMemo(() => {
+    if (!workshopSelection) return null;
+    if (workshopSelection === "basics") return copy.scheduleBasics;
+    if (workshopSelection === "arbitration") return copy.scheduleArbitration;
+    return `${copy.scheduleBasics}\n${copy.scheduleArbitration}`;
+  }, [copy, workshopSelection]);
+
   const handleReset = useCallback(() => {
     setSubmitted(false);
     setSubmitError(null);
@@ -93,14 +109,15 @@ export default function WorkshopRegistrationPage() {
       const lastName = String(formData.get("lastName") || "").trim();
       const email = String(formData.get("email") || "").trim();
       const phone = String(formData.get("phone") || "").trim();
-      const workshopSelection = String(formData.get("workshop") || "").trim();
+      const workshopSelectionValue = String(formData.get("workshop") || "").trim();
       const workshopBasics =
-        workshopSelection === "basics" || workshopSelection === "both";
+        workshopSelectionValue === "basics" || workshopSelectionValue === "both";
       const workshopArbitration =
-        workshopSelection === "arbitration" || workshopSelection === "both";
+        workshopSelectionValue === "arbitration" ||
+        workshopSelectionValue === "both";
 
       let hasError = false;
-      if (!workshopSelection) {
+      if (!workshopSelectionValue) {
         setWorkshopError(copy.workshopError);
         hasError = true;
       }
@@ -136,6 +153,7 @@ export default function WorkshopRegistrationPage() {
         setSubmitted(true);
         event.currentTarget.reset();
         setWorkshopError(null);
+        setWorkshopSelection("");
       } catch (error) {
         console.error("Workshop registration submit error:", error);
         setSubmitError(copy.submitError);
@@ -232,7 +250,10 @@ export default function WorkshopRegistrationPage() {
                         name="workshop"
                         required
                         defaultValue=""
-                        onChange={() => setWorkshopError(null)}
+                        onChange={(event) => {
+                          setWorkshopSelection(event.currentTarget.value);
+                          setWorkshopError(null);
+                        }}
                         dir={isArabic ? "rtl" : "ltr"}
                         className={clsx(
                           "w-full appearance-none bg-transparent text-white text-base focus:outline-none px-1 pb-3 pt-2 border-b transition-colors min-h-[44px]",
@@ -276,6 +297,21 @@ export default function WorkshopRegistrationPage() {
                     >
                       {workshopError}
                     </p>
+                  )}
+                  {scheduleText && (
+                    <div
+                      className={clsx(
+                        "text-sm text-white/70 whitespace-pre-line",
+                        isArabic ? "text-right" : "text-left"
+                      )}
+                    >
+                      <span className="text-white/50 text-xs uppercase tracking-wide">
+                        {workshopSelection === "both"
+                          ? copy.scheduleLabelMultiple
+                          : copy.scheduleLabel}
+                      </span>
+                      <p className="mt-2 leading-relaxed">{scheduleText}</p>
+                    </div>
                   )}
                 </section>
 

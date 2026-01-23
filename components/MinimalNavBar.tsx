@@ -16,7 +16,7 @@ const MinimalNavBar = ({ className = '' }: MinimalNavBarProps) => {
           <img
             src="/gaming-plus-kfupm-logo.png" 
             alt="Gaming Plus KFUPM Logo" 
-            className="h-16 w-auto drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-transform duration-300 group-hover:scale-105"
+            className="h-12 sm:h-14 lg:h-16 w-auto drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
         

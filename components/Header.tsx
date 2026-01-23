@@ -252,12 +252,12 @@ const getSupabaseClient = async () => {
 
 // Logo component - smaller size
 const Logo = () => (
-  <Link href="/" className="flex items-center group h-fit w-fit ">
+  <Link href="/" className="flex items-center group h-fit w-fit">
     <div className="w-fit h-fit overflow-hidden">
   <img
     src="/gaming-plus-kfupm-logo.png"
     alt="Gaming Plus KFUPM Logo"
-    className="h-16 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-transform duration-300 group-hover:scale-105"
+    className="h-12 sm:h-14 lg:h-16 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-transform duration-300 group-hover:scale-105"
   />
 </div>
   </Link>
@@ -3371,30 +3371,51 @@ const MobileMenu = ({
                     <motion.a 
                       href={resolvedHref}
                       onClick={() => closeOnLinkClick(resolvedHref)}
-                      className={`block px-5 py-3 rounded-xl text-lg transition-all duration-300 border ${
+                      className={`group relative block overflow-hidden rounded-2xl border px-5 py-4 text-lg transition-all duration-300 backdrop-blur ${
                         language === 'ar' ? 'font-mokhtar' : 'font-sinter'
                       } ${
                         isActive 
-                          ? 'bg-primary-pink/20 border-primary-pink/40 text-white shadow-lg shadow-primary-pink/15' 
-                          : 'bg-gray-800/30 border-white/15 text-white hover:bg-gray-700/40 hover:border-white/25'
+                          ? 'border-primary-pink/50 bg-gradient-to-r from-[#2b0b1b]/85 via-[#1b0e1a]/90 to-[#121019]/95 text-white shadow-lg shadow-primary-pink/20' 
+                          : 'border-white/15 bg-gradient-to-r from-[#15131a]/85 via-[#12141c]/90 to-[#0f1116]/95 text-white hover:border-white/25'
                       }`}
                       whileHover={{ x: 5, transition: { type: "spring", stiffness: 400 } }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      <div className="flex items-center justify-between">
-                        <span>{link.title}</span>
-                        
-                        <motion.svg
-                          xmlns="http://www.w3.org/2000/svg" 
-                          className={`h-5 w-5 transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-50'}`} 
-                          fill="none" 
-                          viewBox="0 0 24 24" 
-                          stroke="currentColor"
-                          animate={{ x: isActive ? 5 : 0 }}
-                          transition={{ type: "spring", stiffness: 300 }}
+                      <span
+                        className={`absolute inset-0 rounded-2xl transition-opacity duration-300 ${
+                          isActive
+                            ? 'opacity-100'
+                            : 'opacity-0 group-hover:opacity-100'
+                        }`}
+                        style={{
+                          background:
+                            'radial-gradient(circle at 20% 0%, rgba(255,255,255,0.12), transparent 60%), radial-gradient(circle at 90% 30%, rgba(236,1,68,0.18), transparent 55%)',
+                        }}
+                        aria-hidden="true"
+                      />
+
+                      <div className="relative z-10 flex items-center justify-between gap-4">
+                        <span className="truncate">{link.title}</span>
+
+                        <span
+                          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ${
+                            isActive
+                              ? 'border-primary-pink/50 bg-primary-pink/15 text-white shadow-[0_0_18px_rgba(236,1,68,0.35)]'
+                              : 'border-white/15 bg-black/20 text-white/60 group-hover:border-white/30 group-hover:text-white'
+                          }`}
                         >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </motion.svg>
+                          <motion.svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            animate={{ x: isActive ? 3 : 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                          </motion.svg>
+                        </span>
                       </div>
                       
                       {isActive && (
@@ -3616,26 +3637,36 @@ export default function Header({ onRegisterClick }: { onRegisterClick?: () => vo
       </header>
 
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-3 right-3 z-50 flex items-center gap-2">
-        <AccountMenu />
-        <motion.button 
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-primary-pink/20 hover:border-primary-pink/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
-          onClick={() => toggleMenu()}
-          aria-label="Toggle Menu"
-          whileTap={{ scale: 0.9 }}
-          transition={{ type: "spring", stiffness: 400, damping: 17 }}
-        >
-          <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/0 to-primary-pink/0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
-          
-          <motion.div
-            initial={{ rotate: 0 }}
-            whileHover={{ rotate: 180 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-          >
-            <FaBars size={18} />
-          </motion.div>
-        </motion.button>
-      </div>
+      <header className="lg:hidden fixed w-full top-0 z-50 bg-dark-bg/90 backdrop-blur-md shadow-md shadow-primary-pink/10">
+        <div className="container mx-auto px-4 py-2 flex items-center justify-between gap-3">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <AccountMenu />
+            <div className="hidden sm:flex">
+              <LanguageSwitcher />
+            </div>
+            <motion.button 
+              className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-900/80 text-white border border-white/20 backdrop-blur-sm shadow-lg hover:bg-primary-pink/20 hover:border-primary-pink/30 hover:text-white transition-all duration-300 relative overflow-hidden group"
+              onClick={() => toggleMenu()}
+              aria-label="Toggle Menu"
+              aria-expanded={isMenuOpen}
+              whileTap={{ scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <span className="absolute inset-0 bg-gradient-to-tr from-primary-pink/0 via-primary-pink/0 to-primary-pink/0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
+              
+              <motion.div
+                initial={{ rotate: 0 }}
+                whileHover={{ rotate: 180 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+              >
+                <FaBars size={18} />
+              </motion.div>
+            </motion.button>
+          </div>
+        </div>
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-primary-pink/40 to-transparent" />
+      </header>
 
       <MobileMenu 
         isOpen={isMenuOpen} 
