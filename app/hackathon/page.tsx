@@ -17,10 +17,11 @@ type Track = {
   icon: string;
   name: string;
   nameAr: string;
+  isFull?: boolean;
 };
 
 const TRACKS: Track[] = [
-  { id: "gamification", icon: "", name: "Gamification in Various Domains", nameAr: "القيمفيكاشن في مجالات مختلفة" },
+  { id: "gamification", icon: "", name: "Gamification in Various Domains", nameAr: "القيمفيكاشن في مجالات مختلفة", isFull: true },
   { id: "marketing", icon: "", name: "Marketing & Monetization in Gaming", nameAr: "التسويق والربح من الألعاب" },
   { id: "ai", icon: "", name: "AI & Data Analysis in Gaming", nameAr: "الذكاء الاصطناعي وتحليل البيانات في الألعاب" },
 ];

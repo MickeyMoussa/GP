@@ -10,6 +10,7 @@ export type Track = {
   id: string;
   icon: string;
   name: string;
+  isFull?: boolean;
 };
 
 type Props = {
@@ -123,6 +124,7 @@ export default function HackathonPicker({
 
   const activeTrack = modalTrackId ? hackathons.find((h) => h.id === modalTrackId) : null;
   const currentTrackIndex = modalTrackId ? hackathons.findIndex((h) => h.id === modalTrackId) : -1;
+  const isActiveTrackFull = Boolean(activeTrack?.isFull);
 
   // Get track copy based on track id using translations
   const getTrackCopy = (trackId: string) => {
@@ -137,7 +139,7 @@ export default function HackathonPicker({
 
   // Handle selecting from modal
   const handleSelectFromModal = () => {
-    if (modalTrackId) {
+    if (modalTrackId && !isActiveTrackFull) {
       onSelect(modalTrackId);
       closeModal();
     }
@@ -256,15 +258,22 @@ export default function HackathonPicker({
               </button>
             </div>
             
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] sm:text-xs uppercase tracking-wide text-white/50">
-                {currentTrackIndex + 1} / {hackathons.length}
-              </p>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] sm:text-xs uppercase tracking-wide text-white/50">
+              {currentTrackIndex + 1} / {hackathons.length}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
               <h3 id="modal-title" className="text-sm sm:text-xl font-bold text-white leading-tight line-clamp-2 sm:truncate">
                 {activeTrack.name}
               </h3>
+              {isActiveTrackFull && (
+                <span className="rounded-full border border-rose-400/40 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-200">
+                  {t('hackathon.track.fullBadge')}
+                </span>
+              )}
             </div>
           </div>
+        </div>
           
           <button
             ref={closeButtonRef}
@@ -290,6 +299,11 @@ export default function HackathonPicker({
 
         {/* Body */}
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
+          {isActiveTrackFull && (
+            <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs sm:text-sm text-rose-100">
+              {t('hackathon.track.fullStatus')}
+            </div>
+          )}
           <p className="text-sm sm:text-base text-white/85 leading-relaxed">{activeCopy.description}</p>
           
           <div className="space-y-2 rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-white/10 bg-[#160b15]/92">
@@ -318,18 +332,23 @@ export default function HackathonPicker({
               e.stopPropagation();
               handleSelectFromModal();
             }}
+            disabled={isActiveTrackFull}
             className={clsx(
               "px-6 py-3 min-h-[48px] rounded-xl font-semibold text-sm transition-all duration-200 select-none w-full",
               "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0f0f12] focus:ring-[#ec0144]",
-              selected === modalTrackId
-                ? "bg-white/10 text-white/60 border border-white/20"
-                : "bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-white hover:opacity-90 active:scale-[0.98]"
+              isActiveTrackFull
+                ? "bg-white/5 text-white/40 border border-white/10 cursor-not-allowed"
+                : selected === modalTrackId
+                  ? "bg-white/10 text-white/60 border border-white/20"
+                  : "bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-white hover:opacity-90 active:scale-[0.98]"
             )}
             style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent", WebkitUserSelect: "none" }}
           >
-            {selected === modalTrackId 
-              ? (isArabic ? "✓ تم الاختيار" : "✓ Selected")
-              : (isArabic ? "اختر هذا المسار" : "Select this track")
+            {isActiveTrackFull
+              ? t('hackathon.track.fullCta')
+              : selected === modalTrackId 
+                ? (isArabic ? "✓ تم الاختيار" : "✓ Selected")
+                : (isArabic ? "اختر هذا المسار" : "Select this track")
             }
           </button>
         </div>
@@ -348,7 +367,11 @@ export default function HackathonPicker({
       >
         {hackathons.map((h, index) => {
           const isSelected = selected === h.id;
-          const handleSelect = () => onSelect(h.id);
+          const isFull = Boolean(h.isFull);
+          const handleSelect = () => {
+            if (isFull) return;
+            onSelect(h.id);
+          };
           const handleKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
             switch (e.key) {
               case "Enter":
@@ -379,17 +402,21 @@ export default function HackathonPicker({
                 onPointerUp={handleSelect}
                 onClick={handleSelect}
                 onKeyDown={handleKey}
+                disabled={isFull}
                 className={clsx(
                   "w-full min-h-[110px] rounded-2xl border-2 p-5 text-left transition-all duration-200",
                   "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0d0d10] focus:ring-[#ec0144]",
                   "pr-14",
-                  isSelected
-                    ? "border-[#ec0144] bg-gradient-to-br from-[#ec0144]/10 to-[#cb01b6]/10 shadow-[0_0_30px_-10px_rgba(236,1,68,0.4)]"
-                    : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/8 active:scale-[0.98]"
+                  isFull
+                    ? "border-white/10 bg-white/5 opacity-60 cursor-not-allowed"
+                    : isSelected
+                      ? "border-[#ec0144] bg-gradient-to-br from-[#ec0144]/10 to-[#cb01b6]/10 shadow-[0_0_30px_-10px_rgba(236,1,68,0.4)]"
+                      : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/8 active:scale-[0.98]"
                 )}
                 role="radio"
                 aria-checked={isSelected}
-                tabIndex={index === 0 || isSelected ? 0 : -1}
+                aria-disabled={isFull}
+                tabIndex={!isFull && (index === 0 || isSelected) ? 0 : -1}
                 style={{ touchAction: "manipulation" }}
               >
                 <div className="flex items-start gap-3">
@@ -402,17 +429,29 @@ export default function HackathonPicker({
                     {h.icon || h.name[0]}
                   </div>
                   <div className="flex-1 space-y-1">
-                    <p className={clsx(
-                      "font-semibold leading-snug min-h-[3.5rem] transition-colors",
-                      isSelected ? "text-white" : "text-white/90"
-                    )}>
-                      {h.name}
-                    </p>
+                    <div className="flex flex-wrap items-start gap-2">
+                      <p className={clsx(
+                        "font-semibold leading-snug min-h-[3.5rem] transition-colors",
+                        isSelected ? "text-white" : "text-white/90"
+                      )}>
+                        {h.name}
+                      </p>
+                      {isFull && (
+                        <span className="mt-1 rounded-full border border-rose-400/40 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-200">
+                          {t('hackathon.track.fullBadge')}
+                        </span>
+                      )}
+                    </div>
+                    {isFull && (
+                      <p className="text-xs text-rose-200/90">
+                        {t('hackathon.track.fullStatus')}
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 {/* Selection indicator */}
-                {isSelected && (
+                {isSelected && !isFull && (
                   <div className="absolute bottom-3 left-5 flex items-center gap-1.5 text-xs text-[#ec0144] font-medium">
                     <Check className="h-3.5 w-3.5" />
                     <span>{isArabic ? "تم الاختيار" : "Selected"}</span>

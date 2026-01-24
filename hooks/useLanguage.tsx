@@ -627,6 +627,9 @@ export const translations: Translations = {  // Navigation
     en: '• A concept or simple prototype demonstrating the use of AI in gaming.\n• A clear outline of the data used, including what is collected, why, and how it is applied.\n• A concise explanation of the benefits provided (e.g. smarter gameplay, improved engagement).\n• A basic model or logic flow showing how AI adds value to the game experience.\n• Explore an algorithm that simulates a user’s financial situation based on their current decisions and shows their economic status after 5, 10, 15, 20, and 25 years for the GOSI - Wafrah application.'
   },
   'hackathon.track.expectedOutput': { ar: 'المخرجات المتوقعة:', en: 'Expected Output:' },
+  'hackathon.track.fullBadge': { ar: 'ممتلئ', en: 'Full' },
+  'hackathon.track.fullStatus': { ar: 'المقاعد ممتلئة، التسجيل مغلق.', en: 'Capacity reached. Registration closed.' },
+  'hackathon.track.fullCta': { ar: 'المسار ممتلئ', en: 'Track full' },
   
   'hackathon.teamName': { ar: 'اسم الفريق', en: 'Team name' },
   'hackathon.reason': { ar: 'ليش اخترت هالمسار؟', en: 'Reason for joining this track' },
