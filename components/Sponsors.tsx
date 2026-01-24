@@ -161,6 +161,7 @@ export default function Sponsors() {
       title: t("sponsors.strategic"),
       color: "text-purple-300",
       sponsors: [
+        { nameAr: "سافي", nameEn: "Savvy", logo: "/Savy.png" },
         { nameAr: "سلام", nameEn: "Salam", logo: "/salam-wh.png" },
         { nameAr: "القادسيه", nameEn: "Al Qadsiah", logo: "/Al%20Qadsiah.png" },
         { nameAr: "وزاره الاتصالات", nameEn: "Ministry of Communications", logo: "/ministary%20of%20comunication-wh.png" },
@@ -196,7 +197,6 @@ export default function Sponsors() {
       title: t("sponsors.success"),
       color: "text-green-300",
       sponsors: [
-        { nameAr: "سافي", nameEn: "Savvy", logo: "/Savy.png" },
         { nameAr: "الاتحاد السعودي للرياضات الالكترونيه", nameEn: "Saudi Esports Federation", logo: "/SaudiEsports-wh.png" },
         { nameAr: "Fab lab", nameEn: "Fab Lab", logo: "/Fab%20Lab.png" },
         { nameAr: "Manga production", nameEn: "Manga Production", logo: "/manga%20productions.png" },
