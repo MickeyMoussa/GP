@@ -157,7 +157,7 @@ export const translations: Translations = {  // Navigation
     en: 'Gaming Plus'
   },
   'hero.subtitle': {
-    ar: 'هنا تولد الأساطير',
+    ar: 'حيث يولد الأساطير',
     en: 'Where Legends Spawn'
   },
   'hero.description': {

@@ -3,11 +3,16 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { FaInstagram, FaLinkedin } from 'react-icons/fa';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
+import RegistrationOptions from './RegistrationOptions';
 
 export default function Footer() {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const router = useRouter();
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const currentYear = new Date().getFullYear();
   const isRTL = language === 'ar';
   const brandOrder = isRTL ? 'md:order-3' : 'md:order-1';
@@ -120,8 +125,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link 
-                  href="/Register" 
+                <button
+                  type="button"
+                  onClick={() => setShowRegistrationModal(true)}
                   className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
                     isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
                   } ${
@@ -130,7 +136,7 @@ export default function Footer() {
                 >
                   <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
                   <span>{t('nav.register')}</span>
-                </Link>
+                </button>
               </li>
               <li>
                 <Link 
@@ -256,6 +262,49 @@ export default function Footer() {
           </p>
         </div>
       </div>
+
+      {showRegistrationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
+          <div className="absolute inset-0" onClick={() => setShowRegistrationModal(false)} />
+
+          <div className="relative z-10 w-full max-w-5xl my-auto overflow-y-auto max-h-[90vh] rounded-[28px] border border-white/12 bg-gradient-to-br from-[#13060c]/98 via-[#0c0509]/98 to-black/98 p-6 sm:p-10 shadow-[0_38px_110px_-48px_rgba(236,1,68,0.65)]">
+            <div
+              className="absolute inset-0 opacity-70"
+              aria-hidden
+              style={{
+                background:
+                  'radial-gradient(circle at 20% 18%, rgba(236,1,68,0.18), transparent 40%), radial-gradient(circle at 82% 10%, rgba(203,1,182,0.16), transparent 38%), radial-gradient(circle at 50% 88%, rgba(236,1,68,0.12), transparent 36%)'
+              }}
+            />
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" aria-hidden />
+
+            <button
+              onClick={() => setShowRegistrationModal(false)}
+              className="absolute top-4 right-4 rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
+              aria-label="Close modal"
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M6 18L18 6" />
+              </svg>
+            </button>
+
+            <div className="relative text-center space-y-3 mb-10">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white">
+                {language === 'ar' ? 'اختر وجهتك التالية' : 'Choose your next step'}
+              </h2>
+              <p className="text-sm sm:text-base text-white/70">
+                {language === 'ar' ? 'اختر المسار الذي يناسبك للمتابعة' : 'Pick the experience you want to join.'}
+              </p>
+            </div>
+
+            <RegistrationOptions
+              language={language}
+              router={router as any}
+              closeModal={() => setShowRegistrationModal(false)}
+            />
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

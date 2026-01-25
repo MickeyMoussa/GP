@@ -70,7 +70,7 @@ export default function LandingPageClient() {
             <FlipCountdown
               size="sm"
               lang={language}
-              target={new Date('2026-01-28T00:00:00+03:00')}
+              target={new Date('2026-01-28T16:00:00+03:00')}
               labels={{
                 ar: {
                   days: translations['countdown.days'].ar,
