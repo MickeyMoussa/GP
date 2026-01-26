@@ -198,6 +198,7 @@ export default function Sponsors() {
       color: "text-green-300",
       sponsors: [
         { nameAr: "الاتحاد السعودي للرياضات الالكترونيه", nameEn: "Saudi Esports Federation", logo: "/SaudiEsports-wh.png" },
+        { nameAr: "فالار", nameEn: "Valar", logo: "/valar.PNG" },
         { nameAr: "Fab lab", nameEn: "Fab Lab", logo: "/Fab%20Lab.png" },
         { nameAr: "Manga production", nameEn: "Manga Production", logo: "/manga%20productions.png" },
         { nameAr: "إيجيف", nameEn: "Egiv", logo: "/egiv.png" },
