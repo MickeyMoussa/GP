@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const isRegistrationClosed = true;
 
 const sanitize = (value?: string | null) =>
   typeof value === "string" ? value.trim() || null : null;
@@ -29,6 +30,13 @@ const sanitizeDigits = (value?: string | null) => {
 };
 
 export async function POST(req: Request) {
+  if (isRegistrationClosed) {
+    return NextResponse.json(
+      { ok: false, error: "Registration is closed." },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = await req.json();
 

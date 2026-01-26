@@ -814,6 +814,9 @@ export const translations: Translations = {  // Navigation
    'ggj.emailExists': { ar: 'هذا البريد الإلكتروني مسجّل مسبقاً', en: 'This email is already registered' },
    'ggj.successTitle': { ar: 'تم التسجيل بنجاح!', en: 'Registration Successful!' },
    'ggj.successMessage': { ar: 'شكراً لتسجيلك في Global Game Jam. سنتواصل معك قريباً بتفاصيل الفعالية.', en: 'Thank you for registering for Global Game Jam. We will contact you soon with event details.' },
+   'ggj.closedTitle': { ar: 'تم إغلاق التسجيل', en: 'Registration Closed' },
+   'ggj.closedMessage': { ar: 'تم إغلاق التسجيل في Global Game Jam حالياً. تابعنا لمعرفة موعد فتح التسجيل القادم.', en: 'Global Game Jam registration is currently closed. Stay tuned for the next opening.' },
+   'ggj.closedCta': { ar: 'العودة للرئيسية', en: 'Back to Home' },
  
   // Leaderboard
   'leaderboard.title': { ar: 'Leaderboard', en: 'Leaderboard' },

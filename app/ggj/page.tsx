@@ -29,6 +29,7 @@ export default function GGJPage() {
   const { t } = useTranslation();
   const isArabic = language === 'ar';
   const [lowEffectMode, setLowEffectMode] = useState(false);
+  const isRegistrationClosed = true;
 
   const [isUniStudent, setIsUniStudent] = useState(false);
   const [hasTeam, setHasTeam] = useState(false);
@@ -104,6 +105,37 @@ export default function GGJPage() {
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
+
+  if (isRegistrationClosed) {
+    return (
+      <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className="fixed inset-0 bg-main-gradient z-0" />
+        <MinimalNavBar />
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+          <div className={`mx-auto max-w-3xl rounded-[32px] ${formSurface} p-8 sm:p-12 text-center`}>
+            <span className="inline-flex items-center justify-center rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold uppercase tracking-wide">
+              {t('ggj.badge')}
+            </span>
+            <h1 className="mt-6 text-2xl sm:text-3xl md:text-4xl font-bold">
+              {t('ggj.closedTitle')}
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-white/70 leading-relaxed">
+              {t('ggj.closedMessage')}
+            </p>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-pink/40 transition-transform duration-200 hover:scale-105 active:scale-95"
+              >
+                {t('ggj.closedCta')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (submitted) {
     return (
