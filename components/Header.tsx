@@ -266,6 +266,7 @@ const Logo = () => (
 export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const { language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [isQuickQrOpen, setIsQuickQrOpen] = useState(false);
   const [view, setView] = useState<'sign-in' | 'create' | 'profile'>('sign-in');
   const [signInEmail, setSignInEmail] = useState('');
   const [signInStatus, setSignInStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -648,6 +649,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     setCreateFeedback('');
     createFormRef.current?.reset();
   }, [setCreateEmail, setCreateGender, setCreateStatus, setCreateFeedback]);
+
+  const handleQuickQrClose = useCallback(() => {
+    setIsQuickQrOpen(false);
+  }, []);
 
   const handleOpen = useCallback(() => {
     setIsOpen(true);
@@ -2139,6 +2144,26 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleCheckInEvent = () => {
+      if (!profile) {
+        handleOpen();
+        return;
+      }
+      setIsOpen(false);
+      setIsQuickQrOpen(true);
+      if (qrStatus === 'loading' || qrDataUrl) return;
+      window.setTimeout(() => {
+        handleGenerateQr();
+      }, 200);
+    };
+    window.addEventListener('gamingplus-account-checkin', handleCheckInEvent);
+    return () => {
+      window.removeEventListener('gamingplus-account-checkin', handleCheckInEvent);
+    };
+  }, [handleGenerateQr, handleOpen, profile, qrDataUrl, qrStatus]);
+
   const handleGenerateFriendQr = async () => {
     if (!profile?.email) return;
     setFriendQrStatus('loading');
@@ -2187,7 +2212,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
           alt=""
           width={40}
           height={40}
-          className="h-10 w-10"
+          className="h-11 w-11"
           aria-hidden="true"
         />
       </button>
@@ -3204,6 +3229,89 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
             document.body
           )
         : null}
+      {canUseDOM
+        ? createPortal(
+            <AnimatePresence>
+              {isQuickQrOpen && (
+                <motion.div
+                  className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-md px-4 py-6"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div
+                    className="absolute inset-0"
+                    onClick={handleQuickQrClose}
+                    aria-hidden="true"
+                  />
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={language === 'ar' ? 'رمز QR' : 'QR code'}
+                    className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl border border-white/10 bg-black/90 p-6 sm:p-8 shadow-2xl shadow-primary-pink/20"
+                    onClick={(event: React.MouseEvent<HTMLDivElement>) => event.stopPropagation()}
+                    initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.98, y: 6 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-xs text-white/60">{qrLabel}</p>
+                        <p className="mt-1 text-sm text-white/80">{qrHint}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleQuickQrClose}
+                        className="text-white/70 hover:text-white transition-colors"
+                        aria-label={language === 'ar' ? 'إغلاق' : 'Close'}
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={handleGenerateQr}
+                        disabled={qrStatus === 'loading'}
+                        className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                          language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                        } ${qrStatus === 'loading' ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
+                        style={{
+                          background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                          border: '1px solid rgba(255,255,255,0.22)',
+                          boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                        }}
+                      >
+                        {qrStatus === 'loading' ? qrLoadingLabel : qrButtonLabel}
+                      </button>
+                    </div>
+
+                    {qrStatus === 'error' ? (
+                      <p className="mt-3 text-xs text-red-300">{qrError || qrErrorLabel}</p>
+                    ) : null}
+                    {qrDataUrl ? (
+                      <div className="mt-4 flex flex-col items-center">
+                        <Image
+                          src={qrDataUrl}
+                          alt={language === 'ar' ? 'رمز QR للزائر' : 'Visitor QR code'}
+                          width={qrRenderSize}
+                          height={qrRenderSize}
+                          unoptimized
+                          className="h-[340px] w-[340px] max-w-full"
+                          style={{ imageRendering: 'pixelated' }}
+                        />
+                      </div>
+                    ) : null}
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
+          )
+        : null}
       {canUseDOM && isFriendScanActive
         ? createPortal(
             <div
@@ -3553,6 +3661,10 @@ export default function Header({ onRegisterClick }: { onRegisterClick?: () => vo
   const pathname = usePathname();
   const router = useRouter();
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const handleCheckInClick = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new Event('gamingplus-account-checkin'));
+  }, []);
   
   return (
     <>
@@ -3612,6 +3724,25 @@ export default function Header({ onRegisterClick }: { onRegisterClick?: () => vo
           </nav>
 
           <div className="flex items-center gap-2 xl:gap-3">
+            <motion.button
+              type="button"
+              onClick={handleCheckInClick}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/80 transition-all duration-300 hover:border-primary-pink/40 hover:bg-primary-pink/20 hover:text-white ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
+              aria-label={language === 'ar' ? 'عرض رمز QR' : 'Show QR code'}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Image
+                src="/icons8-qr-100.png"
+                alt=""
+                width={20}
+                height={20}
+                className="h-5 w-5"
+                aria-hidden="true"
+              />
+            </motion.button>
             <AccountMenu />
             {/* Register Button */}
             <motion.div
@@ -3641,6 +3772,24 @@ export default function Header({ onRegisterClick }: { onRegisterClick?: () => vo
         <div className="container mx-auto px-4 py-2 flex items-center justify-between gap-3">
           <Logo />
           <div className="flex items-center gap-2">
+            <motion.button
+              type="button"
+              onClick={handleCheckInClick}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/80 transition-all duration-300 hover:border-primary-pink/40 hover:bg-primary-pink/20 hover:text-white ${
+                language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+              }`}
+              aria-label={language === 'ar' ? 'عرض رمز QR' : 'Show QR code'}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Image
+                src="/icons8-qr-100.png"
+                alt=""
+                width={20}
+                height={20}
+                className="h-5 w-5"
+                aria-hidden="true"
+              />
+            </motion.button>
             <AccountMenu />
             <div className="hidden sm:flex">
               <LanguageSwitcher />
