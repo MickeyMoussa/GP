@@ -5,6 +5,11 @@ const normalizeString = (value: unknown) =>
   typeof value === "string" ? value.trim() : "";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_WORKSHOPS = new Set([
+  "التحكيم وإدارة النزاعات في الرياضات الالكترونية",
+  "اساسيات التعليق في الرياضات الالكترونية",
+  "الصحة النفسية في الرياضات الالكترونية",
+]);
 
 const ARABIC_DIGIT_MAP: Record<string, string> = {
   "٠": "0",
@@ -34,11 +39,16 @@ export async function POST(request: Request) {
     const lastName = normalizeString(payload.last_name);
     const email = normalizeString(payload.email).toLowerCase();
     const phone = sanitizePhone(payload.phone_number);
+    const workshopPayload = payload.workshops ?? payload.workshop;
+    const workshops = Array.isArray(workshopPayload)
+      ? workshopPayload
+          .map((entry) => normalizeString(entry))
+          .filter(Boolean)
+      : typeof workshopPayload === "string"
+        ? [normalizeString(workshopPayload)].filter(Boolean)
+        : [];
 
-    const workshopBasics = payload.workshop_basics_commentary === true;
-    const workshopArbitration = payload.workshop_arbitration_conflict === true;
-
-    if (!firstName || !lastName || !email || !phone) {
+    if (!firstName || !lastName || !email || !phone || workshops.length === 0) {
       return NextResponse.json(
         { ok: false, error: "Missing required fields." },
         { status: 400 }
@@ -59,25 +69,33 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!workshopBasics && !workshopArbitration) {
+    const uniqueWorkshops = Array.from(new Set(workshops));
+
+    if (uniqueWorkshops.some((workshop) => workshop.length > 100)) {
       return NextResponse.json(
-        { ok: false, error: "Please select at least one workshop." },
+        { ok: false, error: "Invalid workshop selection." },
         { status: 400 }
       );
     }
 
-    const record = {
+    if (uniqueWorkshops.some((workshop) => !ALLOWED_WORKSHOPS.has(workshop))) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid workshop selection." },
+        { status: 400 }
+      );
+    }
+
+    const records = uniqueWorkshops.map((workshop) => ({
       first_name: firstName,
       last_name: lastName,
       email,
       phone_number: phone,
-      workshop_basics_commentary: workshopBasics,
-      workshop_arbitration_conflict: workshopArbitration,
-    };
+      workshop,
+    }));
 
     const { error } = await supabaseServer
-      .from("workshop_registration")
-      .insert(record);
+      .from("workshop_registrations_egiv")
+      .insert(records);
 
     if (error) {
       console.error("Workshop registration insert error:", error);
