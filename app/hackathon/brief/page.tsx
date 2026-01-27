@@ -13,6 +13,7 @@ export default function HackathonBriefPage() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const isArabic = language === "ar";
+  const isRegistrationClosed = true;
 
   const focusAreas = [
     t("hackathonBrief.focus1"),
@@ -56,20 +57,20 @@ export default function HackathonBriefPage() {
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24">
         <div className="max-w-5xl mx-auto space-y-14">
           <section className="space-y-6 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-6 mb-3">
               <Image
-                src="/GOSI%20LOGO%20PRIMARY%20W%20RGB.png"
+                src="/gosiwh.png"
                 alt="GOSI"
-                width={360}
-                height={144}
-                className="h-28 w-auto"
+                width={500}
+                height={200}
+                className="h-40 w-auto"
               />
               <Image
                 src="/gaming-plus-kfupm-logo.png"
                 alt="Gaming Plus"
-                width={320}
-                height={120}
-                className="h-24 w-auto"
+                width={420}
+                height={160}
+                className="h-32 w-auto"
               />
             </div>
             <div className="flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-white/65">
@@ -224,12 +225,18 @@ export default function HackathonBriefPage() {
               <p className="text-sm uppercase tracking-widest text-white/50">{t("hackathonBrief.ctaTitle")}</p>
               <h4 className="text-2xl sm:text-3xl font-semibold">{t("hackathonBrief.ctaDesc")}</h4>
             </div>
-            <Link
-              href="/hackathon"
-              className="mx-auto inline-flex min-w-[220px] max-w-xs items-center justify-center h-12 rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-sm font-semibold text-white shadow-[0_20px_60px_-35px_rgba(236,1,68,0.7)] hover:opacity-95 transition"
-            >
-              {t("hackathonBrief.ctaButton")}
-            </Link>
+            {isRegistrationClosed ? (
+              <div className="mx-auto inline-flex min-w-[220px] max-w-xs items-center justify-center h-12 rounded-xl border border-white/20 bg-white/10 text-sm font-semibold text-white/70">
+                {isArabic ? "التسجيل مغلق حالياً" : "Registration Closed"}
+              </div>
+            ) : (
+              <Link
+                href="/hackathon"
+                className="mx-auto inline-flex min-w-[220px] max-w-xs items-center justify-center h-12 rounded-xl bg-gradient-to-r from-[#ec0144] to-[#cb01b6] text-sm font-semibold text-white shadow-[0_20px_60px_-35px_rgba(236,1,68,0.7)] hover:opacity-95 transition"
+              >
+                {t("hackathonBrief.ctaButton")}
+              </Link>
+            )}
           </section>
         </div>
       </div>

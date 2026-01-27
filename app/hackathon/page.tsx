@@ -180,7 +180,23 @@ export default function HackathonPage() {
         <MinimalNavBar />
 
         <div className="relative z-10 flex items-center justify-center px-4 py-24 sm:py-36">
-          <div className="w-full max-w-3xl">
+          <div className="w-full max-w-3xl space-y-8 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-6 mb-2">
+              <Image
+                src="/gosiwh.png"
+                alt="GOSI"
+                width={440}
+                height={200}
+                className="h-36 w-auto"
+              />
+              <Image
+                src="/gaming-plus-kfupm-logo.png"
+                alt="Gaming Plus"
+                width={360}
+                height={150}
+                className="h-28 w-auto"
+              />
+            </div>
             <ClosedPageNotice
               title={isArabic ? "التسجيل مغلق حالياً" : "Registration Closed"}
               message={
@@ -225,20 +241,22 @@ export default function HackathonPage() {
         <div className="mx-auto max-w-5xl space-y-10">
           <header className="space-y-6">
             <div className="flex flex-wrap items-center gap-6">
-              <Image
-                src="/GOSI%20LOGO%20PRIMARY%20W%20RGB.png"
-                alt="GOSI"
-                width={280}
-                height={112}
-                className="h-24 w-auto"
-              />
-              <Image
-                src="/gaming-plus-kfupm-logo.png"
-                alt="Gaming Plus"
-                width={240}
-                height={88}
-                className="h-20 w-auto"
-              />
+              <div className="flex flex-wrap items-center justify-center gap-6 mb-2">
+                <Image
+                  src="/gosiwh.png"
+                  alt="GOSI"
+                  width={440}
+                  height={176}
+                  className="h-36 w-auto"
+                />
+                <Image
+                  src="/gaming-plus-kfupm-logo.png"
+                  alt="Gaming Plus"
+                  width={320}
+                  height={120}
+                  className="h-28 w-auto"
+                />
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm text-white/70">
               <span className="rounded-full bg-white/10 px-4 py-1 font-semibold uppercase tracking-wide">

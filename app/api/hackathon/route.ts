@@ -4,6 +4,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 const TRACK_IDS = new Set(["gamification", "marketing", "ai"]);
+const IS_REGISTRATION_CLOSED = true;
 
 const sanitize = (value?: string | null) =>
   typeof value === "string" ? value.trim() || null : null;
@@ -32,6 +33,13 @@ const sanitizeDigits = (value?: string | null) => {
 
 export async function POST(req: Request) {
   try {
+    if (IS_REGISTRATION_CLOSED) {
+      return NextResponse.json(
+        { ok: false, error: "Registration is currently closed." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
 
     const {
