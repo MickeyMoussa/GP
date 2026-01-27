@@ -9,6 +9,7 @@ import TextInput from "@/components/fields/TextInput";
 import Checkbox from "@/components/fields/Checkbox";
 import SubmitButton from "@/components/fields/SubmitButton";
 import SuccessMessage from "@/components/fields/SuccessMessage";
+import ClosedPageNotice from "@/components/ClosedPageNotice";
 import { useLanguage, useTranslation } from "@/hooks/useLanguage";
 import Image from "next/image";
 
@@ -63,6 +64,7 @@ export default function HackathonPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const isRegistrationClosed = true;
 
   const addMember = () => {
     setMembersCount((prev) => Math.min(prev + 1, 4));
@@ -170,6 +172,30 @@ export default function HackathonPage() {
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
+
+  if (isRegistrationClosed) {
+    return (
+      <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className="fixed inset-0 bg-main-gradient z-0" />
+        <MinimalNavBar />
+
+        <div className="relative z-10 flex items-center justify-center px-4 py-24 sm:py-36">
+          <div className="w-full max-w-3xl">
+            <ClosedPageNotice
+              title={isArabic ? "التسجيل مغلق حالياً" : "Registration Closed"}
+              message={
+                isArabic
+                  ? "تم إغلاق التسجيل في الهاكاثون. تابعونا للتحديثات القادمة."
+                  : "Hackathon registration is currently closed. Stay tuned for upcoming updates."
+              }
+              ctaLabel={isArabic ? "العودة للرئيسية" : "Back to Home"}
+              ctaHref="/"
+            />
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (submitted) {
     return (
