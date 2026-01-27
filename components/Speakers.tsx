@@ -158,7 +158,7 @@ const heritageSpeakers: Speaker[] = [
     },
     gender: 'woman',
     track: 'heritage',
-    image: '/speakers/%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D8%B1%D9%88%D9%89%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A7%D8%AA%D9%8A.jpeg',
+    image: '/speakers/%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D8%B1%D9%88%D9%89%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A7%D8%AA%D9%8A.png',
   },
   {
     name: { ar: 'دكتوره حنان مكي', en: 'Dr. Hanan Makki' },
