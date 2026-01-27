@@ -1,21 +1,19 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
-import ClosedPageNotice from "@/components/ClosedPageNotice";
+import Speakers from "@/components/Speakers";
+import { infoBackgroundStyle } from "@/components/InfoContent";
 
 export default function SpeakersPage() {
   return (
-    <div className="min-h-screen relative text-white bg-subtle-glow overflow-hidden">
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <div className="min-h-screen relative text-white overflow-hidden" style={infoBackgroundStyle}>
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/60 via-[#140a12]/85 to-[#09060b]/95" />
 
       <div className="relative z-10 w-full">
         <Header />
 
         <main className="w-full pt-24 pb-16">
-          <ClosedPageNotice
-            title="Speakers Page Temporarily Closed"
-            message="We will reopen the speakers page soon. Stay tuned for upcoming updates."
-          />
+          <Speakers />
         </main>
 
         <Footer />

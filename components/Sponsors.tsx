@@ -150,12 +150,17 @@ export default function Sponsors() {
           logo: "/vanguard-esports.png",
           logoClassName: "mix-blend-multiply scale-[1.15]",
         },
+        {
+          nameAr: "عمادة شؤون الطلاب",
+          nameEn: "KFUPM Student Affairs",
+          logo: "/DSA.png",
+        },
       ],
     },
     {
       title: t("sponsors.diamond"),
       color: platinumGradient,
-      sponsors: [{ nameAr: "قوسي", nameEn: "GOSI", logo: "/GOSI%20LOGO%20PRIMARY%20W%20RGB.png" }],
+      sponsors: [{ nameAr: "قوسي", nameEn: "GOSI", logo: "/gosiwh.png" }],
     },
     {
       title: t("sponsors.strategic"),
@@ -194,11 +199,19 @@ export default function Sponsors() {
       ],
     },
     {
+      title: t("sponsors.fragrance"),
+      color: "text-amber-300",
+      sponsors: [
+        { nameAr: "قولدن سنت", nameEn: "Golden Cent", logo: "/golden%20cent.png" },
+      ],
+    },
+    {
       title: t("sponsors.success"),
       color: "text-green-300",
       sponsors: [
         { nameAr: "الاتحاد السعودي للرياضات الالكترونيه", nameEn: "Saudi Esports Federation", logo: "/SaudiEsports-wh.png" },
         { nameAr: "فالار", nameEn: "Valar", logo: "/valar.PNG" },
+        { nameAr: "مطورين العاب الشرقية", nameEn: "GameDev Eastern Province", logo: "/gamedev.png" },
         { nameAr: "Fab lab", nameEn: "Fab Lab", logo: "/Fab%20Lab.png" },
         { nameAr: "Manga production", nameEn: "Manga Production", logo: "/manga%20productions.png" },
         { nameAr: "إيجيف", nameEn: "Egiv", logo: "/egiv.png" },
