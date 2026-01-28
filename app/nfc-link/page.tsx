@@ -27,6 +27,16 @@ type TagParseResult =
     }
   | { ok: false; reason: 'empty' | 'decimal_parse_error' | 'invalid_hex_length' };
 
+type SerialPortLike = {
+  readable?: ReadableStream<Uint8Array> | null;
+  open: (options: { baudRate: number }) => Promise<void>;
+  close: () => Promise<void>;
+};
+
+type SerialLike = {
+  requestPort: () => Promise<SerialPortLike>;
+};
+
 const parseTagId = (value: string): TagParseResult => {
   const raw = value.trim();
   if (!raw) return { ok: false, reason: 'empty' };
@@ -159,7 +169,7 @@ export default function NfcLinkPage() {
     name?: string | null;
   } | null>(null);
 
-  const serialPortRef = useRef<SerialPort | null>(null);
+  const serialPortRef = useRef<SerialPortLike | null>(null);
   const serialReaderRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
   const serialActiveRef = useRef(false);
 
@@ -199,9 +209,10 @@ export default function NfcLinkPage() {
   );
 
   const readSerialLoop = useCallback(async () => {
-    if (!serialPortRef.current?.readable) return;
+    const readable = serialPortRef.current?.readable;
+    if (!readable) return;
     const decoder = new TextDecoder();
-    const reader = serialPortRef.current.readable.getReader();
+    const reader = readable.getReader();
     serialReaderRef.current = reader;
     let buffer = '';
 
@@ -236,7 +247,7 @@ export default function NfcLinkPage() {
     }
 
     try {
-      const serial = (navigator as Navigator & { serial?: Serial }).serial;
+      const serial = (navigator as Navigator & { serial?: SerialLike }).serial;
       if (!serial) {
         setStatus({ type: 'error', message: labels.serialUnsupported[languageKey] });
         return;
