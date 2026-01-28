@@ -254,18 +254,26 @@ const getSupabaseClient = async () => {
 const Logo = () => (
   <Link href="/" className="flex items-center gap-3 group h-fit w-fit">
     <div className="w-fit h-fit overflow-hidden">
-      <img
+      <Image
         src="/gaming-plus-kfupm-logo.png"
         alt="Gaming Plus KFUPM Logo"
+        width={220}
+        height={64}
         className="h-12 sm:h-14 lg:h-16 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(236,1,68,0.3)] group-hover:drop-shadow-[0_0_8px_rgba(236,1,68,0.5)] transition-transform duration-300 group-hover:scale-105"
+        sizes="(max-width: 1024px) 160px, 220px"
+        priority
       />
     </div>
     <span className="h-10 sm:h-12 lg:h-14 w-px bg-white/20" aria-hidden="true" />
     <div className="w-fit h-fit overflow-hidden">
-      <img
+      <Image
         src="/student_affairs.png"
         alt="Student Affairs Logo"
+        width={200}
+        height={56}
         className="h-10 sm:h-12 lg:h-14 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(255,255,255,0.2)] transition-transform duration-300 group-hover:scale-105"
+        sizes="(max-width: 1024px) 140px, 200px"
+        priority
       />
     </div>
   </Link>
@@ -640,7 +648,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     : null;
   const hasMemberBadge = Boolean(memberCommitteeDisplay || memberRoleDisplay);
   const committeeColor = resolveCommitteeColor(profile?.member?.committeeId ?? null, memberCommitteeDisplay);
-  const friends = profile?.friends ?? [];
+  const friends = useMemo(() => profile?.friends ?? [], [profile?.friends]);
   const isFriendsBusy = friendsStatus === 'loading' || friendsStatus === 'saving';
   const textAlign = language === 'ar' ? 'text-right' : 'text-left';
 
@@ -1804,8 +1812,8 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
     } else {
       try {
-        const module = await import('jsqr');
-        jsQrReader = module.default;
+        const jsqrModule = await import('jsqr');
+        jsQrReader = jsqrModule.default;
       } catch (error) {
         console.error('Failed to load QR scanner', error);
         stopFriendScan();
@@ -2077,7 +2085,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
   };
 
-  const handleGenerateQr = async () => {
+  const handleGenerateQr = useCallback(async () => {
     if (!profile?.email) return;
     setQrStatus('loading');
     setQrError('');
@@ -2150,7 +2158,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       setQrStatus('error');
       setQrError(qrErrorLabel);
     }
-  };
+  }, [fetchVisitorId, profile, qrErrorLabel, qrMissingIdLabel, qrRenderSize]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

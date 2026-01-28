@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -95,12 +96,7 @@ export default function TicketPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!email) return;
-    fetchTickets(email);
-  }, [email]);
-
-  const fetchTickets = async (targetEmail?: string) => {
+  const fetchTickets = useCallback(async (targetEmail?: string) => {
     const normalized = (targetEmail ?? email).trim().toLowerCase();
     if (!normalized) {
       setError(labels.emailRequired);
@@ -133,7 +129,12 @@ export default function TicketPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [email, labels.emailRequired, labels.empty]);
+
+  useEffect(() => {
+    if (!email) return;
+    fetchTickets(email);
+  }, [email, fetchTickets]);
 
   const orderedTickets = DAY_ORDER.filter((day) =>
     tickets?.attendingDays?.includes(day)
@@ -235,10 +236,13 @@ export default function TicketPage() {
                     key={ticket.day}
                     className="overflow-hidden rounded-2xl border border-white/10 bg-black/40"
                   >
-                    <img
+                    <Image
                       src={`/tickets/${ticket.file}`}
                       alt={ticket.label[language]}
+                      width={1200}
+                      height={675}
                       className="h-auto w-full"
+                      sizes="100vw"
                     />
                     <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-3 text-center text-sm">
                       <span className="text-white/80">

@@ -417,7 +417,10 @@ export default function EventRegistrationForm({
   }, []);
 
   useEffect(() => {
-    loadAccountProfile();
+    const timeoutId = setTimeout(() => {
+      loadAccountProfile();
+    }, 0);
+    return () => clearTimeout(timeoutId);
   }, [loadAccountProfile]);
 
   useEffect(() => {
@@ -431,8 +434,11 @@ export default function EventRegistrationForm({
 
   useEffect(() => {
     if (!isSignedIn) return;
-    setGender(null);
-    setFieldErrors((prev) => ({ ...prev, gender: undefined }));
+    const timeoutId = setTimeout(() => {
+      setGender(null);
+      setFieldErrors((prev) => ({ ...prev, gender: undefined }));
+    }, 0);
+    return () => clearTimeout(timeoutId);
   }, [isSignedIn]);
 
   const fetchEventDaysCapacity = useCallback(async () => {
@@ -454,7 +460,10 @@ export default function EventRegistrationForm({
   }, []);
 
   useEffect(() => {
-    fetchEventDaysCapacity();
+    const timeoutId = setTimeout(() => {
+      void fetchEventDaysCapacity();
+    }, 0);
+    return () => clearTimeout(timeoutId);
   }, [fetchEventDaysCapacity]);
 
   useEffect(() => {
@@ -481,11 +490,11 @@ export default function EventRegistrationForm({
       }
     };
 
-    // Check on component mount and when signed in user loads
-    if (accountProfile?.email) {
+    const emailToCheck = accountProfile?.email || accountInputs.email.trim();
+    if (emailToCheck) {
       checkExistingRegistration();
     }
-  }, [accountProfile?.email]);
+  }, [accountProfile?.email, accountInputs.email]);
 
   const openAccountModal = useCallback(() => {
     if (typeof window === "undefined") return;

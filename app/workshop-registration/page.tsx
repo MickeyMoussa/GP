@@ -190,7 +190,7 @@ export default function WorkshopRegistrationPage() {
         setSubmitting(false);
       }
     },
-    [copy]
+    [copy, workshopSelection]
   );
 
   return (

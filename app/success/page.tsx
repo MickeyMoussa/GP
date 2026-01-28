@@ -8,23 +8,21 @@ import { LanguageProvider, useTranslation } from '../../hooks/useLanguage';
 
 function SuccessPageContent() {
   const { language } = useTranslation();
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [confettiPieces, setConfettiPieces] = useState<
+  const [showConfetti, setShowConfetti] = useState(true);
+  const [confettiPieces] = useState<
     Array<{ left: number; color: string; rotate: number; duration: number; delay: number }>
-  >([]);
+  >(() =>
+    Array.from({ length: 50 }, (_, i) => ({
+      left: Math.random() * 100,
+      color: i % 3 === 0 ? '#ec0144' : i % 3 === 1 ? '#00d4ff' : '#00ff88',
+      rotate: 360 * Math.random(),
+      duration: 2 + Math.random() * 2,
+      delay: Math.random() * 0.5,
+    }))
+  );
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
-    setShowConfetti(true);
-    setConfettiPieces(
-      Array.from({ length: 50 }, (_, i) => ({
-        left: Math.random() * 100,
-        color: i % 3 === 0 ? '#ec0144' : i % 3 === 1 ? '#00d4ff' : '#00ff88',
-        rotate: 360 * Math.random(),
-        duration: 2 + Math.random() * 2,
-        delay: Math.random() * 0.5,
-      }))
-    );
     timer = setTimeout(() => setShowConfetti(false), 3000);
     return () => {
       if (timer) {

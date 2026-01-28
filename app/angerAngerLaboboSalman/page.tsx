@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import MinimalNavBar from "@/components/MinimalNavBar";
 import { supabase } from "@/lib/supabase";
 
@@ -32,7 +32,7 @@ export default function AngerAngerLaboboSalmanPage() {
     return { totalBooked, totalCapacity };
   }, [rows]);
 
-  const loadCapacity = async () => {
+  const loadCapacity = useCallback(async () => {
     setLoading(true);
     setError(null);
     const { data, error: fetchError } = await supabase
@@ -51,11 +51,14 @@ export default function AngerAngerLaboboSalmanPage() {
       setDrafts(nextDrafts);
     }
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
-    loadCapacity();
-  }, []);
+    const timeoutId = setTimeout(() => {
+      void loadCapacity();
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, [loadCapacity]);
 
   const handleCapacityChange = (dayCode: string, value: string) => {
     if (!/^\d*$/.test(value)) return;

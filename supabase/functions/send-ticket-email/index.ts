@@ -21,7 +21,7 @@ const buildTicketImages = (siteUrl: string, dates: string[]) =>
       const ticket = TICKET_IMAGE_MAP[day];
       if (!ticket) return null;
       return {
-        src: `${siteUrl.replace(/\\/$/, "")}/tickets/${ticket.file}`,
+        src: `${siteUrl.replace(/\/$/, "")}/tickets/${ticket.file}`,
         alt: `تذكرة ${ticket.label}`,
         label: ticket.label,
       };

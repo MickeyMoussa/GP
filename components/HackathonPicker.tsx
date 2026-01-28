@@ -39,11 +39,28 @@ export default function HackathonPicker({
   disabledIds,
   getItemBadge,
 }: Props) {
-  const [selected, setSelected] = useState<string[]>(() => selectedIds ?? []);
+  const isControlled = selectedIds !== undefined;
+  const [internalSelected, setInternalSelected] = useState<string[]>(
+    () => selectedIds ?? []
+  );
+  const selected = isControlled ? selectedIds ?? [] : internalSelected;
   const onChangeRef = useRef(onChange);
 
+  const updateSelected = (updater: (prev: string[]) => string[]) => {
+    if (isControlled) {
+      const next = updater(selectedIds ?? []);
+      onChangeRef.current?.(next);
+      return;
+    }
+    setInternalSelected((prev) => {
+      const next = updater(prev);
+      onChangeRef.current?.(next);
+      return next;
+    });
+  };
+
   const toggleSelect = (id: string) => {
-    setSelected((prev) =>
+    updateSelected((prev) =>
       prev.includes(id)
         ? prev.filter((x) => x !== id)
         : [...prev, id]
@@ -53,15 +70,6 @@ export default function HackathonPicker({
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
-
-  useEffect(() => {
-    onChangeRef.current?.(selected);
-  }, [selected]);
-
-  useEffect(() => {
-    if (!selectedIds) return;
-    setSelected(selectedIds);
-  }, [selectedIds]);
 
   return (
     <section className="space-y-4">

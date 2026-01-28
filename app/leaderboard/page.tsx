@@ -68,9 +68,10 @@ export default function Leaderboard() {
       }
     };
 
-    readVisitorId();
+    const timeoutId = setTimeout(readVisitorId, 0);
     window.addEventListener('gamingplus-account-updated', readVisitorId);
     return () => {
+      clearTimeout(timeoutId);
       window.removeEventListener('gamingplus-account-updated', readVisitorId);
     };
   }, []);
@@ -87,6 +88,7 @@ export default function Leaderboard() {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let kickoff: ReturnType<typeof setTimeout> | null = null;
     let stopped = false;
     let firstRun = true;
 
@@ -132,6 +134,13 @@ export default function Leaderboard() {
       }
     };
 
+    const scheduleNext = (delay: number) => {
+      if (stopped) return;
+      nextRefreshAtRef.current = Date.now() + delay;
+      setRefreshInMs(delay);
+      timer = setTimeout(tick, delay);
+    };
+
     const tick = async () => {
       if (stopped) return;
       if (firstRun) setLoading(true);
@@ -140,21 +149,18 @@ export default function Leaderboard() {
 
       firstRun = false;
       setLoading(false);
-      if (!stopped) {
-        const delay = computeDelay();
-        nextRefreshAtRef.current = Date.now() + delay;
-        setRefreshInMs(delay);
-        timer = setTimeout(tick, delay);
-      }
+      if (!stopped) scheduleNext(computeDelay());
     };
 
-    const initialDelay = computeDelay();
-    nextRefreshAtRef.current = Date.now() + initialDelay;
-    setRefreshInMs(initialDelay);
-    tick();
+    kickoff = setTimeout(() => {
+      const initialDelay = computeDelay();
+      scheduleNext(initialDelay);
+      void tick();
+    }, 0);
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
+      if (kickoff) clearTimeout(kickoff);
     };
   }, [limit, meVisitorId]);
 

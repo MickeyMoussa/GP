@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import Image from 'next/image';
 import { useTranslation } from '../hooks/useLanguage';
 
 // Stat card component
@@ -40,9 +40,11 @@ const StatCard = ({
             <span className="text-2xl sm:text-3xl font-semibold text-white/70">{suffixText}</span>
           ) : null}
           {hasPlus ? (
-            <img
+            <Image
               src="/plus.svg"
               alt="+"
+              width={24}
+              height={24}
               className="h-5 w-5 self-center sm:h-6 sm:w-6"
             />
           ) : null}

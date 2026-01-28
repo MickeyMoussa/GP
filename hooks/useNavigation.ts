@@ -16,7 +16,6 @@ export const useNavigation = () => {
   const { t } = useTranslation();
   const pathname = usePathname();
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState("hero");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
   // Main navigation links used for the header
@@ -33,8 +32,8 @@ export const useNavigation = () => {
     [t]
   );
 
-  useEffect(() => {
-    if (!pathname) return;
+  const activeSection = useMemo(() => {
+    if (!pathname) return 'hero';
     const normalizedPath = normalizePath(pathname);
     const matchedLink = navLinks.find((link) => {
       if (link.href.startsWith('#')) {
@@ -47,7 +46,7 @@ export const useNavigation = () => {
       return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);
     });
 
-    setActiveSection(matchedLink ? matchedLink.id : 'hero');
+    return matchedLink ? matchedLink.id : 'hero';
   }, [pathname, navLinks]);
 
   // Enhanced scroll event handler to update progress only

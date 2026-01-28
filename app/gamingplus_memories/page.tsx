@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -70,7 +70,7 @@ export default function QuestionPage() {
 
   const isSignedIn = Boolean(accountProfile?.email);
 
-  const loadEntries = async () => {
+  const loadEntries = useCallback(async () => {
     setLoading(true);
     setError(null);
     const { data, error: fetchError } = await supabase
@@ -85,25 +85,31 @@ export default function QuestionPage() {
       setEntries((data as MemoryEntry[]) ?? []);
     }
     setLoading(false);
-  };
+  }, [copy.loadError]);
 
   useEffect(() => {
-    loadEntries();
-  }, []);
+    const timeoutId = setTimeout(() => {
+      void loadEntries();
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, [loadEntries]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const stored = window.localStorage.getItem("gamingplus-account");
-    if (!stored) {
-      setAccountProfile(null);
-      return;
-    }
-    try {
-      const parsed = JSON.parse(stored) as AccountProfile;
-      setAccountProfile(parsed);
-    } catch {
-      setAccountProfile(null);
-    }
+    const timeoutId = setTimeout(() => {
+      const stored = window.localStorage.getItem("gamingplus-account");
+      if (!stored) {
+        setAccountProfile(null);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(stored) as AccountProfile;
+        setAccountProfile(parsed);
+      } catch {
+        setAccountProfile(null);
+      }
+    }, 0);
+    return () => clearTimeout(timeoutId);
   }, []);
 
   const handleSubmit = async () => {
