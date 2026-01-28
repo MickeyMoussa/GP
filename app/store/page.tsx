@@ -16,6 +16,7 @@ type StoreItem = {
   points: number;
   image?: string;
   accent: string;
+  stock?: number;
 };
 
 type CartLine = {
@@ -37,20 +38,39 @@ type StoreOrderSummary = {
   created_at: string;
 };
 
+const STOCK_LIMITS: Record<string, number> = {
+  notebook: 700,
+  'phone-stickers': 1000,
+  'sticker-pack-1': 3000,
+  pens: 1500,
+  cap: 350,
+  mug: 800,
+  'i5-stickers': 3000,
+  totebag: 2000,
+  brooch: 4000,
+};
+
 const storeItems: StoreItem[] = [
   {
     id: 'notebook',
     name: 'Notebook',
     points: 700,
-    image: '/store_items/book.png',
+    image: '/store_items/bookv2.png',
     accent: 'from-[#ff4a62]/25 via-[#cb01b6]/15 to-transparent',
   },
   {
     id: 'phone-stickers',
     name: 'Phone Stickers',
     points: 1000,
-    image: '/store_items/stikers.png',
+    image: '/store_items/brosh.png',
     accent: 'from-[#00d1ff]/18 via-[#6b5cff]/12 to-transparent',
+  },
+  {
+    id: 'sticker-pack-1',
+    name: 'Sticker Pack 1',
+    points: 1000,
+    image: '/store_items/stickerpack1.JPG',
+    accent: 'from-[#f5c76a]/22 via-[#ff9f1c]/16 to-transparent',
   },
   {
     id: 'pens',
@@ -70,14 +90,14 @@ const storeItems: StoreItem[] = [
     id: 'mug',
     name: 'Mug',
     points: 800,
-    image: '/store_items/mag.png',
+    image: '/store_items/mugv2.png',
     accent: 'from-[#ec0144]/22 via-[#ff1a6b]/12 to-transparent',
   },
   {
     id: 'i5-stickers',
-    name: 'Phone Stickers',
+    name: 'Sticker Pack 2',
     points: 6000,
-    image: '/store_items/brosh.png',
+    image: '/store_items/stickerpack2.JPG',
     accent: 'from-[#8a4dff]/22 via-[#cb01b6]/16 to-transparent',
   },
   {
@@ -117,6 +137,11 @@ export default function StorePage() {
       : 'Your cart is empty. Add items to start building your order.',
     total: isArabic ? 'الإجمالي' : 'Total',
     available: isArabic ? 'المتاح' : 'Available',
+    stockLeft: isArabic ? 'المتبقي' : 'In stock',
+    outOfStock: isArabic ? 'نفدت الكمية' : 'Out of stock',
+    stockLimit: isArabic
+      ? 'الكمية المتبقية غير كافية لإضافة المزيد.'
+      : 'Not enough stock to add more.',
     insufficient: isArabic ? 'نقاطك غير كافية لهذا الطلب.' : 'You do not have enough points for this order.',
     tapToView: isArabic ? 'اضغط للمشاهدة' : 'Tap to view',
     item: isArabic ? 'منتج' : 'Item',
@@ -169,8 +194,20 @@ export default function StorePage() {
   const [email, setEmail] = useState<string | null>(null);
   const [currentPoints, setCurrentPoints] = useState<number | null>(null);
   const [pointsStatus, setPointsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [stockLevels, setStockLevels] = useState<
+    Record<string, { total: number; remaining: number }>
+  >({});
 
   const pointsFormatter = useMemo(() => new Intl.NumberFormat('en-US'), []);
+  const getRemainingStock = useCallback(
+    (itemId: string) => {
+      const entry = stockLevels[itemId];
+      if (entry) return entry.remaining;
+      const fallback = STOCK_LIMITS[itemId];
+      return typeof fallback === 'number' ? fallback : null;
+    },
+    [stockLevels]
+  );
 
   const cartLines = useMemo<CartLine[]>(() => {
     return Object.entries(cart)
@@ -190,6 +227,11 @@ export default function StorePage() {
     visitorId !== null && cartLines.length > 0 && checkoutStatus !== 'loading';
   const canAfford =
     currentPoints !== null ? currentPoints >= totalPoints : false;
+  const selectedRemaining = selectedItem
+    ? getRemainingStock(selectedItem.id)
+    : null;
+  const selectedOutOfStock =
+    typeof selectedRemaining === 'number' && selectedRemaining <= 0;
 
   useEffect(() => {
     const storageKey = 'gamingplus-account';
@@ -299,6 +341,49 @@ export default function StorePage() {
       isCancelled = true;
     };
   }, [email, visitorId]);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadStock = async () => {
+      try {
+        const response = await fetch('/api/store/stock');
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.error || 'Failed to load stock');
+        }
+
+        const entries = Array.isArray(payload?.stock) ? payload.stock : [];
+        const mapped: Record<string, { total: number; remaining: number }> = {};
+
+        for (const entry of entries) {
+          const id = typeof entry?.id === 'string' ? entry.id : null;
+          if (!id) continue;
+          const total = Number(entry?.total ?? 0);
+          const remaining = Number(entry?.remaining ?? 0);
+          mapped[id] = {
+            total: Number.isFinite(total) ? total : 0,
+            remaining: Number.isFinite(remaining) ? remaining : 0,
+          };
+        }
+
+        if (!isCancelled) {
+          setStockLevels(mapped);
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          console.error('Failed to load stock', error);
+        }
+      }
+    };
+
+    loadStock();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!visitorId) {
@@ -419,25 +504,48 @@ export default function StorePage() {
   }, [toastMessage]);
 
   const addToCart = (item: StoreItem, quantity = 1) => {
-    setCart((prev) => ({
-      ...prev,
-      [item.id]: (prev[item.id] ?? 0) + quantity,
-    }));
+    const remaining = getRemainingStock(item.id);
+    let didAdd = false;
+
+    setCart((prev) => {
+      const currentQty = prev[item.id] ?? 0;
+      if (typeof remaining === 'number' && currentQty + quantity > remaining) {
+        return prev;
+      }
+      didAdd = true;
+      return {
+        ...prev,
+        [item.id]: currentQty + quantity,
+      };
+    });
+
     setToastMessage(
-      isArabic ? 'تمت إضافة العنصر إلى السلة.' : 'Added to cart.'
+      didAdd
+        ? isArabic
+          ? 'تمت إضافة العنصر إلى السلة.'
+          : 'Added to cart.'
+        : copy.stockLimit
     );
   };
 
   const updateQuantity = (itemId: string, nextQuantity: number) => {
+    const remaining = getRemainingStock(itemId);
+    const safeQuantity =
+      typeof remaining === 'number' ? Math.min(nextQuantity, remaining) : nextQuantity;
+
     setCart((prev) => {
       const updated = { ...prev };
-      if (nextQuantity <= 0) {
+      if (safeQuantity <= 0) {
         delete updated[itemId];
       } else {
-        updated[itemId] = nextQuantity;
+        updated[itemId] = safeQuantity;
       }
       return updated;
     });
+
+    if (typeof remaining === 'number' && nextQuantity > remaining) {
+      setToastMessage(copy.stockLimit);
+    }
   };
 
   const handleCheckout = async () => {
@@ -477,6 +585,19 @@ export default function StorePage() {
         pointsAfter: payload.pointsAfter,
       });
       setCurrentPoints(payload.pointsAfter ?? currentPoints);
+      setStockLevels((prev) => {
+        if (!Object.keys(prev).length) return prev;
+        const updated = { ...prev };
+        for (const line of cartLines) {
+          const entry = updated[line.item.id];
+          if (!entry) continue;
+          updated[line.item.id] = {
+            ...entry,
+            remaining: Math.max(0, entry.remaining - line.quantity),
+          };
+        }
+        return updated;
+      });
       setCart(EMPTY_CART);
       setCheckoutOpen(false);
       setCheckoutStatus('idle');
@@ -592,86 +713,94 @@ export default function StorePage() {
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[2.2fr_1fr]">
               <div className="grid gap-4 sm:gap-5 grid-cols-2 sm:grid-cols-2">
-                {storeItems.map((item) => (
-                  <div
-                    key={item.id}
-                    onClick={() => setSelectedItem(item)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        setSelectedItem(item);
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    className={`group relative flex h-full w-full ${
-                      isArabic ? 'text-right' : 'text-left'
-                    }`}
-                  >
+                {storeItems.map((item) => {
+                  const remaining = getRemainingStock(item.id);
+                  const isStockTracked = typeof remaining === 'number';
+                  const isOutOfStock = isStockTracked && remaining <= 0;
+                  const inCart = cart[item.id] ?? 0;
+                  const isMaxedOut = isStockTracked && inCart >= remaining;
+                  return (
                     <div
-                      className={`absolute -inset-px rounded-[28px] bg-gradient-to-br ${item.accent} opacity-70 blur-2xl transition-opacity duration-300 group-hover:opacity-100`}
-                      aria-hidden="true"
-                    />
-                    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_20px_55px_-35px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-1">
-                      <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.12),transparent_35%,transparent_60%,rgba(255,255,255,0.06))] opacity-60" />
-                      <div className="relative z-10 flex items-center justify-between gap-3">
-                        <span
-                          className={`inline-flex items-center rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[10px] uppercase text-white/70 ${
-                            isArabic ? 'tracking-[0.16em]' : 'tracking-[0.28em]'
-                          }`}
-                        >
-                          {copy.item}
-                        </span>
-                        <span className="inline-flex items-center rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-                          {pointsFormatter.format(item.points)} {copy.pointsWord}
-                        </span>
-                      </div>
-                      <div className="relative z-10 mt-5 flex-1 rounded-2xl p-4">
-                        {item.image ? (
-                          <div className="relative h-40 w-full">
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              className="object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
-                            />
-                          </div>
-                        ) : (
-                          <div className="flex h-40 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 text-lg font-bold text-white/70">
-                            {item.name
-                              .split(' ')
-                              .map((word) => word[0])
-                              .join('')}
-                          </div>
-                        )}
-                      </div>
-                      <div className="relative z-10 mt-5 flex items-center justify-between">
-                        <div className={isArabic ? 'text-right' : 'text-left'}>
-                          <h3 className="text-lg font-semibold text-white">
-                            {item.name}
-                          </h3>
-                          <p
-                            className={`mt-1 text-xs uppercase text-white/50 ${
-                              isArabic ? 'tracking-[0.16em]' : 'tracking-[0.2em]'
+                      key={item.id}
+                      onClick={() => setSelectedItem(item)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setSelectedItem(item);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      className={`group relative flex h-full w-full ${
+                        isArabic ? 'text-right' : 'text-left'
+                      }`}
+                    >
+                      <div
+                        className={`absolute -inset-px rounded-[28px] bg-gradient-to-br ${item.accent} opacity-70 blur-2xl transition-opacity duration-300 group-hover:opacity-100`}
+                        aria-hidden="true"
+                      />
+                      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_20px_55px_-35px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-1">
+                        <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.12),transparent_35%,transparent_60%,rgba(255,255,255,0.06))] opacity-60" />
+                        <div className="relative z-10 flex items-center justify-between gap-3">
+                          <span
+                            className={`inline-flex items-center rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[10px] uppercase text-white/70 ${
+                              isArabic ? 'tracking-[0.16em]' : 'tracking-[0.28em]'
                             }`}
                           >
-                            {copy.tapToView}
-                          </p>
+                            {copy.item}
+                          </span>
+                          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+                            {pointsFormatter.format(item.points)} {copy.pointsWord}
+                          </span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            addToCart(item);
-                          }}
-                          className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs uppercase tracking-[0.2em] text-white/80 transition hover:bg-white/20"
-                        >
-                          {copy.add}
-                        </button>
+                        <div className="relative z-10 mt-5 flex-1 rounded-2xl p-4">
+                          {item.image ? (
+                            <div className="relative h-40 w-full">
+                              <Image
+                                src={item.image}
+                                alt={item.name}
+                                fill
+                                className="object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex h-40 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 text-lg font-bold text-white/70">
+                              {item.name
+                                .split(' ')
+                                .map((word) => word[0])
+                                .join('')}
+                            </div>
+                          )}
+                        </div>
+                        <div className="relative z-10 mt-5 flex items-center justify-between">
+                          <div className={isArabic ? 'text-right' : 'text-left'}>
+                            <h3 className="text-lg font-semibold text-white">
+                              {item.name}
+                            </h3>
+                            <p
+                              className={`mt-1 text-xs uppercase text-white/50 ${
+                                isArabic ? 'tracking-[0.16em]' : 'tracking-[0.2em]'
+                              }`}
+                            >
+                              {copy.tapToView}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              addToCart(item);
+                            }}
+                            disabled={isOutOfStock || isMaxedOut}
+                            className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs uppercase tracking-[0.2em] text-white/80 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {copy.add}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div
@@ -694,55 +823,62 @@ export default function StorePage() {
                   <p className="mt-6 text-sm text-white/60">{copy.cartEmpty}</p>
                 ) : (
                   <div className="mt-6 space-y-4">
-                    {cartLines.map((line) => (
-                      <div
-                        key={line.item.id}
-                        className="rounded-2xl border border-white/10 bg-black/30 p-4"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-semibold text-white">
-                              {line.item.name}
-                            </p>
-                            <p className="text-xs text-white/50">
-                              {pointsFormatter.format(line.item.points)} {copy.pointsWord}
-                            </p>
+                    {cartLines.map((line) => {
+                      const remaining = getRemainingStock(line.item.id);
+                      const isMaxedOut =
+                        typeof remaining === 'number' && line.quantity >= remaining;
+
+                      return (
+                        <div
+                          key={line.item.id}
+                          className="rounded-2xl border border-white/10 bg-black/30 p-4"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm font-semibold text-white">
+                                {line.item.name}
+                              </p>
+                              <p className="text-xs text-white/50">
+                                {pointsFormatter.format(line.item.points)} {copy.pointsWord}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuantity(line.item.id, line.quantity - 1)
+                                }
+                                className="h-8 w-8 rounded-full border border-white/10 bg-white/10 text-white"
+                              >
+                                −
+                              </button>
+                              <span className="min-w-[32px] text-center text-sm">
+                                {line.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuantity(line.item.id, line.quantity + 1)
+                                }
+                                disabled={isMaxedOut}
+                                className="h-8 w-8 rounded-full border border-white/10 bg-white/10 text-white disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                +
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateQuantity(line.item.id, line.quantity - 1)
-                              }
-                              className="h-8 w-8 rounded-full border border-white/10 bg-white/10 text-white"
-                            >
-                              −
-                            </button>
-                            <span className="min-w-[32px] text-center text-sm">
-                              {line.quantity}
+                          <div className="mt-3 text-xs text-white/60">
+                            {copy.lineTotal}:{' '}
+                            <span className="text-white">
+                              {pointsFormatter.format(
+                                line.item.points * line.quantity
+                              )}{' '}
+                              {copy.pointsWord}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateQuantity(line.item.id, line.quantity + 1)
-                              }
-                              className="h-8 w-8 rounded-full border border-white/10 bg-white/10 text-white"
-                            >
-                              +
-                            </button>
                           </div>
                         </div>
-                        <div className="mt-3 text-xs text-white/60">
-                          {copy.lineTotal}:{' '}
-                          <span className="text-white">
-                            {pointsFormatter.format(
-                              line.item.points * line.quantity
-                            )}{' '}
-                            {copy.pointsWord}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 
@@ -850,7 +986,8 @@ export default function StorePage() {
                 <button
                   type="button"
                   onClick={() => addToCart(selectedItem)}
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#ec0144] via-[#ff1a6b] to-[#cb01b6] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-[0_20px_50px_-25px_rgba(236,1,68,0.7)] transition hover:scale-[1.02]"
+                  disabled={selectedOutOfStock}
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#ec0144] via-[#ff1a6b] to-[#cb01b6] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-[0_20px_50px_-25px_rgba(236,1,68,0.7)] transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {copy.addToCart}
                 </button>

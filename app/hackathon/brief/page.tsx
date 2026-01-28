@@ -72,6 +72,13 @@ export default function HackathonBriefPage() {
                 height={160}
                 className="h-32 w-auto"
               />
+              <Image
+                src="/DSA.png"
+                alt="KFUPM Student Affairs"
+                width={360}
+                height={140}
+                className="h-28 w-auto"
+              />
             </div>
             <div className="flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-white/65">
               <span className="h-px w-10 bg-white/30" />

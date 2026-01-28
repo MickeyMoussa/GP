@@ -252,7 +252,7 @@ const SpeakerPoster = ({ speaker, index, isArabic }: SpeakerPosterProps) => {
 
   return (
     <div
-      className="relative overflow-hidden px-6 py-10 sm:px-10 sm:py-12 animate-fade-up"
+      className="relative py-10 sm:py-12 animate-fade-up"
       style={{ animationDelay: `${index * 0.08}s` }}
       dir="ltr"
     >

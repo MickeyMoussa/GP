@@ -15,7 +15,7 @@ import type { Member } from '@/lib/supabase';
 import RegistrationOptions from './RegistrationOptions'; 
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
-const SHOW_QUESTS = false;
+const SHOW_QUESTS = true;
 
 type GamerTypeResult = { gamerType: string | null; gamerCode: string | null };
 type LanguageKey = 'ar' | 'en';
@@ -252,7 +252,7 @@ const getSupabaseClient = async () => {
 
 // Logo component - smaller size
 const Logo = () => (
-  <Link href="/" className="flex items-center gap-3 group h-fit w-fit">
+  <Link href="/" className="flex items-center gap-3 group h-fit w-fit" dir="ltr">
     <div className="w-fit h-fit overflow-hidden">
       <Image
         src="/gaming-plus-kfupm-logo.png"
@@ -267,12 +267,12 @@ const Logo = () => (
     <span className="h-10 sm:h-12 lg:h-14 w-px bg-white/20" aria-hidden="true" />
     <div className="w-fit h-fit overflow-hidden">
       <Image
-        src="/student_affairs.png"
-        alt="Student Affairs Logo"
-        width={200}
-        height={56}
+        src="/DSA.png"
+        alt="DSA Logo"
+        width={220}
+        height={64}
         className="h-10 sm:h-12 lg:h-14 w-auto object-contain max-w-none drop-shadow-[0_0_3px_rgba(255,255,255,0.2)] transition-transform duration-300 group-hover:scale-105"
-        sizes="(max-width: 1024px) 140px, 200px"
+        sizes="(max-width: 1024px) 160px, 220px"
         priority
       />
     </div>
@@ -3125,13 +3125,23 @@ const MobileMenu = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            <Image
-              src="/gaming-plus-kfupm-logo.png"
-              alt="Gaming Plus KFUPM Logo"
-              width={160}
-              height={40}
-              className="h-10 w-auto"
-            />
+            <div className="flex items-center gap-3" dir="ltr">
+              <Image
+                src="/gaming-plus-kfupm-logo.png"
+                alt="Gaming Plus KFUPM Logo"
+                width={160}
+                height={40}
+                className="h-10 w-auto"
+              />
+              <span className="h-8 w-px bg-white/20" aria-hidden="true" />
+              <Image
+                src="/DSA.png"
+                alt="DSA Logo"
+                width={140}
+                height={40}
+                className="h-9 w-auto"
+              />
+            </div>
           </motion.div>
           
           {/* Menu content with Arabic font support */}

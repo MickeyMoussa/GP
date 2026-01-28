@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -18,13 +19,59 @@ type StoreOrder = {
   visitor_id: number;
 };
 
+type StockEntry = {
+  id: string;
+  total: number;
+  remaining: number;
+};
+
+const STOCK_META: Record<string, { label: string; image?: string }> = {
+  notebook: { label: 'Notebook', image: '/store_items/bookv2.png' },
+  'phone-stickers': { label: 'Phone Stickers', image: '/store_items/brosh.png' },
+  'sticker-pack-1': { label: 'Sticker Pack 1', image: '/store_items/stickerpack1.JPG' },
+  pens: { label: 'Pens', image: '/store_items/pen.png' },
+  cap: { label: 'Cap', image: '/store_items/cap.png' },
+  mug: { label: 'Mug', image: '/store_items/mugv2.png' },
+  'i5-stickers': { label: 'Sticker Pack 2', image: '/store_items/stickerpack2.JPG' },
+  totebag: { label: 'Tote Bag', image: '/store_items/totbag.png' },
+  brooch: { label: 'Brooch', image: '/store_items/brosh.png' },
+};
+
 export default function OrderMangingPage() {
   const [orderNumber, setOrderNumber] = useState('');
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [stock, setStock] = useState<StockEntry[]>([]);
+  const [stockStatus, setStockStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [stockError, setStockError] = useState<string | null>(null);
 
   const pointsFormatter = useMemo(() => new Intl.NumberFormat('en-US'), []);
+
+  const loadStock = async () => {
+    setStockStatus('loading');
+    setStockError(null);
+
+    try {
+      const response = await fetch('/api/store/stock');
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Failed to load stock');
+      }
+
+      setStock(payload.stock ?? []);
+      setStockStatus('idle');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load stock';
+      setStockError(message);
+      setStockStatus('error');
+    }
+  };
+
+  useEffect(() => {
+    loadStock();
+  }, []);
 
   const fetchOrders = async (search?: string) => {
     setStatus('loading');
@@ -115,6 +162,68 @@ export default function OrderMangingPage() {
                     Recent
                   </button>
                 </div>
+              </div>
+
+              <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.3em] text-white/50">Stock</p>
+                    <p className="mt-1 text-sm text-white/70">Live availability for store items.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loadStock}
+                    className="h-10 rounded-full border border-white/15 bg-white/10 px-4 text-xs uppercase tracking-[0.2em] text-white/70"
+                  >
+                    Refresh
+                  </button>
+                </div>
+
+                {stockStatus === 'loading' && (
+                  <p className="mt-4 text-sm text-white/60">Loading stock...</p>
+                )}
+                {stockStatus === 'error' && (
+                  <p className="mt-4 text-sm text-rose-300">{stockError}</p>
+                )}
+
+                {stockStatus !== 'loading' && stock.length > 0 && (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {stock.map((entry) => {
+                      const meta = STOCK_META[entry.id];
+                      const label = meta?.label ?? entry.id;
+                      const percent =
+                        entry.total > 0
+                          ? Math.round((entry.remaining / entry.total) * 100)
+                          : 0;
+                      return (
+                        <div
+                          key={entry.id}
+                          className="rounded-xl border border-white/10 bg-black/40 p-4"
+                        >
+                          <div className="flex items-center gap-4">
+                            {meta?.image ? (
+                              <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                                <Image
+                                  src={meta.image}
+                                  alt={label}
+                                  fill
+                                  className="object-contain p-2"
+                                />
+                              </div>
+                            ) : null}
+                            <div>
+                              <p className="text-base font-semibold text-white">{label}</p>
+                              <p className="mt-1 text-sm text-white/60">
+                                Remaining: {pointsFormatter.format(entry.remaining)} /{' '}
+                                {pointsFormatter.format(entry.total)} ({percent}%)
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {status === 'loading' && (

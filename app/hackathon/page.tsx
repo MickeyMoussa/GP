@@ -196,6 +196,13 @@ export default function HackathonPage() {
                 height={150}
                 className="h-28 w-auto"
               />
+              <Image
+                src="/DSA.png"
+                alt="KFUPM Student Affairs"
+                width={320}
+                height={140}
+                className="h-24 w-auto"
+              />
             </div>
             <ClosedPageNotice
               title={isArabic ? "التسجيل مغلق حالياً" : "Registration Closed"}
@@ -255,6 +262,13 @@ export default function HackathonPage() {
                   width={320}
                   height={120}
                   className="h-28 w-auto"
+                />
+                <Image
+                  src="/DSA.png"
+                  alt="KFUPM Student Affairs"
+                  width={280}
+                  height={120}
+                  className="h-24 w-auto"
                 />
               </div>
             </div>

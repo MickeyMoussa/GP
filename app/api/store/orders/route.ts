@@ -14,27 +14,46 @@ type RawItem = {
   quantity?: number;
 };
 
+const STOCK_LIMITS: Record<string, number> = {
+  notebook: 700,
+  'phone-stickers': 1000,
+  'sticker-pack-1': 3000,
+  pens: 1500,
+  cap: 350,
+  mug: 800,
+  'i5-stickers': 3000,
+  totebag: 2000,
+  brooch: 4000,
+};
+const CANCELLED_STATUSES = new Set(['cancelled', 'canceled']);
+
 const STORE_CATALOG: Record<string, CatalogItem> = {
   notebook: {
     id: 'notebook',
     name: 'Notebook',
     points: 700,
-    image: '/store_items/book.png',
+    image: '/store_items/bookv2.png',
   },
   'phone-stickers': {
     id: 'phone-stickers',
     name: 'Phone Stickers',
     points: 1000,
-    image: '/store_items/stikers.png',
+    image: '/store_items/brosh.png',
+  },
+  'sticker-pack-1': {
+    id: 'sticker-pack-1',
+    name: 'Sticker Pack 1',
+    points: 1000,
+    image: '/store_items/stickerpack1.JPG',
   },
   pens: { id: 'pens', name: 'Pens', points: 1500, image: '/store_items/pen.png' },
   cap: { id: 'cap', name: 'Cap', points: 350, image: '/store_items/cap.png' },
-  mug: { id: 'mug', name: 'Mug', points: 800, image: '/store_items/mag.png' },
+  mug: { id: 'mug', name: 'Mug', points: 800, image: '/store_items/mugv2.png' },
   'i5-stickers': {
     id: 'i5-stickers',
-    name: 'Phone Stickers',
+    name: 'Sticker Pack 2',
     points: 6000,
-    image: '/store_items/brosh.png',
+    image: '/store_items/stickerpack2.JPG',
   },
   totebag: {
     id: 'totebag',
@@ -77,6 +96,37 @@ const normalizeItems = (items: RawItem[]) => {
   return normalized;
 };
 
+const getSoldCounts = async () => {
+  const trackedIds = Object.keys(STOCK_LIMITS);
+  if (trackedIds.length === 0) return {};
+
+  const { data, error } = await supabaseServer
+    .from('store_orders')
+    .select('items,status');
+
+  if (error) {
+    throw error;
+  }
+
+  const sold: Record<string, number> = {};
+
+  for (const row of data ?? []) {
+    const status = typeof row?.status === 'string' ? row.status.toLowerCase() : '';
+    if (status && CANCELLED_STATUSES.has(status)) continue;
+    const items = Array.isArray(row?.items) ? row.items : [];
+
+    for (const item of items) {
+      const id = typeof item?.id === 'string' ? item.id : null;
+      if (!id || !(id in STOCK_LIMITS)) continue;
+      const quantity = Number(item?.quantity ?? 0);
+      if (!Number.isFinite(quantity) || quantity <= 0) continue;
+      sold[id] = (sold[id] ?? 0) + quantity;
+    }
+  }
+
+  return sold;
+};
+
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
@@ -91,6 +141,25 @@ export async function POST(request: Request) {
     const items = normalizeItems(rawItems);
     if (items.length === 0) {
       return NextResponse.json({ error: 'Cart is empty.' }, { status: 400 });
+    }
+
+    const soldCounts = await getSoldCounts();
+    for (const item of items) {
+      if (item.id in STOCK_LIMITS) {
+        const remaining = STOCK_LIMITS[item.id] - (soldCounts[item.id] ?? 0);
+        if (remaining <= 0) {
+          return NextResponse.json(
+            { error: `${item.name} is out of stock.` },
+            { status: 409 }
+          );
+        }
+        if (item.quantity > remaining) {
+          return NextResponse.json(
+            { error: `Only ${remaining} left for ${item.name}.` },
+            { status: 409 }
+          );
+        }
+      }
     }
 
     const totalPoints = items.reduce(

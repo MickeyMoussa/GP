@@ -21,6 +21,9 @@ type LeaderboardRow = {
   is_me: boolean;
 };
 
+const getScore = (row: LeaderboardRow) =>
+  row.lifetime_points ?? row.current_points ?? 0;
+
 const cellBase =
   'relative z-10 px-4 py-4 text-sm md:text-base flex items-center gap-3';
 const gridLayout =
@@ -117,10 +120,17 @@ export default function Leaderboard() {
         }
 
         const rows = (data || []) as LeaderboardRow[];
-        const top = rows
-          .filter((row) => row.rank <= limit)
-          .sort((a, b) => a.rank - b.rank);
         const me = rows.find((row) => row.is_me) ?? null;
+        const top = [...rows]
+          .sort((a, b) => {
+            const scoreDelta = getScore(b) - getScore(a);
+            if (scoreDelta !== 0) return scoreDelta;
+            const rankDelta = a.rank - b.rank;
+            if (rankDelta !== 0) return rankDelta;
+            return a.visitor_id - b.visitor_id;
+          })
+          .slice(0, limit)
+          .map((row, index) => ({ ...row, rank: index + 1 }));
 
         setTopRows(top);
         setMeRow(me);
@@ -288,7 +298,7 @@ export default function Leaderboard() {
       </div>
       <div className={`${cellBase} justify-end text-end font-semibold text-white`}>
         <span className="inline-flex items-center rounded-full border border-white/20 bg-[linear-gradient(135deg,rgba(236,1,68,0.18),rgba(255,255,255,0.08))] px-3 py-1 text-sm font-black tracking-[0.08em] shadow-[0_0_18px_rgba(203,1,182,0.25)]">
-          {numberFormatter.format(row.lifetime_points ?? 0)}
+          {numberFormatter.format(getScore(row))}
         </span>
       </div>
     </div>
@@ -450,7 +460,7 @@ export default function Leaderboard() {
                     </div>
                   </div>
                   <div className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-black text-white text-center">
-                    {numberFormatter.format(row.lifetime_points ?? 0)}
+                    {numberFormatter.format(getScore(row))}
                   </div>
                 </div>
               </div>
