@@ -27,7 +27,6 @@ export const useNavigation = () => {
       { title: t('nav.info') || 'Info', href: "/info", id: "info" },
       { title: t('nav.speakers') || 'Speakers', href: "/speakers", id: "speakers" },
       { title: t('nav.sponsors') || 'Sponsors', href: "/sponsers", id: "sponsors" },
-      { title: t('nav.members') || 'Members', href: "/Members", id: "members" },
     ],
     [t]
   );

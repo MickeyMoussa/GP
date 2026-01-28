@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -33,6 +33,7 @@ type StoreOrderSummary = {
   order_number: string;
   status: string;
   total_points: number;
+  items: Array<{ id: string; name: string; points: number; quantity: number; image?: string }>;
   created_at: string;
 };
 
@@ -140,6 +141,13 @@ export default function StorePage() {
     lineTotal: isArabic ? 'إجمالي البند' : 'Line total',
     ordersTitle: isArabic ? 'الطلبات' : 'Orders',
     ordersHint: isArabic ? 'اعرض أرقام طلباتك' : 'View your order numbers',
+    orderNumber: isArabic ? 'رقم الطلب' : 'Order number',
+    cancelOrder: isArabic ? 'إلغاء الطلب' : 'Cancel order',
+    viewOrder: isArabic ? 'عرض الطلب' : 'View order',
+    cancelConfirm: isArabic ? 'هل تريد إلغاء الطلب؟' : 'Cancel this order?',
+    confirmAction: isArabic ? 'تأكيد' : 'Confirm',
+    cancelFailed: isArabic ? 'تعذر إلغاء الطلب.' : 'Could not cancel the order.',
+    cancelSuccess: isArabic ? 'تم إلغاء الطلب.' : 'Order canceled.',
     noOrders: isArabic ? 'لا توجد طلبات حتى الآن.' : 'No orders yet.',
     close: isArabic ? 'إغلاق' : 'Close',
   };
@@ -153,6 +161,10 @@ export default function StorePage() {
   const [orders, setOrders] = useState<StoreOrderSummary[]>([]);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [ordersStatus, setOrdersStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [orderQrMap, setOrderQrMap] = useState<Record<string, string>>({});
+  const [openOrderMenuId, setOpenOrderMenuId] = useState<string | null>(null);
+  const [cancelOrderTarget, setCancelOrderTarget] = useState<StoreOrderSummary | null>(null);
   const [visitorId, setVisitorId] = useState<number | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [currentPoints, setCurrentPoints] = useState<number | null>(null);
@@ -343,6 +355,62 @@ export default function StorePage() {
       window.removeEventListener('keydown', handleKey);
     };
   }, [selectedItem, checkoutOpen, ordersOpen]);
+
+  const toggleOrderDetails = useCallback((orderId: string) => {
+    setExpandedOrderId((prev) => (prev === orderId ? null : orderId));
+  }, []);
+
+  const performCancelOrder = useCallback(
+    async (order: StoreOrderSummary) => {
+      const isDelivered = order.status?.toLowerCase() === 'delivered';
+      if (isDelivered) return;
+      try {
+        const response = await fetch('/api/store/orders/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: order.order_id, visitorId }),
+        });
+        const payload = (await response.json()) as { error?: string; pointsAfter?: number };
+        if (!response.ok) {
+          throw new Error(payload?.error || copy.cancelFailed);
+        }
+        setOrders((prev) => prev.filter((entry) => entry.order_id !== order.order_id));
+        if (expandedOrderId === order.order_id) {
+          setExpandedOrderId(null);
+        }
+        setToastMessage(copy.cancelSuccess);
+        if (typeof payload.pointsAfter === 'number') {
+          setCurrentPoints(payload.pointsAfter);
+        }
+      } catch (error) {
+        console.error('Cancel order failed', error);
+        setToastMessage(copy.cancelFailed);
+      }
+    },
+    [copy.cancelConfirm, copy.cancelFailed, copy.cancelSuccess, expandedOrderId, visitorId]
+  );
+
+  const ensureOrderQr = useCallback(
+    async (order: StoreOrderSummary) => {
+      if (orderQrMap[order.order_id]) return;
+      try {
+        const { default: QRCode } = await import('qrcode');
+        const dataUrl = await QRCode.toDataURL(order.order_number, {
+          width: 180,
+          margin: 1,
+          errorCorrectionLevel: 'M',
+          color: {
+            dark: '#ffffff',
+            light: '#0b0a12',
+          },
+        });
+        setOrderQrMap((prev) => ({ ...prev, [order.order_id]: dataUrl }));
+      } catch (error) {
+        console.error('Failed to generate order QR', error);
+      }
+    },
+    [orderQrMap]
+  );
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -547,7 +615,7 @@ export default function StorePage() {
                     />
                     <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_20px_55px_-35px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-1">
                       <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.12),transparent_35%,transparent_60%,rgba(255,255,255,0.06))] opacity-60" />
-                      <div className="relative z-10 flex items-center justify-between">
+                      <div className="relative z-10 flex items-center justify-between gap-3">
                         <span
                           className={`inline-flex items-center rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[10px] uppercase text-white/70 ${
                             isArabic ? 'tracking-[0.16em]' : 'tracking-[0.28em]'
@@ -727,16 +795,16 @@ export default function StorePage() {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(203,1,182,0.16),transparent_55%)]" />
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/50 to-transparent" />
-            <button
-              type="button"
-              onClick={() => setSelectedItem(null)}
-              className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/70 transition hover:text-white"
-              aria-label="Close"
-            >
-              ×
-            </button>
             <div className="relative z-10 grid gap-8 sm:grid-cols-[1.2fr_0.8fr] sm:items-center">
               <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6">
+                <button
+                  type="button"
+                  onClick={() => setSelectedItem(null)}
+                  className="absolute right-4 top-2 z-10 text-5xl leading-none font-bold text-white/85 transition hover:text-white"
+                  aria-label="Close"
+                >
+                  ×
+                </button>
                 {selectedItem.image ? (
                   <div className="relative h-64 w-full">
                     <Image
@@ -807,7 +875,7 @@ export default function StorePage() {
             <button
               type="button"
               onClick={() => setCheckoutOpen(false)}
-              className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/70 transition hover:text-white"
+              className="absolute right-3 top-3 text-5xl leading-none font-bold text-white/85 transition hover:text-white"
               aria-label="Close"
             >
               ×
@@ -882,17 +950,17 @@ export default function StorePage() {
             onClick={() => setOrdersOpen(false)}
           />
           <div
-            className={`relative w-full max-w-2xl overflow-hidden rounded-[32px] border border-[#2a1f2f]/80 bg-[linear-gradient(135deg,rgba(24,18,34,0.98),rgba(10,8,16,0.98))] p-6 sm:p-10 shadow-[0_45px_120px_-55px_rgba(236,1,68,0.35)] ${
+            className={`relative w-full max-w-2xl overflow-visible rounded-[36px] border border-[#2a1f2f]/80 bg-[linear-gradient(135deg,rgba(24,18,34,0.98),rgba(10,8,16,0.98))] p-6 sm:p-10 shadow-[0_45px_120px_-55px_rgba(236,1,68,0.35)] ${
               isArabic ? 'text-right' : 'text-left'
             }`}
           >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_18%,rgba(236,1,68,0.18),transparent_55%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(203,1,182,0.16),transparent_55%)]" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/50 to-transparent" />
+            <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/50 to-transparent" />
             <button
               type="button"
               onClick={() => setOrdersOpen(false)}
-              className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/70 transition hover:text-white"
+              className="absolute right-3 top-3 text-5xl leading-none font-bold text-white/85 transition hover:text-white"
               aria-label={copy.close}
             >
               ×
@@ -909,24 +977,180 @@ export default function StorePage() {
               {ordersStatus !== 'loading' && orders.length === 0 && (
                 <p className="text-sm text-white/60">{copy.noOrders}</p>
               )}
-              {orders.map((order) => (
-                <div
-                  key={order.order_id}
-                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-[linear-gradient(120deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] px-4 py-3 shadow-[0_12px_35px_-25px_rgba(0,0,0,0.7)]"
-                >
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.3em] text-white/70">
-                      {order.order_number}
-                    </p>
-                    <p className="mt-1 text-xs text-white/50">
-                      {new Date(order.created_at).toLocaleString()}
-                    </p>
+              {orders.map((order) => {
+                const isExpanded = expandedOrderId === order.order_id;
+                return (
+                  <div
+                    key={order.order_id}
+                    className="relative overflow-visible rounded-[24px] border border-white/10 bg-[linear-gradient(120deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] px-5 py-3 shadow-[0_12px_35px_-25px_rgba(0,0,0,0.7)]"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.3em] text-white/70">
+                          {copy.orderNumber}: {order.order_number}
+                        </p>
+                        <p className="mt-1 text-xs text-white/50">
+                          {new Date(order.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {order.status?.toLowerCase() !== 'delivered' ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void ensureOrderQr(order);
+                              toggleOrderDetails(order.order_id);
+                            }}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/70 transition hover:text-white"
+                            aria-label="Show order QR"
+                          >
+                            <Image
+                              src="/icons8-qr-100.png"
+                              alt=""
+                              width={20}
+                              height={20}
+                              className="h-5 w-5"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        ) : (
+                          <span className="text-[10px] uppercase tracking-[0.3em] text-emerald-200">
+                            Delivered
+                          </span>
+                        )}
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenOrderMenuId((prev) =>
+                                prev === order.order_id ? null : order.order_id
+                              )
+                            }
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/70 transition hover:text-white"
+                            aria-label="Order actions"
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+                              <path
+                                fill="currentColor"
+                                d="M12 5.5a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5Zm0 8.25a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5Zm0 8.25a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5Z"
+                              />
+                            </svg>
+                          </button>
+                          {openOrderMenuId === order.order_id && (
+                            <div className="absolute right-0 top-11 z-30 min-w-[180px] overflow-hidden rounded-2xl border border-white/15 bg-[#140c18] shadow-[0_18px_45px_-25px_rgba(0,0,0,0.7)]">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  toggleOrderDetails(order.order_id);
+                                  setOpenOrderMenuId(null);
+                                }}
+                                className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs uppercase tracking-[0.2em] text-white/80 hover:bg-white/10"
+                              >
+                                {copy.viewOrder}
+                              </button>
+                              {order.status?.toLowerCase() !== 'delivered' && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCancelOrderTarget(order);
+                                    setOpenOrderMenuId(null);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs uppercase tracking-[0.2em] text-rose-200 hover:bg-white/10"
+                                >
+                                  {copy.cancelOrder}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {isExpanded && (
+                      <div className="mt-4 grid gap-4 rounded-xl border border-white/10 bg-black/30 px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                          <div>
+                            <p className="text-xs uppercase tracking-[0.3em] text-white/60">
+                              {copy.orderNumber}
+                            </p>
+                            <p className="mt-2 text-sm font-semibold text-white">
+                              {order.order_number}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs uppercase tracking-[0.3em] text-white/60">
+                              {copy.pointsWord}
+                            </p>
+                            <p className="mt-2 text-sm font-semibold text-white">
+                              {pointsFormatter.format(order.total_points)}
+                            </p>
+                          </div>
+                        </div>
+                        {order.items?.length > 0 && (
+                          <div className="border-t border-white/10 pt-3 text-left">
+                            <p className="text-[10px] uppercase tracking-[0.3em] text-white/60">
+                              {copy.itemsWord}
+                            </p>
+                            <div className="mt-2 grid gap-2 text-xs text-white/70">
+                              {order.items.map((item) => (
+                                <div
+                                  key={`${order.order_id}-${item.id}`}
+                                  className="flex items-center justify-between"
+                                >
+                                  <span className="truncate">
+                                    {item.quantity} × {item.name}
+                                  </span>
+                                  <span className="text-white/60">
+                                    {pointsFormatter.format(item.points * item.quantity)}{' '}
+                                    {copy.pointsWord}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/60">
-                    {order.status}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {cancelOrderTarget && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center px-4 py-10">
+          <div
+            className="absolute inset-0 bg-black/75 backdrop-blur-md"
+            onClick={() => setCancelOrderTarget(null)}
+          />
+          <div className="relative w-full max-w-md overflow-hidden rounded-[28px] border border-white/15 bg-[linear-gradient(140deg,rgba(18,14,24,0.98),rgba(10,8,14,0.98))] p-6 shadow-[0_35px_90px_-45px_rgba(0,0,0,0.85)]">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#ff2491]/70 via-[#cb01b6]/50 to-transparent" />
+            <h3 className="text-lg font-semibold text-white">{copy.cancelConfirm}</h3>
+            <p className="mt-3 text-sm text-white/70">
+              {copy.orderNumber}: {cancelOrderTarget.order_number}
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setCancelOrderTarget(null)}
+                className="rounded-full border border-white/15 bg-white/5 px-6 py-3 text-xs uppercase tracking-[0.3em] text-white/70 hover:bg-white/10"
+              >
+                {copy.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = cancelOrderTarget;
+                  setCancelOrderTarget(null);
+                  if (target) {
+                    await performCancelOrder(target);
+                  }
+                }}
+                className="rounded-full bg-gradient-to-r from-[#ec0144] via-[#ff1a6b] to-[#cb01b6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-[0_20px_50px_-25px_rgba(236,1,68,0.7)]"
+              >
+                {copy.confirmAction}
+              </button>
             </div>
           </div>
         </div>
