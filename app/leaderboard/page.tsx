@@ -444,7 +444,7 @@ export default function Leaderboard() {
                     </div>
                   </div>
                   <div className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-black text-white text-center">
-                    {numberFormatter.format(row.current_points ?? 0)}
+                    {numberFormatter.format(row.lifetime_points ?? 0)}
                   </div>
                 </div>
               </div>
