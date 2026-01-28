@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 
 import { supabase } from '@/lib/supabase';
 import { useTranslation } from '@/hooks/useLanguage';
@@ -20,15 +21,15 @@ type LeaderboardRow = {
   is_me: boolean;
 };
 
-const cellBase = 'px-4 py-4 text-sm md:text-base flex items-center gap-3';
+const cellBase =
+  'relative z-10 px-4 py-4 text-sm md:text-base flex items-center gap-3';
 const gridLayout =
-  'grid-cols-[minmax(72px,110px)_1.3fr_150px_110px] md:grid-cols-[minmax(90px,130px)_1.6fr_200px_140px]';
+  'grid-cols-[minmax(72px,110px)_1.6fr_130px] md:grid-cols-[minmax(90px,130px)_2fr_180px]';
 
 const BASE_MS = 10_000;
 const JITTER_MS = 2_000;
-const TOP_LIMIT = 10;
-const ME_VISITOR_ID = 12;
-const isClose = true;
+const DEFAULT_LIMIT = 10;
+const isClose = false;
 
 export default function Leaderboard() {
   const { t, language } = useTranslation();
@@ -39,8 +40,50 @@ export default function Leaderboard() {
     : { fontFamily: '"PixelAE", "Sinter", sans-serif' };
   const [topRows, setTopRows] = useState<LeaderboardRow[]>([]);
   const [meRow, setMeRow] = useState<LeaderboardRow | null>(null);
+  const [meVisitorId, setMeVisitorId] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [limit, setLimit] = useState<number>(DEFAULT_LIMIT);
+  const [refreshInMs, setRefreshInMs] = useState<number>(BASE_MS);
+  const nextRefreshAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const storageKey = 'gamingplus-account';
+    const readVisitorId = () => {
+      if (typeof window === 'undefined') return;
+      const stored = window.localStorage.getItem(storageKey);
+      if (!stored) {
+        setMeVisitorId(null);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(stored) as { visitorId?: number | string | null };
+        const rawId = parsed?.visitorId;
+        const numericId =
+          typeof rawId === 'number' ? rawId : rawId ? Number(rawId) : null;
+        setMeVisitorId(Number.isFinite(numericId) ? numericId : null);
+      } catch (error) {
+        console.error('Failed to read visitor id', error);
+        setMeVisitorId(null);
+      }
+    };
+
+    readVisitorId();
+    window.addEventListener('gamingplus-account-updated', readVisitorId);
+    return () => {
+      window.removeEventListener('gamingplus-account-updated', readVisitorId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!nextRefreshAtRef.current) return;
+      const remaining = Math.max(nextRefreshAtRef.current - Date.now(), 0);
+      setRefreshInMs(remaining);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -57,8 +100,8 @@ export default function Leaderboard() {
         const { data, error } = await supabase.rpc(
           'get_leaderboard_top10_plus_me',
           {
-            p_me: ME_VISITOR_ID,
-            p_limit: TOP_LIMIT,
+            p_me: meVisitorId ?? 0,
+            p_limit: limit,
           }
         );
 
@@ -73,7 +116,7 @@ export default function Leaderboard() {
 
         const rows = (data || []) as LeaderboardRow[];
         const top = rows
-          .filter((row) => row.rank <= TOP_LIMIT)
+          .filter((row) => row.rank <= limit)
           .sort((a, b) => a.rank - b.rank);
         const me = rows.find((row) => row.is_me) ?? null;
 
@@ -98,16 +141,22 @@ export default function Leaderboard() {
       firstRun = false;
       setLoading(false);
       if (!stopped) {
-        timer = setTimeout(tick, computeDelay());
+        const delay = computeDelay();
+        nextRefreshAtRef.current = Date.now() + delay;
+        setRefreshInMs(delay);
+        timer = setTimeout(tick, delay);
       }
     };
 
+    const initialDelay = computeDelay();
+    nextRefreshAtRef.current = Date.now() + initialDelay;
+    setRefreshInMs(initialDelay);
     tick();
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [limit, meVisitorId]);
 
   const numberFormatter = new Intl.NumberFormat(isArabic ? 'ar' : 'en-US');
 
@@ -134,29 +183,31 @@ export default function Leaderboard() {
       return 'bg-white/[0.08] ring-1 ring-[#ec0144]/60';
     }
     if (row.rank === 1) {
-      return 'bg-[linear-gradient(90deg,rgba(245,199,106,0.22),rgba(255,74,98,0.12))]';
+      return 'bg-[linear-gradient(115deg,rgba(245,199,106,0.32),rgba(236,1,68,0.22),rgba(120,40,160,0.2))]';
     }
     if (row.rank === 2) {
-      return 'bg-[linear-gradient(90deg,rgba(215,221,229,0.18),rgba(148,156,175,0.08))]';
+      return 'bg-[linear-gradient(115deg,rgba(215,221,229,0.28),rgba(120,132,158,0.18),rgba(66,76,104,0.14))]';
     }
     if (row.rank === 3) {
-      return 'bg-[linear-gradient(90deg,rgba(216,156,106,0.22),rgba(152,96,58,0.1))]';
+      return 'bg-[linear-gradient(115deg,rgba(216,156,106,0.28),rgba(186,96,58,0.2),rgba(120,58,40,0.16))]';
     }
-    return row.rank % 2 ? 'bg-white/[0.03]' : 'bg-transparent';
+    return row.rank % 2
+      ? 'bg-[linear-gradient(120deg,rgba(255,255,255,0.04),rgba(12,12,20,0.4))]'
+      : 'bg-[linear-gradient(120deg,rgba(255,255,255,0.02),rgba(12,12,20,0.32))]';
   };
 
   const rankBadge = (row: LeaderboardRow) => {
     if (row.rank === 1) {
-      return 'bg-[#f5c76a] text-black shadow-[0_0_16px_rgba(245,199,106,0.55)]';
+      return 'bg-[linear-gradient(135deg,#f5c76a,#ff9f1c)] text-black shadow-[0_0_18px_rgba(245,199,106,0.6)]';
     }
     if (row.rank === 2) {
-      return 'bg-[#d7dde5] text-black shadow-[0_0_14px_rgba(215,221,229,0.45)]';
+      return 'bg-[linear-gradient(135deg,#d7dde5,#b0b8c6)] text-black shadow-[0_0_16px_rgba(215,221,229,0.5)]';
     }
     if (row.rank === 3) {
-      return 'bg-[#d89c6a] text-black shadow-[0_0_12px_rgba(216,156,106,0.45)]';
+      return 'bg-[linear-gradient(135deg,#d89c6a,#c07a4a)] text-black shadow-[0_0_14px_rgba(216,156,106,0.5)]';
     }
     if (row.is_me) {
-      return 'bg-[#ec0144] text-black shadow-[0_0_16px_rgba(236,1,68,0.45)]';
+      return 'bg-[linear-gradient(135deg,#ec0144,#cb01b6)] text-black shadow-[0_0_16px_rgba(236,1,68,0.55)]';
     }
     return 'bg-white/10 text-white/80';
   };
@@ -177,8 +228,28 @@ export default function Leaderboard() {
   const renderRow = (row: LeaderboardRow) => (
     <div
       key={`${row.visitor_id}-${row.rank}`}
-      className={`grid ${gridLayout} ${rowTone(row)} transition-colors`}
+      className={`relative w-full grid ${gridLayout} ${rowTone(
+        row
+      )} overflow-hidden rounded-2xl border border-white/10 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.8)] transition-colors`}
     >
+      <div
+        className={`absolute left-0 top-0 h-full w-1 ${
+          row.rank === 1
+            ? 'bg-[linear-gradient(180deg,#f5c76a,#ff9f1c)] shadow-[0_0_18px_rgba(245,199,106,0.8)]'
+            : row.rank === 2
+            ? 'bg-[linear-gradient(180deg,#d7dde5,#9aa3b2)] shadow-[0_0_14px_rgba(215,221,229,0.6)]'
+            : row.rank === 3
+            ? 'bg-[linear-gradient(180deg,#d89c6a,#c07a4a)] shadow-[0_0_12px_rgba(216,156,106,0.6)]'
+            : row.is_me
+            ? 'bg-[linear-gradient(180deg,#ec0144,#cb01b6)] shadow-[0_0_16px_rgba(236,1,68,0.7)]'
+            : 'bg-[linear-gradient(180deg,rgba(255,255,255,0.2),rgba(255,255,255,0))]'
+        }`}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.08),transparent_35%,transparent_60%,rgba(255,255,255,0.05))]"
+        aria-hidden="true"
+      />
       <div className={cellBase}>
         <span
           className={`inline-flex min-w-[52px] items-center justify-center rounded-full px-3 py-1 text-sm font-black ${rankBadge(
@@ -191,7 +262,7 @@ export default function Leaderboard() {
       <div className={`${cellBase} min-w-0`}>
         <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/80 ${
+            className={`flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/80 shadow-[0_0_20px_rgba(236,1,68,0.12)] ${
               row.is_me ? 'ring-2 ring-[#ec0144]/60' : ''
             }`}
           >
@@ -202,49 +273,34 @@ export default function Leaderboard() {
               {formatName(row)}
             </div>
             {row.is_me && (
-              <div className="mt-1 inline-flex items-center rounded-full border border-[#ec0144]/40 bg-[#ec0144]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ec0144]">
+              <div className="mt-1 inline-flex items-center rounded-full border border-[#ec0144]/40 bg-[#ec0144]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.35)]">
                 You
               </div>
             )}
           </div>
         </div>
       </div>
-      <div className={`${cellBase} flex-col items-start`}>
-        <span className="text-sm font-semibold text-white">
-          {numberFormatter.format(row.current_points ?? 0)}
-        </span>
-        <div className="mt-2 h-1.5 w-full rounded-full bg-white/10">
-          <div
-            className="h-1.5 rounded-full bg-[linear-gradient(90deg,#ec0144,#ff4a62,#f5c76a)]"
-            style={{
-              width: `${Math.min(
-                100,
-                Math.round(
-                  ((row.current_points ?? 0) / (maxPoints || 1)) * 100
-                )
-              )}%`,
-            }}
-          />
-        </div>
-      </div>
       <div className={`${cellBase} justify-end text-end font-semibold text-white`}>
-        {numberFormatter.format(row.lifetime_points ?? 0)}
+        <span className="inline-flex items-center rounded-full border border-white/20 bg-[linear-gradient(135deg,rgba(236,1,68,0.18),rgba(255,255,255,0.08))] px-3 py-1 text-sm font-black tracking-[0.08em] shadow-[0_0_18px_rgba(203,1,182,0.25)]">
+          {numberFormatter.format(row.lifetime_points ?? 0)}
+        </span>
       </div>
     </div>
   );
 
-  const showMeRow = useMemo(
-    () => (meRow ? meRow.rank > TOP_LIMIT : false),
-    [meRow]
-  );
+  const showMeRow = useMemo(() => {
+    if (!meRow) return false;
+    return !topRows.some((row) => row.is_me);
+  }, [meRow, topRows]);
   const topThree = useMemo(() => topRows.slice(0, 3), [topRows]);
-  const maxPoints = useMemo(() => {
-    const scores = [
-      ...topRows.map((row) => row.current_points ?? 0),
-      meRow?.current_points ?? 0,
-    ];
-    return Math.max(...scores, 1);
-  }, [topRows, meRow]);
+
+  const topLabel = isArabic ? `أفضل ${limit}` : `Top ${limit}`;
+  const refreshCountdown = () => {
+    const totalSeconds = Math.max(Math.ceil(refreshInMs / 1000), 0);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
+  };
 
   return (
     <>
@@ -266,19 +322,36 @@ export default function Leaderboard() {
           </div>
         </section>
       ) : (
-      <section
-        id="leaderboard"
-        className={`leaderboard-root relative w-full overflow-hidden px-4 pb-16 pt-24 text-white sm:pb-20 sm:pt-28 ${fontFamily}`}
+      <div
+        className={`leaderboard-root relative w-full overflow-hidden text-white ${fontFamily}`}
         style={infoBackgroundStyle}
-        aria-label={t('leaderboard.title')}
         dir={isArabic ? 'rtl' : 'ltr'}
       >
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#05060b_0%,#0b0b16_45%,#0a0a13_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_0%,rgba(236,1,68,0.18),transparent_60%),radial-gradient(800px_circle_at_85%_20%,rgba(203,1,182,0.16),transparent_60%),radial-gradient(700px_circle_at_50%_110%,rgba(245,199,106,0.12),transparent_70%)]" />
+          <div className="absolute inset-0 opacity-[0.35] mix-blend-screen bg-[linear-gradient(120deg,rgba(236,1,68,0.12),rgba(203,1,182,0.08),rgba(245,199,106,0.06),transparent_70%)]" />
+          <div className="absolute inset-0 opacity-[0.08] bg-[linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:120px_100%]" />
+          <div className="absolute inset-0 opacity-[0.06] mix-blend-soft-light bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.7)_1px,transparent_0)] [background-size:4px_4px]" />
+          <div className="absolute inset-0 bg-[radial-gradient(1200px_circle_at_50%_120%,rgba(0,0,0,0.8),transparent_60%)]" />
+        </div>
         <style jsx>{`
           .leaderboard-root {
             --lb-bg: #0b0b10;
             --lb-accent: #ff4a62;
             --lb-cyan: #ec0144;
             --lb-gold: #f5c76a;
+            --lb-ink: #0f0e18;
+            --lb-surface: #121321;
+            --lb-stroke: rgba(255, 255, 255, 0.12);
+          }
+          .no-spin::-webkit-outer-spin-button,
+          .no-spin::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+          }
+          .no-spin {
+            -moz-appearance: textfield;
           }
           @keyframes fadeUp {
             from {
@@ -301,186 +374,148 @@ export default function Leaderboard() {
           }
         `}</style>
 
-        <div className="relative mx-auto max-w-7xl">
-          <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="space-y-6 fade-up">
-              <div>
-                <h1 className="text-4xl font-black tracking-tight text-white md:text-6xl">
+        <section
+          id="leaderboard"
+          className="relative z-10 w-full px-4 pb-16 pt-24 sm:pb-20 sm:pt-28"
+          aria-label={t('leaderboard.title')}
+        >
+          <div className="mx-auto max-w-7xl">
+            <div className="grid items-start gap-10 justify-items-center">
+              <div className="space-y-4 text-center fade-up">
+                <div className="flex justify-center">
+                  <Image
+                    src="/registration_icons/leaderboard_icon.png"
+                    alt={t('leaderboard.title')}
+                    width={220}
+                    height={220}
+                  />
+                </div>
+                <h1
+                  className="text-2xl font-black tracking-[0.18em] text-white drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] sm:text-3xl md:text-4xl"
+                  style={headingStyle}
+                >
                   {t('leaderboard.title')}
                 </h1>
-                <p
-                  className="mt-3 text-2xl font-black uppercase tracking-[0.25em] text-transparent md:text-3xl"
-                  style={{
-                    ...headingStyle,
-                    backgroundImage:
-                      'linear-gradient(90deg, #ff4a62, #f5c76a, #ec0144)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                  }}
-                >
-                  {t('leaderboard.top10')}
+                <p className="mx-auto max-w-xl text-sm text-white/70 md:text-base">
+                  Every point tells the story of the event. Watch the leaders rise and the standings shift.
                 </p>
               </div>
-              <p className="max-w-xl text-sm text-white/70 md:text-base">
-                Points surge in real time. Track the climb and the 24h pace.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.25em] text-white/60">
-                <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2">
-                  Auto refresh
-                </span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2">
-                  {t('leaderboard.last24h')}
-                </span>
-              </div>
             </div>
 
-            <div className="fade-up delay-2">
-              <div className="rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-xl shadow-[0_30px_80px_-50px_rgba(0,0,0,0.8)]">
-                <div className="flex items-center justify-between gap-4">
-                  <p className="text-xs uppercase tracking-[0.3em] text-white/50">
-                    Snapshot
-                  </p>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/70"
-                  >
-                    {t('leaderboard.day1')}
-                  </button>
-                </div>
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                    <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">
-                      {t('leaderboard.place')}
-                    </p>
-                    <p className="mt-2 text-2xl font-black text-white">
-                      {meRow ? formatRank(meRow) : '--'}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                    <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">
-                      {t('leaderboard.score')}
-                    </p>
-                    <p className="mt-2 text-2xl font-black text-white">
-                      {meRow
-                        ? numberFormatter.format(meRow.lifetime_points ?? 0)
-                        : '--'}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 rounded-2xl border border-white/10 bg-[linear-gradient(110deg,rgba(255,74,98,0.25),rgba(245,199,106,0.12),rgba(236,1,68,0.2))] p-4">
-                  <div className="flex items-center justify-between text-xs uppercase tracking-[0.25em] text-white/60">
-                    <span>{t('leaderboard.last24h')}</span>
-                    <span className="text-white/80">
-                      {meRow
-                        ? numberFormatter.format(meRow.current_points ?? 0)
-                        : '--'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <div className="mt-12 grid grid-cols-3 gap-3 sm:gap-4">
             {topThree.map((row, index) => (
               <div
                 key={`${row.visitor_id}-podium`}
-                className={`relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl shadow-[0_25px_60px_-35px_rgba(0,0,0,0.8)] fade-up ${
-                  index === 0 ? 'md:-translate-y-4' : ''
-                }`}
-                style={{ animationDelay: `${0.15 + index * 0.1}s` }}
+                className={`relative overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-4 sm:rounded-3xl sm:p-6 backdrop-blur-xl shadow-[0_25px_60px_-35px_rgba(0,0,0,0.8)] ${
+                  index === 0 ? 'order-2 -translate-y-2 md:-translate-y-4' : ''
+                } ${index === 1 ? 'order-1' : ''} ${
+                  index === 2 ? 'order-3 translate-y-1 md:translate-y-3' : ''
+                } ${
+                  row.rank === 1
+                    ? 'ring-1 ring-[#f5c76a]/40 shadow-[0_35px_80px_-35px_rgba(245,199,106,0.45)]'
+                    : ''
+                } ${row.rank === 2 ? '-translate-y-1' : ''}`}
               >
                 <div
                   className={`absolute inset-0 bg-gradient-to-br ${podiumTone(
                     row.rank
                   )} opacity-70`}
                 />
+                <div className="absolute inset-[1px] rounded-[inherit] border border-white/10" />
                 <div className="relative">
-                  <div className="flex items-center justify-between text-xs uppercase tracking-[0.3em] text-white/60">
+                  <div className="flex items-center justify-center text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.3em] text-white/60 text-center">
                     <span>{formatRank(row)}</span>
-                    <span>{t('leaderboard.last24h')}</span>
                   </div>
-                  <div className="mt-6 flex items-center gap-4">
+                  <div className="mt-4 sm:mt-6 flex flex-col items-center text-center gap-3">
                     <div
-                      className={`flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-black/30 text-lg font-black ${rankBadge(
+                      className={`flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-xl sm:rounded-2xl border border-white/10 bg-black/30 text-base sm:text-lg font-black text-white sm:text-[unset] ${rankBadge(
                         row
                       )}`}
                     >
                       {getInitials(row)}
                     </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-lg font-semibold text-white">
+                    <div className="min-w-0 w-full">
+                      <p className="truncate text-base sm:text-lg font-semibold text-white">
                         {formatName(row)}
                       </p>
-                      <p className="text-xs uppercase tracking-[0.2em] text-white/50">
+                      <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] text-white/50">
                         Elite
                       </p>
                     </div>
                   </div>
-                  <div className="mt-4 text-3xl font-black text-white">
+                  <div className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-black text-white text-center">
                     {numberFormatter.format(row.current_points ?? 0)}
-                  </div>
-                  <div className="mt-2 text-xs text-white/60">
-                    Lifetime {numberFormatter.format(row.lifetime_points ?? 0)}
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-[28px] border border-white/10 bg-[#0f1118]/80 shadow-[0_35px_80px_-50px_rgba(0,0,0,0.85)] backdrop-blur-xl fade-up delay-3">
-            <header className="flex flex-col gap-4 border-b border-white/10 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-10 overflow-hidden rounded-[28px] border border-[#2a1f2f]/80 bg-[radial-gradient(circle_at_top,rgba(236,1,68,0.12),transparent_55%),linear-gradient(135deg,rgba(18,19,33,0.96),rgba(9,10,18,0.96))] shadow-[0_35px_80px_-50px_rgba(0,0,0,0.9)] backdrop-blur-xl fade-up delay-3">
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2a1f2f] px-6 py-5">
               <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-[conic-gradient(from_120deg,#ff4a62,#f5c76a,#ec0144,#ff4a62)] p-[1px]">
-                  <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#0b0b12] text-lg font-black text-white">
-                    #
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-[0.35em] text-white/50">
-                    {t('leaderboard.title')}
-                  </p>
-                  <p className="text-2xl font-black text-white md:text-3xl">
-                    {t('leaderboard.top10')}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.25em] text-white/60">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.9)]" />
-                  Auto refresh
-                </span>
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/70"
+                <p
+                  className="text-3xl sm:text-2xl font-black tracking-[0.12em] md:text-3xl drop-shadow-[0_0_14px_rgba(236,1,68,0.35)]"
+                  style={{
+                    ...headingStyle,
+                    background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    color: 'transparent'
+                  }}
                 >
-                  {t('leaderboard.day1')}
-                </button>
+                  {topLabel}
+                </p>
+              </div>
+              <div className="flex flex-nowrap items-center gap-2">
+                <span className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-[10px] uppercase tracking-[0.18em] text-white/60 shadow-[0_0_18px_rgba(236,1,68,0.15)] sm:px-4 sm:text-xs sm:tracking-[0.25em]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.9)]" />
+                  Refresh in {refreshCountdown()}
+                </span>
+                <label className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-[10px] uppercase tracking-[0.18em] text-white/60 shadow-[0_0_18px_rgba(203,1,182,0.12)] sm:px-4 sm:text-xs sm:tracking-[0.25em]">
+                  <span>Rows</span>
+                  <select
+                    value={limit}
+                    onChange={(event) => {
+                      const next = Number(event.target.value);
+                      if (Number.isFinite(next)) {
+                        setLimit(next);
+                      }
+                    }}
+                    className="h-8 w-16 rounded-md border border-white/20 bg-white/10 px-2 py-1 text-white/90 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                    aria-label="Rows to show"
+                  >
+                    {[10, 15, 20, 25, 30].map((value) => (
+                      <option key={value} value={value} className="bg-[#0f1118]">
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
             </header>
 
             <div
-              className={`grid ${gridLayout} bg-white/5 px-4 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/70`}
+              className={`grid ${gridLayout} bg-[linear-gradient(90deg,rgba(203,1,182,0.2),rgba(236,1,68,0.12),rgba(255,255,255,0.06))] px-4 py-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80`}
             >
               <div className="px-2">{t('leaderboard.place')}</div>
               <div className="px-2">{t('leaderboard.player')}</div>
-              <div className="px-2">{t('leaderboard.last24h')}</div>
               <div className="px-2 text-end">{t('leaderboard.score')}</div>
             </div>
 
-            <div className="divide-y divide-white/5">
+            <div className="space-y-2 px-2 py-3">
               {loading && (
-                <div className="px-4 py-6 text-center text-sm text-white/70">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-6 text-center text-sm text-white/70">
                   {t('loading') ?? 'Loading...'}
                 </div>
               )}
               {error && (
-                <div className="px-4 py-6 text-center text-sm text-rose-300">
+                <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-6 text-center text-sm text-rose-200">
                   {t('error') ?? 'Error loading leaderboard'}: {error}
                 </div>
               )}
               {!loading && !error && topRows.length === 0 && (
-                <div className="px-4 py-6 text-center text-sm text-white/70">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-6 text-center text-sm text-white/70">
                   {t('empty') ?? 'No data yet'}
                 </div>
               )}
@@ -498,11 +533,15 @@ export default function Leaderboard() {
                 </div>
               </div>
             )}
+            </div>
           </div>
+        </section>
+        <div className="relative z-10">
+          <Footer />
         </div>
-      </section>
+      </div>
       )}
-      <Footer />
+      {isClose && <Footer />}
     </>
   );
 }

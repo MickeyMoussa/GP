@@ -53,12 +53,8 @@ export default function Footer() {
   return (
     <footer 
       id="contact" 
-      className="bg-dark-bg py-16 relative overflow-hidden"
+      className="py-16 relative"
     >
-      {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-primary-pink/30 to-transparent"></div>
-      <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-primary-pink/5 blur-[100px]"></div>
-      <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-secondary-purple/5 blur-[100px]"></div>
       
       <div className="pt-16 mt-[-4rem] invisible"></div>
       
@@ -114,7 +110,7 @@ export default function Footer() {
               <li>
                 <Link 
                   href="/" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex w-full items-center gap-2 group ${
                     isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
                   } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -128,7 +124,7 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={() => setShowRegistrationModal(true)}
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex w-full items-center gap-2 group ${
                     isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
                   } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -141,7 +137,7 @@ export default function Footer() {
               <li>
                 <Link 
                   href="/speakers" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex w-full items-center gap-2 group ${
                     isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
                   } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
@@ -154,7 +150,7 @@ export default function Footer() {
               <li>
                 <Link 
                   href="/sponsers" 
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex items-center gap-2 group ${
+                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex w-full items-center gap-2 group ${
                     isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
                   } ${
                     language === 'ar' ? 'font-mokhtar' : 'font-sinter'
