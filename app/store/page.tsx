@@ -387,7 +387,7 @@ export default function StorePage() {
         setToastMessage(copy.cancelFailed);
       }
     },
-    [copy.cancelConfirm, copy.cancelFailed, copy.cancelSuccess, expandedOrderId, visitorId]
+    [copy.cancelFailed, copy.cancelSuccess, expandedOrderId, visitorId]
   );
 
   const ensureOrderQr = useCallback(
@@ -496,7 +496,6 @@ export default function StorePage() {
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_15%_0%,rgba(236,1,68,0.2),transparent_60%),radial-gradient(800px_circle_at_90%_15%,rgba(203,1,182,0.18),transparent_60%),radial-gradient(700px_circle_at_50%_110%,rgba(245,199,106,0.12),transparent_70%)]" />
         <div className="absolute inset-0 opacity-[0.08] bg-[linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:120px_100%]" />
-        <div className="absolute inset-0 opacity-[0.06] mix-blend-soft-light bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.7)_1px,transparent_0)] [background-size:4px_4px]" />
       </div>
 
       <div className="relative z-10 w-full">
