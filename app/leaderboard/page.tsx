@@ -24,7 +24,7 @@ type LeaderboardRow = {
 const cellBase =
   'relative z-10 px-4 py-4 text-sm md:text-base flex items-center gap-3';
 const gridLayout =
-  'grid-cols-[minmax(72px,110px)_1.6fr_130px] md:grid-cols-[minmax(90px,130px)_2fr_180px]';
+  'grid-cols-[minmax(52px,80px)_1.6fr_110px] md:grid-cols-[minmax(68px,90px)_1.85fr_150px]';
 
 const BASE_MS = 10_000;
 const JITTER_MS = 2_000;
@@ -256,19 +256,19 @@ export default function Leaderboard() {
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.08),transparent_35%,transparent_60%,rgba(255,255,255,0.05))]"
         aria-hidden="true"
       />
-      <div className={cellBase}>
+      <div className={`${cellBase} pr-0`}>
         <span
-          className={`inline-flex min-w-[52px] items-center justify-center rounded-full px-3 py-1 text-sm font-black ${rankBadge(
+          className={`inline-flex min-w-[36px] items-center justify-center rounded-full px-1.5 py-1 text-sm font-black ${rankBadge(
             row
           )}`}
         >
           {formatRank(row)}
         </span>
       </div>
-      <div className={`${cellBase} min-w-0`}>
-        <div className="flex min-w-0 items-center gap-3">
+      <div className={`${cellBase} min-w-0 pl-0`}>
+        <div className="flex min-w-0 items-center gap-1">
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/80 shadow-[0_0_20px_rgba(236,1,68,0.12)] ${
+            className={`flex h-9 w-9 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/80 shadow-[0_0_20px_rgba(236,1,68,0.12)] ${
               row.is_me ? 'ring-2 ring-[#ec0144]/60' : ''
             }`}
           >

@@ -559,7 +559,7 @@ export default function StorePage() {
                           {pointsFormatter.format(item.points)} {copy.pointsWord}
                         </span>
                       </div>
-                      <div className="relative z-10 mt-5 flex-1 rounded-2xl border border-white/10 bg-black/40 p-4">
+                      <div className="relative z-10 mt-5 flex-1 rounded-2xl p-4">
                         {item.image ? (
                           <div className="relative h-40 w-full">
                             <Image
