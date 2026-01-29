@@ -419,16 +419,10 @@ export default function TasksPage() {
                 />
               </div>
               <h1
-                className={`mt-4 text-2xl font-black text-white drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] sm:text-3xl md:text-4xl ${
-                  isArabic ? 'tracking-[0.02em]' : 'tracking-[0.18em]'
+                className={`mt-4 text-3xl font-bold text-white sm:text-4xl md:text-5xl ${
+                  isArabic ? 'tracking-[0.02em]' : 'tracking-[0.06em]'
                 }`}
-                style={{
-                  ...headingStyle,
-                  color: '#ffffff',
-                  textShadow: isArabic
-                    ? '0 3px 14px rgba(0,0,0,0.6), 0 0 3px rgba(255,255,255,0.35)'
-                    : undefined,
-                }}
+                style={isArabic ? undefined : { fontFamily: '"Sinter", sans-serif' }}
               >
                 {tasksTitle}
               </h1>

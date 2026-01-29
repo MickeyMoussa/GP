@@ -40,8 +40,9 @@ type StoreOrderSummary = {
 
 const STOCK_LIMITS: Record<string, number> = {
   notebook: 700,
-  'phone-stickers': 1000,
+  'phone-stickers': 500,
   'sticker-pack-1': 3000,
+  pens: 1500,
   cap: 350,
   'i5-stickers': 3000,
   totebag: 2000,
@@ -52,52 +53,67 @@ const storeItems: StoreItem[] = [
   {
     id: 'notebook',
     name: 'Notebook',
-    points: 700,
+    points: 1000,
     image: '/store_items/bookv2.png',
     accent: 'from-[#ff4a62]/25 via-[#cb01b6]/15 to-transparent',
   },
   {
     id: 'phone-stickers',
     name: 'Phone Stickers',
-    points: 1000,
-    image: '/store_items/brosh.png',
+    points: 500,
+    image: '/store_items/phone_stikers.png',
     accent: 'from-[#00d1ff]/18 via-[#6b5cff]/12 to-transparent',
+  },
+  {
+    id: 'pens',
+    name: 'Pens',
+    points: 600,
+    image: '/store_items/pen.png',
+    accent: 'from-[#84fab0]/20 via-[#8fd3f4]/12 to-transparent',
   },
   {
     id: 'sticker-pack-1',
     name: 'Sticker Pack 1',
-    points: 1000,
+    points: 300,
     image: '/store_items/stickerpack1.JPG',
     accent: 'from-[#f5c76a]/22 via-[#ff9f1c]/16 to-transparent',
   },
   {
     id: 'cap',
     name: 'Cap',
-    points: 350,
+    points: 1200,
     image: '/store_items/cap.png',
     accent: 'from-[#36f4c5]/18 via-[#1fb6ff]/12 to-transparent',
   },
   {
     id: 'i5-stickers',
     name: 'Sticker Pack 2',
-    points: 6000,
+    points: 300,
     image: '/store_items/stickerpack2.JPG',
     accent: 'from-[#8a4dff]/22 via-[#cb01b6]/16 to-transparent',
   },
   {
     id: 'totebag',
     name: 'Tote Bag',
-    points: 2000,
+    points: 300,
     image: '/store_items/totbag.png',
     accent: 'from-[#ffd166]/20 via-[#ef476f]/12 to-transparent',
   },
   {
     id: 'brooch',
     name: 'Brooch',
-    points: 4000,
+    points: 600,
     image: '/store_items/brosh.png',
     accent: 'from-[#9aa3b2]/22 via-[#ec0144]/12 to-transparent',
   },
+];
+
+const phoneStickerShowcase = [
+  { id: 'dahi', label: 'Dahi', src: '/store_items/dahi.png' },
+  { id: 'playstation', label: 'PlayStation', src: '/store_items/playstation.png' },
+  { id: 'sword', label: 'Sword', src: '/store_items/sword.png' },
+  { id: 'rock', label: 'Rock', src: '/store_items/rock.png' },
+  { id: 'gplus', label: 'G+', src: '/store_items/brosh.png' },
 ];
 
 const EMPTY_CART: Record<string, number> = {};
@@ -123,9 +139,6 @@ export default function StorePage() {
     available: isArabic ? 'المتاح' : 'Available',
     stockLeft: isArabic ? 'المتبقي' : 'In stock',
     outOfStock: isArabic ? 'نفدت الكمية' : 'Out of stock',
-    stockLimit: isArabic
-      ? 'الكمية المتبقية غير كافية لإضافة المزيد.'
-      : 'Not enough stock to add more.',
     insufficient: isArabic ? 'نقاطك غير كافية لهذا الطلب.' : 'You do not have enough points for this order.',
     tapToView: isArabic ? 'اضغط للمشاهدة' : 'Tap to view',
     item: isArabic ? 'منتج' : 'Item',
@@ -159,8 +172,12 @@ export default function StorePage() {
     cancelSuccess: isArabic ? 'تم إلغاء الطلب.' : 'Order canceled.',
     noOrders: isArabic ? 'لا توجد طلبات حتى الآن.' : 'No orders yet.',
     close: isArabic ? 'إغلاق' : 'Close',
+    chooseSticker: isArabic ? 'اختر الملصق' : 'Choose a sticker',
+    selectedSticker: isArabic ? 'الملصق المختار' : 'Selected sticker',
+    chooseStickerPrompt: isArabic ? 'يرجى اختيار ملصق أولاً.' : 'Please choose a sticker first.',
   };
   const [selectedItem, setSelectedItem] = useState<StoreItem | null>(null);
+  const [selectedPhoneSticker, setSelectedPhoneSticker] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>(EMPTY_CART);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutStatus, setCheckoutStatus] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -207,15 +224,34 @@ export default function StorePage() {
     return cartLines.reduce((total, line) => total + line.item.points * line.quantity, 0);
   }, [cartLines]);
 
-  const canCheckout =
-    visitorId !== null && cartLines.length > 0 && checkoutStatus !== 'loading';
   const canAfford =
     currentPoints !== null ? currentPoints >= totalPoints : false;
-  const selectedRemaining = selectedItem
-    ? getRemainingStock(selectedItem.id)
-    : null;
-  const selectedOutOfStock =
-    typeof selectedRemaining === 'number' && selectedRemaining <= 0;
+  const canCheckout =
+    visitorId !== null &&
+    cartLines.length > 0 &&
+    checkoutStatus !== 'loading' &&
+    canAfford;
+  const selectedPhoneStickerOption =
+    selectedItem?.id === 'phone-stickers'
+      ? phoneStickerShowcase.find((option) => option.id === selectedPhoneSticker) ?? null
+      : null;
+
+  useEffect(() => {
+    if (selectedItem?.id === 'phone-stickers') {
+      setSelectedPhoneSticker(phoneStickerShowcase[0]?.id ?? null);
+    } else {
+      setSelectedPhoneSticker(null);
+    }
+  }, [selectedItem]);
+
+  const handleAddSelectedItem = () => {
+    if (!selectedItem) return;
+    if (selectedItem.id === 'phone-stickers' && !selectedPhoneSticker) {
+      setToastMessage(copy.chooseStickerPrompt);
+      return;
+    }
+    addToCart(selectedItem);
+  };
 
   useEffect(() => {
     const storageKey = 'gamingplus-account';
@@ -488,48 +524,27 @@ export default function StorePage() {
   }, [toastMessage]);
 
   const addToCart = (item: StoreItem, quantity = 1) => {
-    const remaining = getRemainingStock(item.id);
-    let didAdd = false;
-
     setCart((prev) => {
       const currentQty = prev[item.id] ?? 0;
-      if (typeof remaining === 'number' && currentQty + quantity > remaining) {
-        return prev;
-      }
-      didAdd = true;
       return {
         ...prev,
         [item.id]: currentQty + quantity,
       };
     });
 
-    setToastMessage(
-      didAdd
-        ? isArabic
-          ? 'تمت إضافة العنصر إلى السلة.'
-          : 'Added to cart.'
-        : copy.stockLimit
-    );
+    setToastMessage(isArabic ? 'تمت إضافة العنصر إلى السلة.' : 'Added to cart.');
   };
 
   const updateQuantity = (itemId: string, nextQuantity: number) => {
-    const remaining = getRemainingStock(itemId);
-    const safeQuantity =
-      typeof remaining === 'number' ? Math.min(nextQuantity, remaining) : nextQuantity;
-
     setCart((prev) => {
       const updated = { ...prev };
-      if (safeQuantity <= 0) {
+      if (nextQuantity <= 0) {
         delete updated[itemId];
       } else {
-        updated[itemId] = safeQuantity;
+        updated[itemId] = nextQuantity;
       }
       return updated;
     });
-
-    if (typeof remaining === 'number' && nextQuantity > remaining) {
-      setToastMessage(copy.stockLimit);
-    }
   };
 
   const handleCheckout = async () => {
@@ -698,11 +713,6 @@ export default function StorePage() {
             <div className="mt-10 grid gap-8 lg:grid-cols-[2.2fr_1fr]">
               <div className="grid gap-4 sm:gap-5 grid-cols-2 sm:grid-cols-2">
                 {storeItems.map((item) => {
-                  const remaining = getRemainingStock(item.id);
-                  const isStockTracked = typeof remaining === 'number';
-                  const isOutOfStock = isStockTracked && remaining <= 0;
-                  const inCart = cart[item.id] ?? 0;
-                  const isMaxedOut = isStockTracked && inCart >= remaining;
                   return (
                     <div
                       key={item.id}
@@ -720,6 +730,11 @@ export default function StorePage() {
                       }`}
                     >
                       <div
+                        className="pointer-events-none absolute right-4 top-3 z-20 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)] backdrop-blur"
+                      >
+                        {pointsFormatter.format(item.points)} {copy.pointsWord}
+                      </div>
+                      <div
                         className={`absolute -inset-px rounded-[28px] bg-gradient-to-br ${item.accent} opacity-70 blur-2xl transition-opacity duration-300 group-hover:opacity-100`}
                         aria-hidden="true"
                       />
@@ -728,18 +743,18 @@ export default function StorePage() {
                         <div className="relative z-10 mt-5 flex-1 rounded-2xl p-4">
                           {item.image ? (
                             <div className="relative h-40 w-full">
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              className={`object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)] ${
-                                item.id === 'notebook'
-                                  ? 'scale-150'
-                                  : item.id === 'mug'
-                                  ? 'scale-150'
-                                  : ''
-                              }`}
-                            />
+                              <Image
+                                src={item.image}
+                                alt={item.name}
+                                fill
+                                className={`object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)] ${
+                                  item.id === 'notebook'
+                                    ? 'scale-150'
+                                    : item.id === 'mug'
+                                    ? 'scale-150'
+                                    : ''
+                                }`}
+                              />
                             </div>
                           ) : (
                             <div className="flex h-40 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 text-lg font-bold text-white/70">
@@ -767,9 +782,12 @@ export default function StorePage() {
                             type="button"
                             onClick={(event) => {
                               event.stopPropagation();
+                              if (item.id === 'phone-stickers') {
+                                setSelectedItem(item);
+                                return;
+                              }
                               addToCart(item);
                             }}
-                            disabled={isOutOfStock || isMaxedOut}
                             className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs uppercase tracking-[0.2em] text-white/80 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {copy.add}
@@ -802,10 +820,6 @@ export default function StorePage() {
                 ) : (
                   <div className="mt-6 space-y-4">
                     {cartLines.map((line) => {
-                      const remaining = getRemainingStock(line.item.id);
-                      const isMaxedOut =
-                        typeof remaining === 'number' && line.quantity >= remaining;
-
                       return (
                         <div
                           key={line.item.id}
@@ -838,7 +852,6 @@ export default function StorePage() {
                                 onClick={() =>
                                   updateQuantity(line.item.id, line.quantity + 1)
                                 }
-                                disabled={isMaxedOut}
                                 className="h-8 w-8 rounded-full border border-white/10 bg-white/10 text-white disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 +
@@ -918,7 +931,49 @@ export default function StorePage() {
                 >
                   ×
                 </button>
-                {selectedItem.image ? (
+                {selectedItem.id === 'phone-stickers' ? (
+                  <div>
+                    <p
+                      className={`mb-3 text-xs uppercase text-white/60 ${
+                        isArabic ? 'tracking-[0.16em]' : 'tracking-[0.3em]'
+                      }`}
+                    >
+                      {copy.chooseSticker}
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {phoneStickerShowcase.map((sticker, index) => {
+                        const isSelected = selectedPhoneSticker === sticker.id;
+                        return (
+                          <button
+                            key={sticker.id}
+                            type="button"
+                            onClick={() => setSelectedPhoneSticker(sticker.id)}
+                            aria-pressed={isSelected}
+                            className={`group relative w-full overflow-hidden rounded-xl border bg-black/20 p-2 transition ${
+                              index === phoneStickerShowcase.length - 1
+                                ? 'col-span-2 h-20 sm:h-24'
+                                : 'h-24 sm:h-28'
+                            } ${
+                              isSelected
+                                ? 'border-[#ec0144]/60 ring-2 ring-[#ec0144]/40'
+                                : 'border-white/10 hover:border-white/30'
+                            }`}
+                          >
+                            <Image
+                              src={sticker.src}
+                              alt={sticker.label}
+                              fill
+                              className="object-contain drop-shadow-[0_18px_35px_rgba(0,0,0,0.65)]"
+                            />
+                            <span className="absolute bottom-2 right-2 rounded-full border border-white/10 bg-black/40 px-2 py-0.5 text-[9px] uppercase tracking-[0.2em] text-white/70">
+                              {sticker.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : selectedItem.image ? (
                   <div className="relative h-64 w-full">
                     <Image
                       src={selectedItem.image}
@@ -954,23 +1009,39 @@ export default function StorePage() {
                   {selectedItem.name}
                 </h2>
                 <p className="mt-4 text-sm text-white/70">{copy.redeemHint}</p>
-                <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-[linear-gradient(135deg,rgba(236,1,68,0.2),rgba(255,255,255,0.08))] px-5 py-2 shadow-[0_16px_40px_-25px_rgba(236,1,68,0.4)]">
-                  <span className="h-2 w-2 rounded-full bg-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.9)]" />
-                  <span
-                    className={`text-xs uppercase text-white/70 ${
-                      isArabic ? 'tracking-[0.16em]' : 'tracking-[0.3em]'
-                    }`}
-                  >
-                    {copy.pointsShort}
-                  </span>
-                  <span className="text-lg font-black text-white">
-                    {pointsFormatter.format(selectedItem.points)}
-                  </span>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  {selectedPhoneStickerOption ? (
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1 text-xs text-white/70">
+                      <span
+                        className={`uppercase text-white/50 ${
+                          isArabic ? 'tracking-[0.16em]' : 'tracking-[0.3em]'
+                        }`}
+                      >
+                        {copy.selectedSticker}
+                      </span>
+                      <span className="text-sm font-semibold text-white">
+                        {selectedPhoneStickerOption.label}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-[linear-gradient(135deg,rgba(236,1,68,0.2),rgba(255,255,255,0.08))] px-5 py-2 shadow-[0_16px_40px_-25px_rgba(236,1,68,0.4)]">
+                    <span className="h-2 w-2 rounded-full bg-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.9)]" />
+                    <span
+                      className={`text-xs uppercase text-white/70 ${
+                        isArabic ? 'tracking-[0.16em]' : 'tracking-[0.3em]'
+                      }`}
+                    >
+                      {copy.pointsShort}
+                    </span>
+                    <span className="text-lg font-black text-white">
+                      {pointsFormatter.format(selectedItem.points)}
+                    </span>
+                  </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => addToCart(selectedItem)}
-                  disabled={selectedOutOfStock}
+                  onClick={handleAddSelectedItem}
+                  disabled={selectedItem.id === 'phone-stickers' && !selectedPhoneSticker}
                   className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#ec0144] via-[#ff1a6b] to-[#cb01b6] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-[0_20px_50px_-25px_rgba(236,1,68,0.7)] transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {copy.addToCart}
