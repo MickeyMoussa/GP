@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useMemo } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 
 type Speaker = {
@@ -15,6 +16,19 @@ type Speaker = {
     | 'research'
     | 'esports';
   image?: string;
+  session?: SpeakerSession | SpeakerSession[];
+};
+
+type SpeakerSession = {
+  time: string;
+  date: { ar: string; en: string };
+  title: { ar: string; en: string };
+  durationMinutes: number;
+  topic: { ar: string; en: string };
+};
+
+type SessionEntry = SpeakerSession & {
+  speakers: Speaker[];
 };
 
 const gameDevSpeakers: Speaker[] = [
@@ -35,6 +49,13 @@ const gameDevSpeakers: Speaker[] = [
     gender: 'man',
     track: 'game-dev',
     image: '/speakers/%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%B9%D9%8A.png',
+    session: {
+      time: '7:40-8:30',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
   },
   {
     name: { ar: 'محمد صالح', en: 'Mohammed Saleh' },
@@ -52,6 +73,29 @@ const gameDevSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'game-dev',
+    session: {
+      time: '7:40-8:30',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
+  },
+  {
+    name: { ar: 'محمد صالح مراد', en: 'Mohammed Saleh Murad' },
+    bio: {
+      ar: ['متحدث في مسار تطوير الألعاب.'],
+      en: ['Game development track speaker.'],
+    },
+    gender: 'man',
+    track: 'game-dev',
+    session: {
+      time: '7:40-8:30',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
   },
   {
     name: { ar: 'نهلة حافظ', en: 'Nahla Hafez' },
@@ -69,6 +113,13 @@ const gameDevSpeakers: Speaker[] = [
     },
     gender: 'woman',
     track: 'game-dev',
+    session: {
+      time: '7:40-8:30',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
   },
   {
     name: { ar: 'أ. عبدالرحمن السلطان', en: 'Abdulrahman Al‑Sultan' },
@@ -78,6 +129,13 @@ const gameDevSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'game-dev',
+    session: {
+      time: '8:20-9:10',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
   },
   {
     name: { ar: 'م. محمد الدريهم', en: 'Mohammed Al‑Duraihem' },
@@ -87,6 +145,13 @@ const gameDevSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'game-dev',
+    session: {
+      time: '8:20-9:10',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
   },
   {
     name: { ar: 'أ. عبدالمحسن الوقداني', en: 'Abdulmohsen Al‑Waqdani' },
@@ -96,6 +161,29 @@ const gameDevSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'game-dev',
+    session: {
+      time: '8:20-9:10',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
+  },
+  {
+    name: { ar: 'شروق', en: 'Shorouq' },
+    bio: {
+      ar: ['متحدثة في مسار تطوير الألعاب.'],
+      en: ['Game development track speaker.'],
+    },
+    gender: 'woman',
+    track: 'game-dev',
+    session: {
+      time: '8:20-9:10',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 50,
+      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
+    },
   },
 ];
 
@@ -117,6 +205,13 @@ const contentSpeakers: Speaker[] = [
     gender: 'man',
     track: 'content',
     image: '/speakers/WAJEH.png',
+    session: {
+      time: '4:50-5:40',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 50,
+      topic: { ar: 'صناعة المحتوى', en: 'Content creation' },
+    },
   },
   {
     name: { ar: 'SOLGR', en: 'SOLGR' },
@@ -135,6 +230,13 @@ const contentSpeakers: Speaker[] = [
     gender: 'man',
     track: 'content',
     image: '/speakers/solger.png',
+    session: {
+      time: '4:50-5:40',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 50,
+      topic: { ar: 'صناعة المحتوى', en: 'Content creation' },
+    },
   },
   {
     name: { ar: 'Rw8aN', en: 'Rw8aN' },
@@ -153,6 +255,13 @@ const contentSpeakers: Speaker[] = [
     gender: 'man',
     track: 'content',
     image: '/speakers/Rw8aN.png',
+    session: {
+      time: '4:50-5:40',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 50,
+      topic: { ar: 'صناعة المحتوى', en: 'Content creation' },
+    },
   },
 ];
 
@@ -176,6 +285,67 @@ const esportsSpeakers: Speaker[] = [
     gender: 'man',
     track: 'esports',
     image: '/speakers/م.فيصل بن حمران.png',
+    session: {
+      time: '6:10-6:40',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+      durationMinutes: 30,
+      topic: { ar: 'ما لا يراه الجمهور', en: 'What the audience does not see' },
+    },
+  },
+  {
+    name: { ar: 'سعود الوهابي', en: 'Saud Al‑Wahabi' },
+    bio: {
+      ar: ['متحدث في مجال الرياضات الإلكترونية.'],
+      en: ['Esports speaker.'],
+    },
+    gender: 'man',
+    track: 'esports',
+    session: {
+      time: '5:10-5:40',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 30,
+      topic: { ar: 'الرياضات الإلكترونية كمهنة', en: 'Esports as a career' },
+    },
+  },
+  {
+    name: { ar: 'عبدالله النصر', en: 'Abdullah Al‑Nassr' },
+    bio: {
+      ar: ['متحدث في قطاع الرياضات الإلكترونية.'],
+      en: ['Esports sector speaker.'],
+    },
+    gender: 'man',
+    track: 'esports',
+    session: {
+      time: '7:00-7:50',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 50,
+      topic: {
+        ar: 'تكامل الأدوار بين الاتحاد والأندية لبناء مستقبل الرياضات الإلكترونية',
+        en: 'Role integration between the federation and clubs to build the future of esports',
+      },
+    },
+  },
+  {
+    name: { ar: 'ماجد الدرع', en: 'Majed Al‑Dera' },
+    bio: {
+      ar: ['متحدث في قطاع الرياضات الإلكترونية.'],
+      en: ['Esports sector speaker.'],
+    },
+    gender: 'man',
+    track: 'esports',
+    session: {
+      time: '7:00-7:50',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 50,
+      topic: {
+        ar: 'تكامل الأدوار بين الاتحاد والأندية لبناء مستقبل الرياضات الإلكترونية',
+        en: 'Role integration between the federation and clubs to build the future of esports',
+      },
+    },
   },
   {
     name: { ar: 'عبدالعزيز المهنا', en: 'Abdulaziz Al‑Mihna' },
@@ -194,6 +364,13 @@ const esportsSpeakers: Speaker[] = [
     gender: 'man',
     track: 'esports',
     image: '/speakers/عبدالعزيز المهنا.png',
+    session: {
+      time: '4:00-4:50',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الأولى', en: 'Panel Session 1' },
+      durationMinutes: 50,
+      topic: { ar: 'الرياضات الإلكترونية', en: 'Esports' },
+    },
   },
   {
     name: { ar: 'أحمد صالح', en: 'Ahmed Saleh' },
@@ -212,6 +389,13 @@ const esportsSpeakers: Speaker[] = [
     gender: 'man',
     track: 'esports',
     image: '/speakers/أحمد صالح .png',
+    session: {
+      time: '4:00-4:50',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الأولى', en: 'Panel Session 1' },
+      durationMinutes: 50,
+      topic: { ar: 'الرياضات الإلكترونية', en: 'Esports' },
+    },
   },
   {
     name: { ar: 'محمد الطراح', en: 'Mohammed Al‑Tarrah' },
@@ -230,6 +414,13 @@ const esportsSpeakers: Speaker[] = [
     gender: 'man',
     track: 'esports',
     image: '/speakers/محمد الطراح.PNG',
+    session: {
+      time: '4:00-4:50',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الأولى', en: 'Panel Session 1' },
+      durationMinutes: 50,
+      topic: { ar: 'الرياضات الإلكترونية', en: 'Esports' },
+    },
   },
 ];
 
@@ -250,6 +441,29 @@ const entrepreneurshipSpeakers: Speaker[] = [
     },
     gender: 'woman',
     track: 'entrepreneurship',
+    session: {
+      time: '5:50-6:20',
+      date: { ar: 'الأربعاء ٢٨-١-٢٠٢٦', en: 'Wednesday 28-01-2026' },
+      title: { ar: 'الجلسة الحوارية الأولى', en: 'Panel Session 1' },
+      durationMinutes: 30,
+      topic: { ar: 'دعم ريادة الأعمال', en: 'Supporting Entrepreneurship' },
+    },
+  },
+  {
+    name: { ar: 'Ram Krishnan', en: 'Ram Krishnan' },
+    bio: {
+      ar: ['متحدث في الجلسات الحوارية لتقنيات الألعاب.'],
+      en: ['Panel speaker on gaming technology.'],
+    },
+    gender: 'man',
+    track: 'entrepreneurship',
+    session: {
+      time: '6:20-6:50',
+      date: { ar: 'الأربعاء ٢٨-١-٢٠٢٦', en: 'Wednesday 28-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 30,
+      topic: { ar: 'مستقبل تقنيات الألعاب', en: 'The Future of Gaming Technology' },
+    },
   },
   {
     name: { ar: 'محمد الشيخ', en: 'Mohammed Al‑Sheikh' },
@@ -259,6 +473,16 @@ const entrepreneurshipSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'entrepreneurship',
+    session: {
+      time: '4:00-5:00',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية الأولى', en: 'Panel Session 1' },
+      durationMinutes: 60,
+      topic: {
+        ar: 'GOOD GAMES ENTERTAIN - GREAT GAMES MONETIZE',
+        en: 'GOOD GAMES ENTERTAIN - GREAT GAMES MONETIZE',
+      },
+    },
   },
   {
     name: { ar: 'محمد البسيمي', en: 'Mohammed Al‑Busaimi' },
@@ -277,6 +501,13 @@ const entrepreneurshipSpeakers: Speaker[] = [
     gender: 'man',
     track: 'entrepreneurship',
     image: '/speakers/محمد البسيمي.png',
+    session: {
+      time: '7:20-7:50',
+      date: { ar: 'الأربعاء ٢٨-١-٢٠٢٦', en: 'Wednesday 28-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+      durationMinutes: 30,
+      topic: { ar: 'تجربة ريادية من الشغف إلى السوق', en: 'An Entrepreneurial Journey: From Passion to Market' },
+    },
   },
   {
     name: { ar: 'مصعب المالكي', en: 'Musab Al‑Malki' },
@@ -295,6 +526,13 @@ const entrepreneurshipSpeakers: Speaker[] = [
     gender: 'man',
     track: 'entrepreneurship',
     image: '/speakers/مصعب المالكي.png',
+    session: {
+      time: '7:15-8:15',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 60,
+      topic: { ar: 'ريادة الأعمال', en: 'Entrepreneurship' },
+    },
   },
   {
     name: { ar: 'عبدالله الغامدي', en: 'Abdullah Al‑Ghamdi' },
@@ -312,6 +550,13 @@ const entrepreneurshipSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'entrepreneurship',
+    session: {
+      time: '7:15-8:15',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 60,
+      topic: { ar: 'ريادة الأعمال', en: 'Entrepreneurship' },
+    },
   },
   {
     name: { ar: 'د. هبة عطية', en: 'Dr. Heba Atiyah' },
@@ -329,6 +574,30 @@ const entrepreneurshipSpeakers: Speaker[] = [
     },
     gender: 'woman',
     track: 'entrepreneurship',
+    session: {
+      time: '7:15-8:15',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 60,
+      topic: { ar: 'ريادة الأعمال', en: 'Entrepreneurship' },
+    },
+  },
+  {
+    name: { ar: 'أنس السهلي', en: 'Anas Al‑Sahli' },
+    bio: {
+      ar: ['متحدث في مسار ريادة الأعمال.'],
+      en: ['Entrepreneurship track speaker.'],
+    },
+    gender: 'man',
+    track: 'entrepreneurship',
+    image: '/speakers/انس السهلي.png',
+    session: {
+      time: '7:15-8:15',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثانية', en: 'Panel Session 2' },
+      durationMinutes: 60,
+      topic: { ar: 'ريادة الأعمال', en: 'Entrepreneurship' },
+    },
   },
   {
     name: { ar: 'ماجد البهيتي', en: 'Majed Al‑Buhaiti' },
@@ -346,6 +615,13 @@ const entrepreneurshipSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'entrepreneurship',
+    session: {
+      time: '7:10-7:40',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
+      durationMinutes: 30,
+      topic: { ar: 'ريادة الأعمال', en: 'Entrepreneurship' },
+    },
   },
   {
     name: { ar: 'Riley Russell', en: 'Riley Russell' },
@@ -364,21 +640,13 @@ const entrepreneurshipSpeakers: Speaker[] = [
     gender: 'man',
     track: 'entrepreneurship',
     image: '/speakers/Riley Russell.png',
-  },
-  {
-    name: { ar: 'Dan Figueroa', en: 'Dan Figueroa' },
-    bio: {
-      ar: [
-        'محامٍ في شركة سوني (Sony).',
-        'يركز على الجوانب القانونية والتعاقدية في قطاع الترفيه الرقمي.',
-      ],
-      en: [
-        'Lawyer at Sony.',
-        'Focuses on legal and contractual matters in digital entertainment.',
-      ],
+    session: {
+      time: '9:00-10:20',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية السادسة', en: 'Panel Session 6' },
+      durationMinutes: 80,
+      topic: { ar: 'The business of games 101', en: 'The business of games 101' },
     },
-    gender: 'man',
-    track: 'entrepreneurship',
   },
   {
     name: { ar: 'Ed Annunziata', en: 'Ed Annunziata' },
@@ -396,6 +664,13 @@ const entrepreneurshipSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'entrepreneurship',
+    session: {
+      time: '9:00-10:20',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية السادسة', en: 'Panel Session 6' },
+      durationMinutes: 80,
+      topic: { ar: 'The business of games 101', en: 'The business of games 101' },
+    },
   },
 ];
 
@@ -417,6 +692,13 @@ const researchSpeakers: Speaker[] = [
     gender: 'woman',
     track: 'research',
     image: '/speakers/Dr Areej Alwabil.png',
+    session: {
+      time: '6:15-7:15',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الأولى', en: 'Panel Session 1' },
+      durationMinutes: 60,
+      topic: { ar: 'البحث والابتكار', en: 'Research & innovation' },
+    },
   },
   {
     name: { ar: 'د. سلطان', en: 'Dr. Sultan' },
@@ -434,6 +716,29 @@ const researchSpeakers: Speaker[] = [
     },
     gender: 'man',
     track: 'research',
+    session: {
+      time: '7:20-8:20',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+      durationMinutes: 60,
+      topic: { ar: 'البحث والابتكار', en: 'Research & innovation' },
+    },
+  },
+  {
+    name: { ar: 'م. محمد الحضراوي', en: 'Eng. Mohammed Al‑Hadrawi' },
+    bio: {
+      ar: ['متحدث في مسار البحث والابتكار.'],
+      en: ['Research & innovation track speaker.'],
+    },
+    gender: 'man',
+    track: 'research',
+    session: {
+      time: '7:20-8:20',
+      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+      durationMinutes: 60,
+      topic: { ar: 'البحث والابتكار', en: 'Research & innovation' },
+    },
   },
 ];
 
@@ -455,6 +760,22 @@ const heritageSpeakers: Speaker[] = [
     gender: 'woman',
     track: 'heritage',
     image: '/speakers/%D8%AF%D9%83%D8%AA%D9%88%D8%B1%D8%A9%20%D8%A7%D9%85%D9%84%20%D8%A7%D9%84%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AC%D8%A8%D8%A7%D8%B1.png',
+    session: [
+      {
+        time: '8:00-8:50',
+        date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+        title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
+        durationMinutes: 50,
+        topic: { ar: 'من التراث إلى الشاشة', en: 'From heritage to the screen' },
+      },
+      {
+        time: '7:20-8:20',
+        date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
+        title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+        durationMinutes: 60,
+        topic: { ar: 'البحث والابتكار', en: 'Research & innovation' },
+      },
+    ],
   },
   {
     name: { ar: 'أروى الساعاتي', en: 'Arwa Al‑Saati' },
@@ -473,6 +794,13 @@ const heritageSpeakers: Speaker[] = [
     gender: 'woman',
     track: 'heritage',
     image: '/speakers/%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D8%B1%D9%88%D9%89%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A7%D8%AA%D9%8A.png',
+    session: {
+      time: '6:00-6:50',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+      durationMinutes: 50,
+      topic: { ar: 'التقنيات الإبداعية والتراث', en: 'Creative technology & heritage' },
+    },
   },
   {
     name: { ar: 'دكتوره حنان مكي', en: 'Dr. Hanan Makki' },
@@ -497,6 +825,13 @@ const heritageSpeakers: Speaker[] = [
     gender: 'woman',
     track: 'heritage',
     image: '/speakers/%D8%AD%D9%86%D8%A7%D9%86-%D9%85%D9%83%D9%8A.png',
+    session: {
+      time: '8:00-8:50',
+      date: { ar: 'الخميس ٢٩-١-٢٠٢٦', en: 'Thursday 29-01-2026' },
+      title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
+      durationMinutes: 50,
+      topic: { ar: 'من التراث إلى الشاشة', en: 'From heritage to the screen' },
+    },
   },
   {
     name: { ar: 'د. علي الشمري', en: 'Dr. Ali Al‑Shammari' },
@@ -517,6 +852,13 @@ const heritageSpeakers: Speaker[] = [
     gender: 'man',
     track: 'heritage',
     image: '/speakers/%D8%AF.%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D9%85%D8%B1%D9%8A.png',
+    session: {
+      time: '6:00-6:50',
+      date: { ar: 'الجمعة ٣٠-١-٢٠٢٦', en: 'Friday 30-01-2026' },
+      title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
+      durationMinutes: 50,
+      topic: { ar: 'التقنيات الإبداعية والتراث', en: 'Creative technology & heritage' },
+    },
   },
 ];
 
@@ -564,6 +906,51 @@ const trackConfig = {
   },
 } as const;
 
+const sessionDateOrder = [
+  {
+    en: 'Wednesday 28-01-2026',
+    ar: 'الأربعاء ٢٨-١-٢٠٢٦',
+    labelEn: 'Wednesday, January 28',
+    labelAr: 'الأربعاء ٢٨ يناير',
+  },
+  {
+    en: 'Thursday 29-01-2026',
+    ar: 'الخميس ٢٩-١-٢٠٢٦',
+    labelEn: 'Thursday, January 29',
+    labelAr: 'الخميس ٢٩ يناير',
+  },
+  {
+    en: 'Friday 30-01-2026',
+    ar: 'الجمعة ٣٠-١-٢٠٢٦',
+    labelEn: 'Friday, January 30',
+    labelAr: 'الجمعة ٣٠ يناير',
+  },
+  {
+    en: 'Saturday 31-01-2026',
+    ar: 'السبت ٣١-١-٢٠٢٦',
+    labelEn: 'Saturday, January 31',
+    labelAr: 'السبت ٣١ يناير',
+  },
+];
+
+const parseStartMinutes = (time: string) => {
+  const normalized = time.replace(/\s+/g, '').replace(/;/g, ':');
+  const [start] = normalized.split('-');
+  if (!start) return Number.POSITIVE_INFINITY;
+  const [hours, minutes] = start.split(':');
+  const h = Number(hours);
+  const m = Number(minutes ?? 0);
+  if (Number.isNaN(h) || Number.isNaN(m)) return Number.POSITIVE_INFINITY;
+  return h * 60 + m;
+};
+
+const getDateLabel = (date: { ar: string; en: string }, isArabic: boolean) => {
+  const match = sessionDateOrder.find((item) => item.en === date.en);
+  if (match) return isArabic ? match.labelAr : match.labelEn;
+  const fallback = isArabic ? date.ar : date.en;
+  return fallback.replace('٢٠٢٦', '').replace('2026', '').replace(/\s{2,}/g, ' ').trim();
+};
+
 type SpeakerPosterProps = {
   speaker: Speaker;
   index: number;
@@ -576,11 +963,21 @@ const SpeakerPoster = ({ speaker, index, isArabic }: SpeakerPosterProps) => {
   const track = trackConfig[speaker.track];
   const trackLabel = isArabic ? track.labelAr : track.labelEn;
   const bioLabel = isArabic ? 'نبذة عن المتحدث' : 'Speaker Bio';
+  const sessionLabel = isArabic ? 'جلسة المتحدث' : 'Speaker Session';
+  const dateLabel = isArabic ? 'التاريخ' : 'Date';
+  const timeLabel = isArabic ? 'الوقت' : 'Time';
+  const durationLabel = isArabic ? 'المدة' : 'Duration';
+  const topicLabel = isArabic ? 'الموضوع' : 'Topic';
   const isReversed = index % 2 === 1;
   const imageSrc = speaker.image ?? mockups[speaker.gender];
   const bioLabelClass = isArabic
     ? 'text-xs font-semibold text-white/70'
     : 'text-xs uppercase tracking-[0.3em] text-white/50';
+  const sessions = speaker.session
+    ? Array.isArray(speaker.session)
+      ? speaker.session
+      : [speaker.session]
+    : [];
 
   return (
     <div
@@ -658,6 +1055,42 @@ const SpeakerPoster = ({ speaker, index, isArabic }: SpeakerPosterProps) => {
               </li>
             ))}
           </ul>
+          {sessions.length > 0
+            ? sessions.map((session, sessionIndex) => (
+                <div
+                  key={`${session.date.en}-${session.time}-${sessionIndex}`}
+                  className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                      style={{ backgroundColor: track.pillBg, color: track.colorHex }}
+                    >
+                      {sessionLabel}
+                    </span>
+                    <span className={bioLabelClass}>{session.title[isArabic ? 'ar' : 'en']}</span>
+                  </div>
+                  <div className={`mt-3 space-y-1 text-sm text-white/80 ${isArabic ? 'font-mokhtar' : 'font-sinter'}`}>
+                    <p>
+                      {dateLabel}: <span className="text-white">{getDateLabel(session.date, isArabic)}</span>
+                    </p>
+                    <p>
+                      {timeLabel}: <span className="text-white">{session.time}</span>
+                    </p>
+                    <p>
+                      {durationLabel}:{' '}
+                      <span className="text-white">
+                        {isArabic ? `${session.durationMinutes} دقيقة` : `${session.durationMinutes} minutes`}
+                      </span>
+                    </p>
+                    <p>
+                      {topicLabel}:{' '}
+                      <span className="text-white">{session.topic[isArabic ? 'ar' : 'en']}</span>
+                    </p>
+                  </div>
+                </div>
+              ))
+            : null}
         </div>
       </div>
     </div>
@@ -671,12 +1104,78 @@ export default function Speakers() {
   const subtitle = isArabic
     ? 'تعرف على نخبة من المتحدثين في المسارات المختلفة.'
     : 'Meet the featured speakers across the tracks.';
-  const gameDevTitle = isArabic ? 'مسار تطوير الألعاب' : 'Game Dev Track';
-  const contentTitle = isArabic ? 'مسار صناعة المحتوى' : 'Content Creation Track';
-  const esportsTitle = isArabic ? 'مسار الرياضات الإلكترونية' : 'Esports Track';
-  const entrepreneurshipTitle = isArabic ? 'مسار ريادة الأعمال' : 'Entrepreneurship Track';
-  const researchTitle = isArabic ? 'مسار البحث والابتكار' : 'Research & Innovation Track';
-  const heritageTitle = isArabic ? 'مسار التراث' : 'Heritage Track';
+
+  const { sessionsByDate, speakersWithoutSession } = useMemo(() => {
+    const speakers = [
+      ...gameDevSpeakers,
+      ...contentSpeakers,
+      ...esportsSpeakers,
+      ...entrepreneurshipSpeakers,
+      ...researchSpeakers,
+      ...heritageSpeakers,
+    ];
+
+    const sessionMap = new Map<string, SessionEntry>();
+    const withoutSession: Speaker[] = [];
+
+    speakers.forEach((speaker) => {
+      const sessions = speaker.session
+        ? Array.isArray(speaker.session)
+          ? speaker.session
+          : [speaker.session]
+        : [];
+
+      if (sessions.length === 0) {
+        withoutSession.push(speaker);
+        return;
+      }
+
+      sessions.forEach((session) => {
+        const key = `${session.date.en}|${session.time}|${session.title.en}|${session.topic.en}`;
+        const existing = sessionMap.get(key);
+        if (existing) {
+          existing.speakers.push(speaker);
+        } else {
+          sessionMap.set(key, { ...session, speakers: [speaker] });
+        }
+      });
+    });
+
+    const sessions = Array.from(sessionMap.values()).sort((a, b) => {
+      const dateIndexA = sessionDateOrder.findIndex((item) => item.en === a.date.en);
+      const dateIndexB = sessionDateOrder.findIndex((item) => item.en === b.date.en);
+      if (dateIndexA !== dateIndexB) {
+        return (dateIndexA === -1 ? 999 : dateIndexA) - (dateIndexB === -1 ? 999 : dateIndexB);
+      }
+      return parseStartMinutes(a.time) - parseStartMinutes(b.time);
+    });
+
+    const grouped = sessionDateOrder
+      .map((date) => ({
+        date,
+        sessions: sessions.filter((session) => session.date.en === date.en),
+      }))
+      .filter((group) => group.sessions.length > 0);
+
+    const knownDates = new Set(sessionDateOrder.map((item) => item.en));
+    const remainingSessions = sessions.filter((session) => !knownDates.has(session.date.en));
+    if (remainingSessions.length > 0) {
+      const remainingMap = new Map<string, SessionEntry[]>();
+      remainingSessions.forEach((session) => {
+        const bucket = remainingMap.get(session.date.en) ?? [];
+        bucket.push(session);
+        remainingMap.set(session.date.en, bucket);
+      });
+      remainingMap.forEach((entries, dateEn) => {
+        grouped.push({
+          date: { en: dateEn, ar: dateEn },
+          sessions: entries.sort((a, b) => parseStartMinutes(a.time) - parseStartMinutes(b.time)),
+        });
+      });
+    }
+
+    return { sessionsByDate: grouped, speakersWithoutSession: withoutSession };
+  }, []);
 
   return (
     <section className="relative overflow-hidden py-24">
@@ -696,71 +1195,45 @@ export default function Speakers() {
         </div>
 
         <div className="space-y-12">
-          <div>
-            <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-              {gameDevTitle}
-            </h3>
-            <div className="mt-6 space-y-10">
-              {gameDevSpeakers.map((speaker, index) => (
-                <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
-              ))}
+          {sessionsByDate.map((group) => {
+            let dayIndex = 0;
+            return (
+              <div key={group.date.en}>
+              <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                {getDateLabel(group.date, isArabic)}
+              </h3>
+              <div className="mt-6 space-y-10">
+                {group.sessions.flatMap((session) =>
+                  session.speakers.map((speaker) => {
+                    const currentIndex = dayIndex;
+                    dayIndex += 1;
+                    return (
+                      <SpeakerPoster
+                        key={`${speaker.name.en}-${session.date.en}-${session.time}`}
+                        speaker={{ ...speaker, session }}
+                        index={currentIndex}
+                        isArabic={isArabic}
+                      />
+                    );
+                  })
+                )}
+              </div>
             </div>
-          </div>
+            );
+          })}
 
-          <div className="pt-6">
-            <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-              {contentTitle}
-            </h3>
-            <div className="mt-6 space-y-10">
-              {contentSpeakers.map((speaker, index) => (
-                <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
-              ))}
+          {speakersWithoutSession.length > 0 ? (
+            <div className="pt-6">
+              <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+                {isArabic ? 'متحدثون إضافيون' : 'Additional speakers'}
+              </h3>
+              <div className="mt-6 space-y-10">
+                {speakersWithoutSession.map((speaker, index) => (
+                  <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
+                ))}
+              </div>
             </div>
-          </div>
-
-          <div className="pt-6">
-            <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-              {esportsTitle}
-            </h3>
-            <div className="mt-6 space-y-10">
-              {esportsSpeakers.map((speaker, index) => (
-                <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-6">
-            <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-              {entrepreneurshipTitle}
-            </h3>
-            <div className="mt-6 space-y-10">
-              {entrepreneurshipSpeakers.map((speaker, index) => (
-                <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-6">
-            <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-              {researchTitle}
-            </h3>
-            <div className="mt-6 space-y-10">
-              {researchSpeakers.map((speaker, index) => (
-                <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-6">
-            <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-              {heritageTitle}
-            </h3>
-            <div className="mt-6 space-y-10">
-              {heritageSpeakers.map((speaker, index) => (
-                <SpeakerPoster key={speaker.name.en} speaker={speaker} index={index} isArabic={isArabic} />
-              ))}
-            </div>
-          </div>
+          ) : null}
         </div>
       </div>
     </section>
