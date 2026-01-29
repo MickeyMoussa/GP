@@ -53,7 +53,7 @@ export default function Footer() {
   return (
     <footer 
       id="contact" 
-      className="py-16 relative"
+      className="py-16 relative bg-transparent"
     >
       
       <div className="pt-16 mt-[-4rem] invisible"></div>

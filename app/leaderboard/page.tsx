@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import { supabase } from '@/lib/supabase';
 import { useTranslation } from '@/hooks/useLanguage';
@@ -311,6 +312,7 @@ export default function Leaderboard() {
   const topThree = useMemo(() => topRows.slice(0, 3), [topRows]);
 
   const topLabel = isArabic ? `أفضل ${limit}` : `Top ${limit}`;
+  const tasksLabel = isArabic ? 'المهام' : 'Quests';
   const refreshCountdown = () => {
     const totalSeconds = Math.max(Math.ceil(refreshInMs / 1000), 0);
     const minutes = Math.floor(totalSeconds / 60);
@@ -484,6 +486,12 @@ export default function Leaderboard() {
                 </p>
               </div>
               <div className="flex flex-nowrap items-center gap-2">
+                <Link
+                  href="/quests"
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-white/15 bg-white/5 px-4 text-[10px] uppercase tracking-[0.18em] text-white/70 shadow-[0_0_18px_rgba(236,1,68,0.18)] transition hover:border-white/30 hover:text-white sm:text-xs sm:tracking-[0.25em]"
+                >
+                  {tasksLabel}
+                </Link>
                 <span className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-[10px] uppercase tracking-[0.18em] text-white/60 shadow-[0_0_18px_rgba(236,1,68,0.15)] sm:px-4 sm:text-xs sm:tracking-[0.25em]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.9)]" />
                   Refresh in {refreshCountdown()}

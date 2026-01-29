@@ -42,9 +42,7 @@ const STOCK_LIMITS: Record<string, number> = {
   notebook: 700,
   'phone-stickers': 1000,
   'sticker-pack-1': 3000,
-  pens: 1500,
   cap: 350,
-  mug: 800,
   'i5-stickers': 3000,
   totebag: 2000,
   brooch: 4000,
@@ -73,25 +71,11 @@ const storeItems: StoreItem[] = [
     accent: 'from-[#f5c76a]/22 via-[#ff9f1c]/16 to-transparent',
   },
   {
-    id: 'pens',
-    name: 'Pens',
-    points: 1500,
-    image: '/store_items/pen.png',
-    accent: 'from-[#f5c76a]/22 via-[#ff9f1c]/16 to-transparent',
-  },
-  {
     id: 'cap',
     name: 'Cap',
     points: 350,
     image: '/store_items/cap.png',
     accent: 'from-[#36f4c5]/18 via-[#1fb6ff]/12 to-transparent',
-  },
-  {
-    id: 'mug',
-    name: 'Mug',
-    points: 800,
-    image: '/store_items/mugv2.png',
-    accent: 'from-[#ec0144]/22 via-[#ff1a6b]/12 to-transparent',
   },
   {
     id: 'i5-stickers',
@@ -741,27 +725,21 @@ export default function StorePage() {
                       />
                       <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_20px_55px_-35px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-1">
                         <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.12),transparent_35%,transparent_60%,rgba(255,255,255,0.06))] opacity-60" />
-                        <div className="relative z-10 flex items-center justify-between gap-3">
-                          <span
-                            className={`inline-flex items-center rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[10px] uppercase text-white/70 ${
-                              isArabic ? 'tracking-[0.16em]' : 'tracking-[0.28em]'
-                            }`}
-                          >
-                            {copy.item}
-                          </span>
-                          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-                            {pointsFormatter.format(item.points)} {copy.pointsWord}
-                          </span>
-                        </div>
                         <div className="relative z-10 mt-5 flex-1 rounded-2xl p-4">
                           {item.image ? (
                             <div className="relative h-40 w-full">
-                              <Image
-                                src={item.image}
-                                alt={item.name}
-                                fill
-                                className="object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
-                              />
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              className={`object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)] ${
+                                item.id === 'notebook'
+                                  ? 'scale-150'
+                                  : item.id === 'mug'
+                                  ? 'scale-150'
+                                  : ''
+                              }`}
+                            />
                             </div>
                           ) : (
                             <div className="flex h-40 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 text-lg font-bold text-white/70">
@@ -946,7 +924,13 @@ export default function StorePage() {
                       src={selectedItem.image}
                       alt={selectedItem.name}
                       fill
-                      className="object-contain drop-shadow-[0_25px_55px_rgba(0,0,0,0.8)]"
+                      className={`object-contain drop-shadow-[0_25px_55px_rgba(0,0,0,0.8)] ${
+                        selectedItem.id === 'notebook'
+                          ? 'scale-150'
+                          : selectedItem.id === 'mug'
+                          ? 'scale-150'
+                          : ''
+                      }`}
                     />
                   </div>
                 ) : (

@@ -22,6 +22,7 @@ export const useNavigation = () => {
   const navLinks = useMemo(
     () => [
       { title: t('nav.home') || 'Home', href: "/", id: "hero" },
+      { title: t('nav.quests') || 'Quests', href: "/quests", id: "quests" },
       { title: t('nav.leaderboard') || 'Leaderboard', href: "/leaderboard", id: "leaderboard" },
       { title: t('nav.store') || 'Store', href: "/store", id: "store" },
       { title: t('nav.info') || 'Info', href: "/info", id: "info" },

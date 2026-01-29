@@ -7,10 +7,9 @@ import { useRouter } from 'next/navigation';
 
 import Header from './Header';
 import Hero from './Hero';
-import FlipCountdown from './FlipCountdown';
 import DeferredRender from './DeferredRender';
 import RegistrationOptions from './RegistrationOptions';
-import { useTranslation, translations } from '../hooks/useLanguage';
+import { useTranslation } from '../hooks/useLanguage';
 
 const SavvyMasterclass = dynamic(() => import('./SavvyMasterclass'), {
   loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
@@ -56,36 +55,6 @@ export default function LandingPageClient() {
             <Hero />
           </section>
 
-          {/* Countdown between Hero and About */}
-          <section
-            id="event-countdown"
-            className={`w-full py-14 px-4 flex flex-col items-center min-h-[400px] ${fontClass}`}
-            aria-label="Countdown"
-            translate="no"
-          >
-            <h2 className="text-3xl md:text-4xl font-extrabold mb-8 gradient-title">
-              {t('countdown.title')}
-            </h2>
-
-            <FlipCountdown
-              size="sm"
-              lang={language}
-              target={new Date('2026-01-28T16:00:00+03:00')}
-              labels={{
-                ar: {
-                  days: translations['countdown.days'].ar,
-                  hours: translations['countdown.hours'].ar,
-                  minutes: translations['countdown.mins'].ar,
-                },
-                en: {
-                  days: translations['countdown.days'].en,
-                  hours: translations['countdown.hours'].en,
-                  minutes: translations['countdown.mins'].en,
-                },
-              }}
-            />
-          </section>
-
           <section
             id="savvy-masterclass"
             className="w-full pt-16 px-4 sm:px-8 lg:px-16"
@@ -96,10 +65,8 @@ export default function LandingPageClient() {
               <div className="max-w-5xl mx-auto relative">
                 <div className="relative">
                   <div className="absolute -inset-12 bg-gradient-to-r from-[#ec0144]/30 via-[#cb01b6]/30 to-[#ec0144]/30 rounded-full blur-[120px] opacity-80" />
-                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a0a12]/98 via-[#0d0508]/98 to-black/98 border border-white/12 shadow-2xl">
-                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#ec0144]/50 via-transparent to-[#cb01b6]/30 opacity-40 blur-xl" />
-                    <div className="absolute inset-[1px] rounded-3xl bg-gradient-to-br from-[#1a0a12] via-[#0d0508] to-black" />
-                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_15%_20%,rgba(236,1,68,0.25),transparent_40%),radial-gradient(circle_at_85%_15%,rgba(203,1,182,0.2),transparent_35%)]" />
+                  <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_18%_22%,rgba(236,1,68,0.18),transparent_55%)]" />
                     
                     <div className="relative z-10 px-6 py-8 sm:px-10 sm:py-10 md:px-12 md:py-12">
                       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-[#ec0144]/60 to-transparent" />

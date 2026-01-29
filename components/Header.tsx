@@ -15,7 +15,7 @@ import type { Member } from '@/lib/supabase';
 import RegistrationOptions from './RegistrationOptions'; 
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
-const SHOW_QUESTS = true;
+const SHOW_QUESTS = false;
 
 type GamerTypeResult = { gamerType: string | null; gamerCode: string | null };
 type LanguageKey = 'ar' | 'en';
@@ -37,8 +37,10 @@ type FriendProfile = {
 type QuestRow = {
   quest_id: number;
   quest_name: string;
+  quest_name_ar?: string | null;
   quest_points: number;
   quest_description: string | null;
+  quest_description_ar?: string | null;
   repeat_limit: number | null;
   is_special: boolean;
   zone_id: number | null;
@@ -281,6 +283,7 @@ const Logo = () => (
 
 export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const { language } = useLanguage();
+  const isArabic = language === 'ar';
   const [isOpen, setIsOpen] = useState(false);
   const [isQuickQrOpen, setIsQuickQrOpen] = useState(false);
   const [view, setView] = useState<'sign-in' | 'create' | 'profile'>('sign-in');
@@ -360,6 +363,10 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const [questsStatus, setQuestsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [questsError, setQuestsError] = useState('');
   const [questTrackingNote, setQuestTrackingNote] = useState('');
+  const [isNameEditing, setIsNameEditing] = useState(false);
+  const [nameInput, setNameInput] = useState('');
+  const [nameStatus, setNameStatus] = useState<'idle' | 'saving' | 'error'>('idle');
+  const [nameError, setNameError] = useState('');
   const [currentPoints, setCurrentPoints] = useState<number | null>(null);
   const [pointsStatus, setPointsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [pointsError, setPointsError] = useState('');
@@ -406,6 +413,13 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const ageLabel = language === 'ar' ? 'العمر' : 'Age';
   const studyLabel = language === 'ar' ? 'الدراسة' : 'Study';
   const fullNameLabel = language === 'ar' ? 'الاسم الكامل' : 'Full name';
+  const editNameLabel = language === 'ar' ? 'تعديل الاسم' : 'Edit name';
+  const saveNameLabel = language === 'ar' ? 'حفظ' : 'Save';
+  const cancelNameLabel = language === 'ar' ? 'إلغاء' : 'Cancel';
+  const nameRequiredLabel =
+    language === 'ar' ? 'الاسم مطلوب.' : 'Name is required.';
+  const nameUpdateErrorLabel =
+    language === 'ar' ? 'تعذر تحديث الاسم.' : 'Could not update name.';
   const gamerTypeLabel = language === 'ar' ? 'نوع اللاعب' : 'Gamer type';
   const typeDetailsLabel = language === 'ar' ? 'وصف النوع' : 'Type description';
   const checkGamerTypeLabel =
@@ -419,6 +433,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
   const gamerTypeResultAction = language === 'ar' ? 'عرض النتيجة' : 'View result';
   const qrLabel = language === 'ar' ? 'رمز QR' : 'QR code';
   const qrHint = language === 'ar' ? 'استخدمه عند الدخول للفعالية.' : 'Use it for event check-in.';
+  const qrIdLabel = language === 'ar' ? 'رقم الزائر' : 'Visitor number';
   const qrButtonLabel = language === 'ar' ? 'إنشاء رمز QR' : 'Generate your QR code';
   const qrLoadingLabel = language === 'ar' ? 'جارٍ الإنشاء...' : 'Generating...';
   const qrErrorLabel =
@@ -826,6 +841,65 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
     }
   }, []);
 
+  const startNameEdit = useCallback(() => {
+    setNameInput(profile?.fullName ?? '');
+    setNameError('');
+    setNameStatus('idle');
+    setIsNameEditing(true);
+  }, [profile?.fullName]);
+
+  const cancelNameEdit = useCallback(() => {
+    setIsNameEditing(false);
+    setNameError('');
+    setNameStatus('idle');
+  }, []);
+
+  const saveNameEdit = useCallback(
+    async (event?: FormEvent<HTMLFormElement>) => {
+      if (event) event.preventDefault();
+      if (!profile?.email) return;
+      const trimmed = nameInput.trim();
+      if (!trimmed) {
+        setNameError(nameRequiredLabel);
+        setNameStatus('error');
+        return;
+      }
+
+      const parts = trimmed.split(/\s+/);
+      const firstName = parts.shift() ?? '';
+      const lastName = parts.join(' ').trim();
+      setNameStatus('saving');
+      setNameError('');
+
+      try {
+        const supabase = await getSupabaseClient();
+        const { error } = await supabase
+          .from('visitors')
+          .update({ first_name: firstName, last_name: lastName })
+          .eq('email', profile.email);
+
+        if (error) {
+          console.error('Failed to update name', error);
+          setNameStatus('error');
+          setNameError(nameUpdateErrorLabel);
+          return;
+        }
+
+        setProfile((current) => {
+          if (!current) return current;
+          return { ...current, fullName: trimmed };
+        });
+        setIsNameEditing(false);
+        setNameStatus('idle');
+      } catch (error) {
+        console.error('Failed to update name', error);
+        setNameStatus('error');
+        setNameError(nameUpdateErrorLabel);
+      }
+    },
+    [nameInput, nameRequiredLabel, nameUpdateErrorLabel, profile?.email]
+  );
+
   const fetchMemberBadge = useCallback(async (email: string): Promise<MemberBadge | null> => {
     try {
       const response = await fetch(`/api/members?email=${encodeURIComponent(email)}`, {
@@ -1048,7 +1122,9 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
       const supabase = await getSupabaseClient();
       const { data: questsData, error: questsFetchError } = await supabase
         .from('quests')
-        .select('quest_id,quest_name,quest_points,quest_description,repeat_limit,is_special,zone_id')
+        .select(
+          'quest_id,quest_name,quest_name_ar,quest_points,quest_description,quest_description_ar,repeat_limit,is_special,zone_id'
+        )
         .order('quest_id', { ascending: true });
 
       if (questsFetchError) {
@@ -2643,10 +2719,60 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                             </div>
                           ) : null}
                           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                            <p className="text-xs text-white/60">{fullNameLabel}</p>
-                            <p className="mt-1 text-sm text-white">
-                              {profile?.fullName || '--'}
-                            </p>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <p className="text-xs text-white/60">{fullNameLabel}</p>
+                                {isNameEditing ? (
+                                  <form className="mt-2 space-y-2" onSubmit={saveNameEdit}>
+                                    <input
+                                      type="text"
+                                      value={nameInput}
+                                      onChange={(event) => setNameInput(event.target.value)}
+                                      placeholder={fullNameLabel}
+                                      className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                                    />
+                                    {nameError ? (
+                                      <p className="text-xs text-red-300">{nameError}</p>
+                                    ) : null}
+                                    <div className="flex flex-wrap gap-2">
+                                      <button
+                                        type="submit"
+                                        disabled={nameStatus === 'saving'}
+                                        className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-white/30"
+                                      >
+                                        {saveNameLabel}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={cancelNameEdit}
+                                        className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:text-white"
+                                      >
+                                        {cancelNameLabel}
+                                      </button>
+                                    </div>
+                                  </form>
+                                ) : (
+                                  <p className="mt-1 text-sm text-white">
+                                    {profile?.fullName || '--'}
+                                  </p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={startNameEdit}
+                                disabled={!profile?.email || isNameEditing}
+                                aria-label={editNameLabel}
+                                className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                <Image
+                                  src="/registration_icons/icons8-edit-100.png"
+                                  alt=""
+                                  width={20}
+                                  height={20}
+                                  className="opacity-80"
+                                />
+                              </button>
+                            </div>
                           </div>
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                               <p className="text-xs text-white/60">{emailLabel}</p>
@@ -2795,50 +2921,58 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                                   <p className="mt-3 text-xs text-white/50">{questsLoadingLabel}</p>
                                 ) : questProgress.length ? (
                                   <div className="mt-3 space-y-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-                                    {questProgress.map((quest) => (
-                                      <div
-                                        key={quest.quest_id}
-                                        className="rounded-xl border border-white/10 bg-black/40 px-3 py-3"
-                                      >
-                                        <div className="flex items-start justify-between gap-3">
-                                          <div className="space-y-1">
-                                            <p className="text-sm font-semibold text-white">
-                                              {quest.quest_name}
-                                            </p>
-                                            {quest.quest_description ? (
-                                              <p className="text-xs text-white/60">
-                                                {quest.quest_description}
+                                    {questProgress.map((quest) => {
+                                      const questTitle = isArabic
+                                        ? quest.quest_name_ar || quest.quest_name
+                                        : quest.quest_name;
+                                      const questDescription = isArabic
+                                        ? quest.quest_description_ar || quest.quest_description
+                                        : quest.quest_description;
+                                      return (
+                                        <div
+                                          key={quest.quest_id}
+                                          className="rounded-xl border border-white/10 bg-black/40 px-3 py-3"
+                                        >
+                                          <div className="flex items-start justify-between gap-3">
+                                            <div className="space-y-1">
+                                              <p className="text-sm font-semibold text-white">
+                                                {questTitle}
                                               </p>
+                                              {questDescription ? (
+                                                <p className="text-xs text-white/60">
+                                                  {questDescription}
+                                                </p>
+                                              ) : null}
+                                            </div>
+                                            <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                                              <span
+                                                className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
+                                                  quest.isComplete
+                                                    ? 'bg-emerald-500/15 text-emerald-200'
+                                                    : 'bg-white/10 text-white/70'
+                                                }`}
+                                              >
+                                                {quest.isComplete ? questDoneLabel : questInProgressLabel}
+                                              </span>
+                                              <span className="text-[11px] text-white/60">
+                                                {questPointsLabel}: {quest.quest_points}
+                                              </span>
+                                            </div>
+                                          </div>
+                                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/60">
+                                            <span>{questProgressLabel}</span>
+                                            <span className="text-white/80">
+                                              {quest.doneCount}/{quest.requiredCount}
+                                            </span>
+                                            {quest.is_special ? (
+                                              <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/70">
+                                                {questSpecialLabel}
+                                              </span>
                                             ) : null}
                                           </div>
-                                          <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-                                            <span
-                                              className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
-                                                quest.isComplete
-                                                  ? 'bg-emerald-500/15 text-emerald-200'
-                                                  : 'bg-white/10 text-white/70'
-                                              }`}
-                                            >
-                                              {quest.isComplete ? questDoneLabel : questInProgressLabel}
-                                            </span>
-                                            <span className="text-[11px] text-white/60">
-                                              {questPointsLabel}: {quest.quest_points}
-                                            </span>
-                                          </div>
                                         </div>
-                                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/60">
-                                          <span>{questProgressLabel}</span>
-                                          <span className="text-white/80">
-                                            {quest.doneCount}/{quest.requiredCount}
-                                          </span>
-                                          {quest.is_special ? (
-                                            <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/70">
-                                              {questSpecialLabel}
-                                            </span>
-                                          ) : null}
-                                        </div>
-                                      </div>
-                                    ))}
+                                      );
+                                    })}
                                   </div>
                                 ) : (
                                   <p className="mt-3 text-xs text-white/50">{questsEmptyLabel}</p>
@@ -2881,6 +3015,11 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                                     className="h-[340px] w-[340px] max-w-full"
                                     style={{ imageRendering: 'pixelated' }}
                                   />
+                                  {profile?.visitorId ? (
+                                    <p className="mt-3 text-xs uppercase tracking-[0.3em] text-white/70">
+                                      {qrIdLabel}: {profile.visitorId}
+                                    </p>
+                                  ) : null}
                                 </div>
                               ) : null}
                             </div>
@@ -2996,6 +3135,11 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           className="h-[340px] w-[340px] max-w-full"
                           style={{ imageRendering: 'pixelated' }}
                         />
+                        {profile?.visitorId ? (
+                          <p className="mt-3 text-xs uppercase tracking-[0.3em] text-white/70">
+                            {qrIdLabel}: {profile.visitorId}
+                          </p>
+                        ) : null}
                       </div>
                     ) : null}
                   </motion.div>

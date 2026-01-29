@@ -103,6 +103,10 @@ export const translations: Translations = {  // Navigation
     ar: 'الرئيسية',
     en: 'Home'
   },
+  'nav.quests': {
+    ar: 'المهام',
+    en: 'Quests'
+  },
   'nav.leaderboard': {
     ar: 'لوحة الصدارة',
     en: 'Leaderboard'
