@@ -32,6 +32,11 @@ type StoredAccount = {
   visitorId?: number | string | null;
 };
 
+type PointsRow = {
+  current_points?: number | null;
+  lifetime_points?: number | null;
+};
+
 const STORAGE_KEY = 'gamingplus-account';
 
 const normalizeVisitorId = (value: unknown): number | null => {
@@ -289,7 +294,7 @@ export default function TasksPage() {
         .eq('visitor_id', resolvedVisitorId)
         .limit(1);
 
-      let row: { current_points?: number | null; lifetime_points?: number | null } | null = null;
+      let row: PointsRow | null = null;
 
       if (primary.error) {
         const fallback = await supabase
@@ -302,9 +307,9 @@ export default function TasksPage() {
           setPointsError(pointsErrorLabel);
           return;
         }
-        row = (fallback.data?.[0] as typeof row) ?? null;
+        row = (fallback.data?.[0] as PointsRow | null) ?? null;
       } else {
-        row = (primary.data?.[0] as typeof row) ?? null;
+        row = (primary.data?.[0] as PointsRow | null) ?? null;
       }
 
       const current =

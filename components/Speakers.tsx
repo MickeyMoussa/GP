@@ -1168,7 +1168,7 @@ export default function Speakers() {
       });
       remainingMap.forEach((entries, dateEn) => {
         grouped.push({
-          date: { en: dateEn, ar: dateEn },
+          date: { en: dateEn, ar: dateEn, labelEn: dateEn, labelAr: dateEn },
           sessions: entries.sort((a, b) => parseStartMinutes(a.time) - parseStartMinutes(b.time)),
         });
       });
