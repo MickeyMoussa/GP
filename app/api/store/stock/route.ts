@@ -12,6 +12,7 @@ const STOCK_LIMITS: Record<string, number> = {
   'i5-stickers': 3000,
   totebag: 2000,
   brooch: 4000,
+  'keychain-middle': 1000,
 };
 
 const CANCELLED_STATUSES = new Set(['cancelled', 'canceled']);
