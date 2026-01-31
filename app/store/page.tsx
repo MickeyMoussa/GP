@@ -40,10 +40,9 @@ type StoreOrderSummary = {
 
 const STOCK_LIMITS: Record<string, number> = {
   notebook: 700,
-  'sticker-pack-1': 3000,
   pens: 1500,
+  mug: 800,
   cap: 350,
-  'i5-stickers': 3000,
   totebag: 2000,
   brooch: 4000,
   'keychain-middle': 1000,
@@ -65,11 +64,11 @@ const storeItems: StoreItem[] = [
     accent: 'from-[#84fab0]/20 via-[#8fd3f4]/12 to-transparent',
   },
   {
-    id: 'sticker-pack-1',
-    name: 'Sticker Pack 1',
-    points: 150,
-    image: '/store_items/stickerpack1.JPG',
-    accent: 'from-[#f5c76a]/22 via-[#ff9f1c]/16 to-transparent',
+    id: 'mug',
+    name: 'Mug',
+    points: 400,
+    image: '/store_items/mug.png',
+    accent: 'from-[#ffd166]/20 via-[#f97316]/12 to-transparent',
   },
   {
     id: 'cap',
@@ -77,13 +76,6 @@ const storeItems: StoreItem[] = [
     points: 150,
     image: '/store_items/cap.png',
     accent: 'from-[#36f4c5]/18 via-[#1fb6ff]/12 to-transparent',
-  },
-  {
-    id: 'i5-stickers',
-    name: 'Sticker Pack 2',
-    points: 150,
-    image: '/store_items/stickerpack2.JPG',
-    accent: 'from-[#8a4dff]/22 via-[#cb01b6]/16 to-transparent',
   },
   {
     id: 'totebag',
@@ -751,7 +743,7 @@ export default function StorePage() {
                                   item.id === 'notebook'
                                     ? 'scale-150'
                                     : item.id === 'mug'
-                                    ? 'scale-150'
+                                    ? 'scale-90'
                                     : ''
                                 }`}
                               />
@@ -983,7 +975,7 @@ export default function StorePage() {
                         selectedItem.id === 'notebook'
                           ? 'scale-150'
                           : selectedItem.id === 'mug'
-                          ? 'scale-150'
+                          ? 'scale-90'
                           : ''
                       }`}
                     />

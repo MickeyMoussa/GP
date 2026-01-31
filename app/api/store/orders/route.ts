@@ -16,11 +16,9 @@ type RawItem = {
 
 const STOCK_LIMITS: Record<string, number> = {
   notebook: 700,
-  'sticker-pack-1': 3000,
   pens: 1500,
   cap: 350,
   mug: 800,
-  'i5-stickers': 3000,
   totebag: 2000,
   brooch: 4000,
   'keychain-middle': 1000,
@@ -34,21 +32,9 @@ const STORE_CATALOG: Record<string, CatalogItem> = {
     points: 150,
     image: '/store_items/bookv2.png',
   },
-  'sticker-pack-1': {
-    id: 'sticker-pack-1',
-    name: 'Sticker Pack 1',
-    points: 150,
-    image: '/store_items/stickerpack1.JPG',
-  },
   pens: { id: 'pens', name: 'Pens', points: 150, image: '/store_items/pen.png' },
   cap: { id: 'cap', name: 'Cap', points: 150, image: '/store_items/cap.png' },
-  mug: { id: 'mug', name: 'Mug', points: 150, image: '/store_items/mugv2.png' },
-  'i5-stickers': {
-    id: 'i5-stickers',
-    name: 'Sticker Pack 2',
-    points: 150,
-    image: '/store_items/stickerpack2.JPG',
-  },
+  mug: { id: 'mug', name: 'Mug', points: 400, image: '/store_items/mug.png' },
   totebag: {
     id: 'totebag',
     name: 'Tote Bag',
