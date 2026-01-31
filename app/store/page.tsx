@@ -70,13 +70,13 @@ const storeItems: StoreItem[] = [
     image: '/store_items/mug.png',
     accent: 'from-[#ffd166]/20 via-[#f97316]/12 to-transparent',
   },
-  {
-    id: 'cap',
-    name: 'Cap',
-    points: 150,
-    image: '/store_items/cap.png',
-    accent: 'from-[#36f4c5]/18 via-[#1fb6ff]/12 to-transparent',
-  },
+  // {
+  //   id: 'cap',
+  //   name: 'Cap',
+  //   points: 150,
+  //   image: '/store_items/cap.png',
+  //   accent: 'from-[#36f4c5]/18 via-[#1fb6ff]/12 to-transparent',
+  // },
   {
     id: 'totebag',
     name: 'Tote Bag',
