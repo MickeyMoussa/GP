@@ -169,22 +169,6 @@ const gameDevSpeakers: Speaker[] = [
       topic: { ar: 'تطوير الألعاب', en: 'Game development' },
     },
   },
-  {
-    name: { ar: 'شروق', en: 'Shorouq' },
-    bio: {
-      ar: ['متحدثة في مسار تطوير الألعاب.'],
-      en: ['Game development track speaker.'],
-    },
-    gender: 'woman',
-    track: 'game-dev',
-    session: {
-      time: '8:20-9:10',
-      date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
-      title: { ar: 'الجلسة الحوارية الرابعة', en: 'Panel Session 4' },
-      durationMinutes: 50,
-      topic: { ar: 'تطوير الألعاب', en: 'Game development' },
-    },
-  },
 ];
 
 const contentSpeakers: Speaker[] = [
@@ -767,13 +751,6 @@ const heritageSpeakers: Speaker[] = [
         title: { ar: 'الجلسة الحوارية الخامسة', en: 'Panel Session 5' },
         durationMinutes: 50,
         topic: { ar: 'من التراث إلى الشاشة', en: 'From heritage to the screen' },
-      },
-      {
-        time: '7:20-8:20',
-        date: { ar: 'السبت ٣١-١-٢٠٢٦', en: 'Saturday 31-01-2026' },
-        title: { ar: 'الجلسة الحوارية الثالثة', en: 'Panel Session 3' },
-        durationMinutes: 60,
-        topic: { ar: 'البحث والابتكار', en: 'Research & innovation' },
       },
     ],
   },

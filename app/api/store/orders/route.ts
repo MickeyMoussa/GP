@@ -16,7 +16,6 @@ type RawItem = {
 
 const STOCK_LIMITS: Record<string, number> = {
   notebook: 700,
-  'phone-stickers': 500,
   'sticker-pack-1': 3000,
   pens: 1500,
   cap: 350,
@@ -32,46 +31,40 @@ const STORE_CATALOG: Record<string, CatalogItem> = {
   notebook: {
     id: 'notebook',
     name: 'Notebook',
-    points: 750,
+    points: 150,
     image: '/store_items/bookv2.png',
-  },
-  'phone-stickers': {
-    id: 'phone-stickers',
-    name: 'Phone Stickers',
-    points: 375,
-    image: '/store_items/phone_stikers.png',
   },
   'sticker-pack-1': {
     id: 'sticker-pack-1',
     name: 'Sticker Pack 1',
-    points: 225,
+    points: 150,
     image: '/store_items/stickerpack1.JPG',
   },
-  pens: { id: 'pens', name: 'Pens', points: 450, image: '/store_items/pen.png' },
-  cap: { id: 'cap', name: 'Cap', points: 900, image: '/store_items/cap.png' },
-  mug: { id: 'mug', name: 'Mug', points: 600, image: '/store_items/mugv2.png' },
+  pens: { id: 'pens', name: 'Pens', points: 150, image: '/store_items/pen.png' },
+  cap: { id: 'cap', name: 'Cap', points: 150, image: '/store_items/cap.png' },
+  mug: { id: 'mug', name: 'Mug', points: 150, image: '/store_items/mugv2.png' },
   'i5-stickers': {
     id: 'i5-stickers',
     name: 'Sticker Pack 2',
-    points: 225,
+    points: 150,
     image: '/store_items/stickerpack2.JPG',
   },
   totebag: {
     id: 'totebag',
     name: 'Tote Bag',
-    points: 225,
+    points: 150,
     image: '/store_items/totbag.png',
   },
   brooch: {
     id: 'brooch',
     name: 'Brooch',
-    points: 450,
+    points: 150,
     image: '/store_items/brosh.png',
   },
   'keychain-middle': {
     id: 'keychain-middle',
     name: 'Keychain Middle',
-    points: 225,
+    points: 150,
     image: '/store_items/keychain.png',
   },
 };

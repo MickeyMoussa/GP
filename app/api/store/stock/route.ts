@@ -4,7 +4,6 @@ import { supabaseServer } from '@/lib/supabaseServer';
 
 const STOCK_LIMITS: Record<string, number> = {
   notebook: 700,
-  'phone-stickers': 500,
   'sticker-pack-1': 3000,
   pens: 1500,
   cap: 350,
