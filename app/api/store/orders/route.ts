@@ -34,7 +34,7 @@ const STORE_CATALOG: Record<string, CatalogItem> = {
   },
   pens: { id: 'pens', name: 'Pens', points: 150, image: '/store_items/pen.png' },
   cap: { id: 'cap', name: 'Cap', points: 150, image: '/store_items/cap.png' },
-  mug: { id: 'mug', name: 'Mug', points: 400, image: '/store_items/mug.png' },
+  mug: { id: 'mug', name: 'Mug', points: 600, image: '/store_items/mug.png' },
   totebag: {
     id: 'totebag',
     name: 'Tote Bag',

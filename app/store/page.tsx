@@ -66,7 +66,7 @@ const storeItems: StoreItem[] = [
   {
     id: 'mug',
     name: 'Mug',
-    points: 400,
+    points: 600,
     image: '/store_items/mug.png',
     accent: 'from-[#ffd166]/20 via-[#f97316]/12 to-transparent',
   },
