@@ -8,16 +8,10 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import { supabase } from '@/lib/supabase';
+import { STOCK_LIMITS, STORE_ITEMS } from '@/lib/storeCatalog';
 import { useTranslation } from '@/hooks/useLanguage';
 
-type StoreItem = {
-  id: string;
-  name: string;
-  points: number;
-  image?: string;
-  accent: string;
-  stock?: number;
-};
+import type { StoreItem } from '@/lib/storeCatalog';
 
 type CartLine = {
   item: StoreItem;
@@ -37,68 +31,6 @@ type StoreOrderSummary = {
   items: Array<{ id: string; name: string; points: number; quantity: number; image?: string }>;
   created_at: string;
 };
-
-const STOCK_LIMITS: Record<string, number> = {
-  notebook: 700,
-  pens: 1500,
-  mug: 800,
-  cap: 350,
-  totebag: 2000,
-  brooch: 4000,
-  'keychain-middle': 1000,
-};
-
-const storeItems: StoreItem[] = [
-  {
-    id: 'notebook',
-    name: 'Notebook',
-    points: 150,
-    image: '/store_items/bookv2.png',
-    accent: 'from-[#ff4a62]/25 via-[#cb01b6]/15 to-transparent',
-  },
-  {
-    id: 'pens',
-    name: 'Pens',
-    points: 150,
-    image: '/store_items/pen.png',
-    accent: 'from-[#84fab0]/20 via-[#8fd3f4]/12 to-transparent',
-  },
-  {
-    id: 'mug',
-    name: 'Mug',
-    points: 600,
-    image: '/store_items/mug.png',
-    accent: 'from-[#ffd166]/20 via-[#f97316]/12 to-transparent',
-  },
-  // {
-  //   id: 'cap',
-  //   name: 'Cap',
-  //   points: 150,
-  //   image: '/store_items/cap.png',
-  //   accent: 'from-[#36f4c5]/18 via-[#1fb6ff]/12 to-transparent',
-  // },
-  {
-    id: 'totebag',
-    name: 'Tote Bag',
-    points: 150,
-    image: '/store_items/totbag.png',
-    accent: 'from-[#ffd166]/20 via-[#ef476f]/12 to-transparent',
-  },
-  {
-    id: 'brooch',
-    name: 'Brooch',
-    points: 150,
-    image: '/store_items/brosh.png',
-    accent: 'from-[#9aa3b2]/22 via-[#ec0144]/12 to-transparent',
-  },
-  {
-    id: 'keychain-middle',
-    name: 'Keychain Middle',
-    points: 150,
-    image: '/store_items/keychain.png',
-    accent: 'from-[#fcb69f]/22 via-[#ff8fab]/12 to-transparent',
-  },
-];
 
 const phoneStickerShowcase = [
   { id: 'dahi', label: 'Dahi', src: '/store_items/dahi.png' },
@@ -190,6 +122,8 @@ export default function StorePage() {
   const [stockLevels, setStockLevels] = useState<
     Record<string, { total: number; remaining: number }>
   >({});
+  const [itemVisibility, setItemVisibility] = useState<Record<string, boolean>>({});
+  const [visibilityReady, setVisibilityReady] = useState(false);
 
   const pointsFormatter = useMemo(() => new Intl.NumberFormat('en-US'), []);
   const getRemainingStock = useCallback(
@@ -202,15 +136,20 @@ export default function StorePage() {
     [stockLevels]
   );
 
+  const visibleStoreItems = useMemo(
+    () => STORE_ITEMS.filter((item) => itemVisibility[item.id] !== false),
+    [itemVisibility]
+  );
+
   const cartLines = useMemo<CartLine[]>(() => {
     return Object.entries(cart)
       .map(([id, quantity]) => {
-        const item = storeItems.find((entry) => entry.id === id);
+        const item = visibleStoreItems.find((entry) => entry.id === id);
         if (!item || quantity <= 0) return null;
         return { item, quantity };
       })
       .filter((value): value is CartLine => Boolean(value));
-  }, [cart]);
+  }, [cart, visibleStoreItems]);
 
   const totalPoints = useMemo(() => {
     return cartLines.reduce((total, line) => total + line.item.points * line.quantity, 0);
@@ -396,6 +335,69 @@ export default function StorePage() {
       isCancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadVisibility = async () => {
+      try {
+        const response = await fetch('/api/store/items');
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.error || 'Failed to load item visibility');
+        }
+
+        const entries = Array.isArray(payload?.items) ? payload.items : [];
+        const mapped: Record<string, boolean> = {};
+
+        for (const entry of entries) {
+          const id = typeof entry?.item_id === 'string' ? entry.item_id : null;
+          if (!id) continue;
+          mapped[id] = entry?.is_visible === false ? false : true;
+        }
+
+        if (!isCancelled) {
+          setItemVisibility(mapped);
+          setVisibilityReady(true);
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          console.error('Failed to load store item visibility', error);
+          setItemVisibility({});
+          setVisibilityReady(true);
+        }
+      }
+    };
+
+    loadVisibility();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visibilityReady) return;
+    setCart((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const id of Object.keys(next)) {
+        if (itemVisibility[id] === false) {
+          delete next[id];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [itemVisibility, visibilityReady]);
+
+  useEffect(() => {
+    if (!visibilityReady || !selectedItem) return;
+    if (itemVisibility[selectedItem.id] === false) {
+      setSelectedItem(null);
+    }
+  }, [itemVisibility, selectedItem, visibilityReady]);
 
   useEffect(() => {
     if (!visitorId) {
@@ -704,7 +706,7 @@ export default function StorePage() {
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[2.2fr_1fr]">
               <div className="grid gap-4 sm:gap-5 grid-cols-2 sm:grid-cols-2">
-                {storeItems.map((item) => {
+                {visibleStoreItems.map((item) => {
                   return (
                     <div
                       key={item.id}

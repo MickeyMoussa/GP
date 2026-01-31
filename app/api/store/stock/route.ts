@@ -1,16 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { supabaseServer } from '@/lib/supabaseServer';
-
-const STOCK_LIMITS: Record<string, number> = {
-  notebook: 700,
-  pens: 1500,
-  cap: 350,
-  mug: 800,
-  totebag: 2000,
-  brooch: 4000,
-  'keychain-middle': 1000,
-};
+import { STOCK_LIMITS } from '@/lib/storeCatalog';
 
 const CANCELLED_STATUSES = new Set(['cancelled', 'canceled']);
 

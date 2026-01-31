@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
+import { STORE_ITEMS } from '@/lib/storeCatalog';
 
 type StoreOrder = {
   order_id: string;
@@ -18,13 +19,87 @@ type StoreOrder = {
   visitor_id: number;
 };
 
+type StoreItemVisibility = {
+  item_id: string;
+  is_visible: boolean | null;
+};
+
 export default function OrderMangingPage() {
   const [orderNumber, setOrderNumber] = useState('');
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [itemVisibility, setItemVisibility] = useState<Record<string, boolean>>({});
+  const [itemsStatus, setItemsStatus] = useState<'idle' | 'loading' | 'saving' | 'error'>(
+    'idle'
+  );
+  const [itemsError, setItemsError] = useState<string | null>(null);
+  const [savingItemId, setSavingItemId] = useState<string | null>(null);
+  const [itemsOpen, setItemsOpen] = useState(false);
 
   const pointsFormatter = useMemo(() => new Intl.NumberFormat('en-US'), []);
+
+  const loadItemVisibility = useCallback(async () => {
+    setItemsStatus('loading');
+    setItemsError(null);
+
+    try {
+      const response = await fetch('/api/store/items');
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Failed to load items');
+      }
+
+      const entries = Array.isArray(payload?.items) ? payload.items : [];
+      const mapped: Record<string, boolean> = {};
+
+      for (const entry of entries as StoreItemVisibility[]) {
+        const id = typeof entry?.item_id === 'string' ? entry.item_id : null;
+        if (!id) continue;
+        mapped[id] = entry?.is_visible === false ? false : true;
+      }
+
+      setItemVisibility(mapped);
+      setItemsStatus('idle');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load items';
+      setItemsError(message);
+      setItemsStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadItemVisibility();
+  }, [loadItemVisibility]);
+
+  const handleToggleItemVisibility = async (itemId: string, nextVisible: boolean) => {
+    setItemsStatus('saving');
+    setItemsError(null);
+    setSavingItemId(itemId);
+
+    try {
+      const response = await fetch('/api/store/admin/items', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId, isVisible: nextVisible }),
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Failed to update item');
+      }
+
+      setItemVisibility((prev) => ({ ...prev, [itemId]: nextVisible }));
+      setItemsStatus('idle');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to update item';
+      setItemsError(message);
+      setItemsStatus('error');
+    } finally {
+      setSavingItemId(null);
+    }
+  };
 
   const fetchOrders = async (search?: string) => {
     setStatus('loading');
@@ -114,6 +189,13 @@ export default function OrderMangingPage() {
                   >
                     Recent
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setItemsOpen(true)}
+                    className="h-11 rounded-full border border-white/15 bg-white/10 px-5 text-xs uppercase tracking-[0.2em] text-white/70"
+                  >
+                    Manage items
+                  </button>
                 </div>
               </div>
 
@@ -176,12 +258,105 @@ export default function OrderMangingPage() {
                 ))}
               </div>
             </div>
+
           </section>
         </main>
 
         <Footer />
         <ScrollToTop />
       </div>
+
+      {itemsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-10">
+          <button
+            type="button"
+            onClick={() => setItemsOpen(false)}
+            className="absolute inset-0 bg-black/70"
+            aria-label="Close items manager"
+          />
+          <div className="relative w-full max-w-3xl overflow-hidden rounded-[32px] border border-white/15 bg-[linear-gradient(140deg,rgba(18,14,24,0.98),rgba(10,8,14,0.98))] p-6 sm:p-10 shadow-[0_45px_120px_-55px_rgba(236,1,68,0.35)]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-black tracking-[0.18em]">Store Items</h2>
+                <p className="mt-2 text-sm text-white/70">
+                  Toggle items to hide them from the shop.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void loadItemVisibility()}
+                  className="h-10 rounded-full border border-white/15 bg-white/10 px-4 text-[10px] uppercase tracking-[0.2em] text-white/70"
+                >
+                  Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setItemsOpen(false)}
+                  className="h-10 rounded-full border border-white/15 bg-white/10 px-4 text-[10px] uppercase tracking-[0.2em] text-white/70"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+
+            {itemsStatus === 'loading' && (
+              <p className="mt-6 text-sm text-white/60">Loading items...</p>
+            )}
+            {itemsStatus === 'error' && (
+              <p className="mt-6 text-sm text-rose-300">{itemsError}</p>
+            )}
+
+            <div className="mt-6 space-y-3">
+              {STORE_ITEMS.map((item) => {
+                const isVisible = itemVisibility[item.id] ?? true;
+                const isBusy = itemsStatus === 'saving' && savingItemId === item.id;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-white">{item.name}</p>
+                      <p className="mt-1 text-xs text-white/60">
+                        {pointsFormatter.format(item.points)} pts
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.25em] ${
+                          isVisible
+                            ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
+                            : 'border-rose-400/40 bg-rose-500/10 text-rose-200'
+                        }`}
+                      >
+                        {isVisible ? 'Visible' : 'Hidden'}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isBusy || !isVisible}
+                        onClick={() => void handleToggleItemVisibility(item.id, false)}
+                        className="rounded-full bg-rose-500/80 px-4 py-2 text-xs uppercase tracking-[0.25em] text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Hide
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy || isVisible}
+                        onClick={() => void handleToggleItemVisibility(item.id, true)}
+                        className="rounded-full bg-emerald-500/80 px-4 py-2 text-xs uppercase tracking-[0.25em] text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Show
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

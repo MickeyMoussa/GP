@@ -1,59 +1,14 @@
 import { NextResponse } from 'next/server';
 
 import { supabaseServer } from '@/lib/supabaseServer';
-
-type CatalogItem = {
-  id: string;
-  name: string;
-  points: number;
-  image?: string;
-};
+import { STOCK_LIMITS, STORE_CATALOG } from '@/lib/storeCatalog';
 
 type RawItem = {
   id?: string;
   quantity?: number;
 };
 
-const STOCK_LIMITS: Record<string, number> = {
-  notebook: 700,
-  pens: 1500,
-  cap: 350,
-  mug: 800,
-  totebag: 2000,
-  brooch: 4000,
-  'keychain-middle': 1000,
-};
 const CANCELLED_STATUSES = new Set(['cancelled', 'canceled']);
-
-const STORE_CATALOG: Record<string, CatalogItem> = {
-  notebook: {
-    id: 'notebook',
-    name: 'Notebook',
-    points: 150,
-    image: '/store_items/bookv2.png',
-  },
-  pens: { id: 'pens', name: 'Pens', points: 150, image: '/store_items/pen.png' },
-  cap: { id: 'cap', name: 'Cap', points: 150, image: '/store_items/cap.png' },
-  mug: { id: 'mug', name: 'Mug', points: 600, image: '/store_items/mug.png' },
-  totebag: {
-    id: 'totebag',
-    name: 'Tote Bag',
-    points: 150,
-    image: '/store_items/totbag.png',
-  },
-  brooch: {
-    id: 'brooch',
-    name: 'Brooch',
-    points: 150,
-    image: '/store_items/brosh.png',
-  },
-  'keychain-middle': {
-    id: 'keychain-middle',
-    name: 'Keychain Middle',
-    points: 150,
-    image: '/store_items/keychain.png',
-  },
-};
 
 const normalizeItems = (items: RawItem[]) => {
   const normalized: Array<{
@@ -113,6 +68,30 @@ const getSoldCounts = async () => {
   return sold;
 };
 
+const getHiddenItems = async (itemIds: string[]) => {
+  if (itemIds.length === 0) return new Set<string>();
+
+  const { data, error } = await supabaseServer
+    .from('store_item_visibility')
+    .select('item_id,is_visible')
+    .in('item_id', itemIds);
+
+  if (error) {
+    throw error;
+  }
+
+  const hidden = new Set<string>();
+  for (const row of data ?? []) {
+    const id = typeof row?.item_id === 'string' ? row.item_id : null;
+    if (!id) continue;
+    if (row?.is_visible === false) {
+      hidden.add(id);
+    }
+  }
+
+  return hidden;
+};
+
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
@@ -127,6 +106,18 @@ export async function POST(request: Request) {
     const items = normalizeItems(rawItems);
     if (items.length === 0) {
       return NextResponse.json({ error: 'Cart is empty.' }, { status: 400 });
+    }
+
+    try {
+      const hiddenItems = await getHiddenItems(items.map((item) => item.id));
+      if (hiddenItems.size > 0) {
+        return NextResponse.json(
+          { error: 'One or more items are no longer available.' },
+          { status: 409 }
+        );
+      }
+    } catch (error) {
+      console.error('Failed to validate store item visibility', error);
     }
 
     const soldCounts = await getSoldCounts();
