@@ -2683,7 +2683,7 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
 
                     {isProfile ? (
                       <div className="mt-6 space-y-5">
-                        <div className="grid grid-cols-1 gap-2 rounded-full bg-white/5 p-1" dir="ltr">
+                        <div className="grid grid-cols-2 gap-2 rounded-full bg-white/5 p-1" dir="ltr">
                           <button
                             type="button"
                             onClick={() => setProfileTab('profile')}
@@ -2694,9 +2694,20 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                           >
                             {profileTabLabel}
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => setProfileTab('friends')}
+                            aria-pressed={profileTab === 'friends'}
+                            className={`rounded-full px-3 py-2 text-xs font-semibold transition-all ${
+                              language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                            } ${profileTab === 'friends' ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white'}`}
+                          >
+                            {friendsTabLabel}
+                          </button>
                         </div>
 
-                        <div className="space-y-4">
+                        {profileTab === 'profile' ? (
+                          <div className="space-y-4">
                           {eventRegistrationStatus === 'missing' ? (
                             <div className="rounded-2xl border border-primary-pink/30 bg-primary-pink/10 p-4 shadow-[0_18px_40px_-30px_rgba(236,1,68,0.45)]">
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -3024,6 +3035,290 @@ export const AccountMenu = ({ className = '' }: { className?: string }) => {
                               ) : null}
                             </div>
                           </div>
+                        ) : (
+                          <div className="space-y-4">
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <p className="text-xs text-white/60">{friendsIntroLabel}</p>
+                              {friendsFeedback ? (
+                                <p
+                                  className={`mt-2 text-xs ${
+                                    friendsStatus === 'error'
+                                      ? 'text-red-300'
+                                      : friendsStatus === 'success'
+                                        ? 'text-emerald-300'
+                                        : 'text-white/60'
+                                  }`}
+                                >
+                                  {friendsFeedback}
+                                </p>
+                              ) : null}
+                              {friendsStatus === 'loading' ? (
+                                <p className="mt-2 text-xs text-white/50">{friendsLoadingLabel}</p>
+                              ) : null}
+                            </div>
+
+                            <div className="grid gap-4">
+                              <form
+                                className="rounded-2xl border border-white/10 bg-white/5 p-4"
+                                onSubmit={handleAddFriendByEmail}
+                              >
+                                <p className="text-xs text-white/60">{friendEmailLabel}</p>
+                                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                  <input
+                                    type="email"
+                                    value={friendEmailInput}
+                                    onChange={(event) => setFriendEmailInput(event.target.value)}
+                                    placeholder={friendEmailPlaceholder}
+                                    disabled={isFriendsBusy}
+                                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={isFriendsBusy || !friendEmailInput.trim()}
+                                    className={`w-full sm:w-auto rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                    } ${
+                                      isFriendsBusy || !friendEmailInput.trim()
+                                        ? 'cursor-not-allowed opacity-70'
+                                        : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'
+                                    }`}
+                                    style={{
+                                      background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                      border: '1px solid rgba(255,255,255,0.22)',
+                                      boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                    }}
+                                  >
+                                    {friendAddCta}
+                                  </button>
+                                </div>
+                              </form>
+
+                              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div>
+                                    <p className="text-xs text-white/60">{friendScanLabel}</p>
+                                    <p className="mt-1 text-sm text-white/80">{friendScanHint}</p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={isFriendScanActive ? stopFriendScan : startFriendScan}
+                                    className={`rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                    } ${
+                                      isFriendScanActive
+                                        ? 'border border-white/20 bg-white/10'
+                                        : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'
+                                    }`}
+                                    style={
+                                      isFriendScanActive
+                                        ? undefined
+                                        : {
+                                            background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                            border: '1px solid rgba(255,255,255,0.22)',
+                                            boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                          }
+                                    }
+                                  >
+                                    {isFriendScanActive ? friendScanStopLabel : friendScanStartLabel}
+                                  </button>
+                                </div>
+                                {friendScanError ? (
+                                  <p className="mt-2 text-xs text-red-300">{friendScanError}</p>
+                                ) : null}
+                                {isFriendScanActive ? (
+                                  <p className="mt-2 text-xs text-white/50">{friendScanActiveLabel}</p>
+                                ) : null}
+                              </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                  <p className="text-xs text-white/60">{friendQrLabel}</p>
+                                  <p className="mt-1 text-sm text-white/80">{friendQrHint}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={handleGenerateFriendQr}
+                                  disabled={friendQrStatus === 'loading'}
+                                  className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition-all ${
+                                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                                  } ${friendQrStatus === 'loading' ? 'cursor-not-allowed opacity-70' : 'hover:shadow-[0_12px_26px_rgba(236,1,68,0.35)]'}`}
+                                  style={{
+                                    background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
+                                    border: '1px solid rgba(255,255,255,0.22)',
+                                    boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
+                                  }}
+                                >
+                                  {friendQrStatus === 'loading' ? friendQrLoadingLabel : friendQrButtonLabel}
+                                </button>
+                              </div>
+                              {friendQrStatus === 'error' ? (
+                                <p className="mt-2 text-xs text-red-300">{friendQrError || friendQrErrorLabel}</p>
+                              ) : null}
+                              {friendQrDataUrl ? (
+                                <div className="mt-4 flex flex-col items-center">
+                                  <Image
+                                    src={friendQrDataUrl}
+                                    alt={language === 'ar' ? 'رمز QR للأصدقاء' : 'Friend QR code'}
+                                    width={friendQrRenderSize}
+                                    height={friendQrRenderSize}
+                                    unoptimized
+                                    className="h-[260px] w-[260px] max-w-full"
+                                    style={{ imageRendering: 'pixelated' }}
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+
+                            <div className="grid gap-4">
+                              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                                <p className="text-xs text-white/60">{friendRequestsLabel}</p>
+                                {incomingFriendRequests.length ? (
+                                  <div className="mt-3 space-y-2">
+                                    {incomingFriendRequests.map((requestEmail) => (
+                                      <div
+                                        key={requestEmail}
+                                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2"
+                                      >
+                                        <span className="text-sm text-white">{requestEmail}</span>
+                                        <div className="flex flex-wrap gap-2">
+                                          <button
+                                            type="button"
+                                            onClick={() => handleAcceptFriendRequest(requestEmail)}
+                                            disabled={isFriendsBusy}
+                                            className={`rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition ${
+                                              isFriendsBusy ? 'cursor-not-allowed opacity-70' : 'hover:border-white/30'
+                                            }`}
+                                          >
+                                            {friendRequestAcceptLabel}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeclineFriendRequest(requestEmail)}
+                                            disabled={isFriendsBusy}
+                                            className={`rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 transition ${
+                                              isFriendsBusy ? 'cursor-not-allowed opacity-70' : 'hover:text-white'
+                                            }`}
+                                          >
+                                            {friendRequestDeclineLabel}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="mt-2 text-xs text-white/50">{friendRequestsEmptyLabel}</p>
+                                )}
+                              </div>
+
+                              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                                <p className="text-xs text-white/60">{friendRequestsSentLabel}</p>
+                                {outgoingFriendRequests.length ? (
+                                  <div className="mt-3 space-y-2">
+                                    {outgoingFriendRequests.map((requestEmail) => (
+                                      <div
+                                        key={requestEmail}
+                                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2"
+                                      >
+                                        <span className="text-sm text-white">{requestEmail}</span>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-white/60">
+                                            {friendRequestPendingLabel}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleCancelFriendRequest(requestEmail)}
+                                            disabled={isFriendsBusy}
+                                            className={`rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 transition ${
+                                              isFriendsBusy ? 'cursor-not-allowed opacity-70' : 'hover:text-white'
+                                            }`}
+                                          >
+                                            {friendRequestCancelLabel}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="mt-2 text-xs text-white/50">{friendRequestsSentEmptyLabel}</p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-xs text-white/60">{friendsListLabel}</p>
+                                {friendDetailsStatus === 'loading' ? (
+                                  <span className="text-[11px] text-white/50">{friendDetailsLoadingLabel}</span>
+                                ) : null}
+                              </div>
+                              {friendsStatus === 'loading' ? (
+                                <p className="mt-2 text-xs text-white/50">{friendsLoadingLabel}</p>
+                              ) : null}
+                              {friends.length ? (
+                                <div className="mt-3 space-y-2">
+                                  {friends.map((friendEmail) => {
+                                    const normalizedEmail = normalizeEmail(friendEmail);
+                                    const details = normalizedEmail ? friendDetails[normalizedEmail] : undefined;
+                                    const displayName = details?.fullName || friendEmail;
+                                    const shouldShowEmail = displayName.toLowerCase() !== friendEmail.toLowerCase();
+                                    const isExpanded = expandedFriendEmail === normalizedEmail;
+                                    const friendGamerCode = resolveGamerCode(details?.gamerType ?? null, null);
+                                    const friendGamerLabel = friendGamerCode
+                                      ? GAMER_TYPE_LABELS[languageKey][friendGamerCode]
+                                      : details?.gamerType ?? null;
+
+                                    return (
+                                      <div
+                                        key={friendEmail}
+                                        className="rounded-xl border border-white/10 bg-black/40 px-3 py-3"
+                                      >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <div className="min-w-0">
+                                            <p className="truncate text-sm font-semibold text-white">{displayName}</p>
+                                            {shouldShowEmail ? (
+                                              <p className="mt-1 text-xs text-white/50">{friendEmail}</p>
+                                            ) : null}
+                                          </div>
+                                          <div className="flex flex-wrap gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() => handleToggleFriendDetails(friendEmail)}
+                                              className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:border-white/30"
+                                            >
+                                              {friendInfoButtonLabel}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => handleRemoveFriend(friendEmail)}
+                                              disabled={isFriendsBusy}
+                                              className={`rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 transition ${
+                                                isFriendsBusy ? 'cursor-not-allowed opacity-70' : 'hover:text-white'
+                                              }`}
+                                            >
+                                              {friendRemoveLabel}
+                                            </button>
+                                          </div>
+                                        </div>
+                                        {isExpanded ? (
+                                          <div className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                                            <p className="text-[11px] text-white/50">{gamerTypeLabel}</p>
+                                            <p className="mt-1 text-sm text-white">
+                                              {friendGamerLabel || friendGamerTypeMissingLabel}
+                                            </p>
+                                          </div>
+                                        ) : null}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : friendsStatus === 'loading' ? null : (
+                                <p className="mt-2 text-xs text-white/50">{friendsEmptyLabel}</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
 
                         <button
                           type="button"

@@ -22,8 +22,7 @@ type LeaderboardRow = {
   is_me: boolean;
 };
 
-const getScore = (row: LeaderboardRow) =>
-  row.lifetime_points ?? row.current_points ?? 0;
+const getScore = (row: LeaderboardRow) => row.lifetime_points ?? 0;
 
 const cellBase =
   'relative z-10 px-4 py-4 text-sm md:text-base flex items-center gap-3';
