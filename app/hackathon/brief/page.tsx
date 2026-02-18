@@ -48,10 +48,9 @@ export default function HackathonBriefPage() {
 
   return (
     <main
-      className={`relative min-h-screen bg-subtle-glow text-white ${isArabic ? "font-arabic" : "font-sinter"}`}
+      className={`relative min-h-screen text-white ${isArabic ? "font-arabic" : "font-sinter"}`}
       dir={isArabic ? "rtl" : "ltr"}
     >
-      <div className="fixed inset-0 bg-main-gradient z-0" />
       <MinimalNavBar />
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24">

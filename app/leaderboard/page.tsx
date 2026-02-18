@@ -9,7 +9,6 @@ import { useTranslation } from '@/hooks/useLanguage';
 import Header from '@/components/Header';
 import ClosedPageNotice from '@/components/ClosedPageNotice';
 import Footer from '@/components/Footer';
-import { infoBackgroundStyle } from '@/components/InfoContent';
 
 type LeaderboardRow = {
   rank: number;
@@ -324,11 +323,10 @@ export default function Leaderboard() {
       <Header />
       {isClose ? (
         <section
-          className={`leaderboard-root relative w-full overflow-hidden bg-subtle-glow px-4 pb-16 pt-24 text-white sm:pb-20 sm:pt-28 ${fontFamily}`}
+          className={`leaderboard-root relative w-full overflow-hidden px-4 pb-16 pt-24 text-white sm:pb-20 sm:pt-28 ${fontFamily}`}
           aria-label={t('leaderboard.title')}
           dir={isArabic ? 'rtl' : 'ltr'}
         >
-          <div className="fixed inset-0 z-0 bg-main-gradient" />
           <div className="relative z-10 mx-auto max-w-7xl">
             <main className="w-full pt-8 pb-16">
               <ClosedPageNotice
@@ -341,17 +339,8 @@ export default function Leaderboard() {
       ) : (
       <div
         className={`leaderboard-root relative w-full overflow-hidden text-white ${fontFamily}`}
-        style={infoBackgroundStyle}
         dir={isArabic ? 'rtl' : 'ltr'}
       >
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#05060b_0%,#0b0b16_45%,#0a0a13_100%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_0%,rgba(236,1,68,0.18),transparent_60%),radial-gradient(800px_circle_at_85%_20%,rgba(203,1,182,0.16),transparent_60%),radial-gradient(700px_circle_at_50%_110%,rgba(245,199,106,0.12),transparent_70%)]" />
-          <div className="absolute inset-0 opacity-[0.35] mix-blend-screen bg-[linear-gradient(120deg,rgba(236,1,68,0.12),rgba(203,1,182,0.08),rgba(245,199,106,0.06),transparent_70%)]" />
-          <div className="absolute inset-0 opacity-[0.08] bg-[linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:120px_100%]" />
-          <div className="absolute inset-0 opacity-[0.06] mix-blend-soft-light bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.7)_1px,transparent_0)] [background-size:4px_4px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(1200px_circle_at_50%_120%,rgba(0,0,0,0.8),transparent_60%)]" />
-        </div>
         <style jsx>{`
           .leaderboard-root {
             --lb-bg: #0b0b10;

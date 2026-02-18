@@ -158,8 +158,7 @@ export default function QuestionPage() {
   );
 
   return (
-    <div className={`min-h-screen relative text-white bg-subtle-glow overflow-hidden ${typographyClass}`}>
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <div className={`min-h-screen relative text-white overflow-hidden ${typographyClass}`}>
       <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_20%_15%,rgba(236,1,68,0.25),transparent_45%),radial-gradient(circle_at_85%_10%,rgba(203,1,182,0.18),transparent_50%)]" />
 
       <div className="relative z-10 w-full">

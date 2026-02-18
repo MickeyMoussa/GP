@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useTranslation } from '../hooks/useLanguage';
-import { ExternalLink, Calendar, Clock, MapPin, Sparkles } from 'lucide-react';
+import { Calendar, Clock, MapPin, Sparkles } from 'lucide-react';
 
 export default function SavvyMasterclass() {
   const { language } = useTranslation();
@@ -24,7 +24,6 @@ export default function SavvyMasterclass() {
         'تصميم تجارب تجعل اللاعبين يعودون',
       ],
       audience: 'للمطورين والمصممين والمنتجين والمستثمرين',
-      cta: 'سجل الآن مجاناً',
       free: 'مجاني',
     },
     en: {
@@ -42,7 +41,6 @@ export default function SavvyMasterclass() {
         'Design experiences that keep players coming back',
       ],
       audience: 'For developers, designers, producers & investors',
-      cta: 'Register Now - Free',
       free: 'Free',
     },
   };
@@ -137,26 +135,11 @@ export default function SavvyMasterclass() {
               ))}
             </div>
 
-            {/* Audience & CTA */}
-            <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 pt-5 sm:pt-6 border-t border-white/10 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
-              <p className={`text-sm sm:text-base text-gray-400 text-center sm:text-left ${isRTL ? 'sm:text-right font-mokhtar' : 'font-sinter'}`}>
+            {/* Audience */}
+            <div className={`pt-5 sm:pt-6 border-t border-white/10 ${isRTL ? 'text-right' : 'text-left'}`}>
+              <p className={`text-sm sm:text-base text-gray-400 ${isRTL ? 'font-mokhtar' : 'font-sinter'}`}>
                 {t.audience}
               </p>
-              
-              {/* CTA Button */}
-              <a
-                href="https://savvyacademy.sa/savvy-masterclass/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group relative inline-flex items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto px-6 sm:px-10 py-4 sm:py-5 rounded-full font-bold text-white text-base sm:text-lg overflow-hidden hover:opacity-90 transition-opacity ${isRTL ? 'flex-row-reverse font-mokhtar' : 'font-sinter'}`}
-              >
-                {/* Button glow */}
-                <span className="absolute inset-0 bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144]" />
-                <span className={`relative flex items-center gap-2 sm:gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
-                  {t.cta}
-                  <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
-                </span>
-              </a>
             </div>
           </div>
         </div>

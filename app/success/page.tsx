@@ -32,7 +32,7 @@ function SuccessPageContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-main-gradient bg-subtle-glow relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden">
       <MinimalNavBar />
       
       {/* Confetti Animation */}

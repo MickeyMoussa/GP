@@ -118,8 +118,7 @@ export default async function HackathonSubmissionsPage() {
   const otherCount = total - knownCount;
 
   return (
-    <main className="relative min-h-screen text-white bg-subtle-glow overflow-x-hidden" dir="ltr">
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <main className="relative min-h-screen text-white overflow-x-hidden" dir="ltr">
       <MinimalNavBar />
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">

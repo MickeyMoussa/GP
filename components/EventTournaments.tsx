@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { Copy, ExternalLink } from 'lucide-react';
 
 import { useTranslation } from '../hooks/useLanguage';
 
@@ -49,42 +48,16 @@ export default function EventTournaments() {
 
   const content = {
     ar: {
-      badge: 'بطولات الحدث',
       title: 'بطولات Gaming+ الرسمية',
       subtitle: 'نافس على أقوى الألعاب واستعد للنهائيات القادمة.',
       finalsLabel: 'مواعيد النهائيات',
       finalLabel: 'النهائي',
-      registerTitle: 'تفاصيل التسجيل',
-      registerSiteLabel: 'موقع التسجيل',
-      registerCodeLabel: 'رمز التسجيل',
-      registerNote: 'استخدم الرمز أثناء التسجيل',
-      registerPartnerLabel: 'مشغل البطولات',
-      registerPartnerLogo: '/games_logo/ie2Logo-Light.png',
-      registerBadge: 'Rivaln',
-      registerCta: 'سجّل الآن',
-      guideCta: 'شرح التسجيل',
-      siteUrl: 'https://rivaln.com/home/',
-      guideUrl: 'https://drive.google.com/file/d/1gtamw1',
-      code: 'L9PHCSNZ',
     },
     en: {
-      badge: 'Event Tournaments',
       title: 'Official Gaming+ Tournaments',
       subtitle: 'Compete in headline titles and get ready for the finals.',
       finalsLabel: 'Finals Schedule',
       finalLabel: 'Finals',
-      registerTitle: 'Registration details',
-      registerSiteLabel: 'Registration site',
-      registerCodeLabel: 'Registration code',
-      registerNote: 'Use the code during registration',
-      registerPartnerLabel: 'Finals Organisers',
-      registerPartnerLogo: '/games_logo/ie2Logo-Light.png',
-      registerBadge: 'Rivaln',
-      registerCta: 'Register now',
-      guideCta: 'Registration guide',
-      siteUrl: 'https://rivaln.com/home/',
-      guideUrl: 'https://drive.google.com/file/d/1gtamw1',
-      code: 'L9PHCSNZ',
     },
   };
 
@@ -92,27 +65,6 @@ export default function EventTournaments() {
   const fontClass = isRTL ? 'font-mokhtar' : 'font-sinter';
   const textAlign = isRTL ? 'text-right' : 'text-left';
   const rowDirection = isRTL ? 'flex-row-reverse' : '';
-  const handleCopyCode = () => {
-    if (typeof navigator === 'undefined') return;
-    const text = t.code;
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text);
-      return;
-    }
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'absolute';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      document.execCommand('copy');
-    } catch {
-    }
-    document.body.removeChild(textarea);
-  };
-
   return (
     <div className={`container mx-auto px-4 sm:px-6 ${fontClass}`}>
       <div className="max-w-5xl mx-auto relative">
@@ -129,92 +81,6 @@ export default function EventTournaments() {
                   {t.title}
                 </h3>
                 <p className="text-base sm:text-lg text-white/70">{t.subtitle}</p>
-              </div>
-
-              <div className="rounded-[28px] border border-white/10 bg-white/5 p-5 sm:p-6 space-y-4">
-                <div className={`flex items-center justify-between ${rowDirection}`}>
-                  <p className="text-xs text-white/60">{t.registerTitle}</p>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-black/30 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/70">
-                    {t.registerBadge}
-                  </span>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                <a
-                  href={t.siteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group rounded-2xl border border-white/10 bg-black/30 px-4 py-4 transition hover:border-white/20"
-                  translate="no"
-                  dir="ltr"
-                  aria-label="rivaln.com/home"
-                >
-                  <div className="flex items-center justify-between text-xs text-white/60">
-                    <span>{t.registerSiteLabel}</span>
-                    <ExternalLink className="w-4 h-4 text-white/50 transition group-hover:text-white/80" />
-                  </div>
-                  <div className="flex items-center justify-center py-4">
-                    <Image
-                      src="/test/rivaln.png"
-                      alt="Rivaln"
-                      width={140}
-                      height={100}
-                    />
-                  </div>
-                </a>
-                  <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-4">
-                    <p className="text-xs text-white/60 mb-2">{t.registerPartnerLabel}</p>
-                    <div className="flex items-center justify-center py-3">
-                      <Image
-                        src={t.registerPartnerLogo}
-                        alt={t.registerPartnerLabel}
-                        width={110}
-                        height={100}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <p className={`text-xs text-white/60 ${textAlign}`}>{t.registerCodeLabel}</p>
-                  <div className={`flex items-center gap-4 ${rowDirection}`}>
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      className={`flex-1 min-w-0 inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-4 text-sm font-semibold text-white/80 transition hover:text-white sm:px-6 sm:text-base ${rowDirection}`}
-                      aria-label="Copy registration code"
-                      title="Copy registration code"
-                    >
-                      <span
-                        className="font-sinter tracking-[0.2em] sm:tracking-[0.35em]"
-                        translate="no"
-                        dir="ltr"
-                      >
-                        {t.code}
-                      </span>
-                      <Copy className="h-4 w-4" />
-                    </button>
-                    <a
-                      href={t.guideUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`flex-1 min-w-0 inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-4 text-sm font-semibold text-white/80 hover:text-white transition sm:px-6 sm:text-base ${rowDirection}`}
-                    >
-                      {t.guideCta}
-                    </a>
-                  </div>
-                  <p className={`text-xs text-white/50 ${textAlign}`}>{t.registerNote}</p>
-                </div>
-                <a
-                  href={t.siteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ec0144] via-[#cb01b6] to-[#ec0144] px-8 py-4 text-base font-semibold text-white shadow-lg shadow-[#ec0144]/30 hover:opacity-90 transition ${rowDirection}`}
-                >
-                  {t.registerCta}
-                  <ExternalLink className="w-4 h-4" />
-                </a>
               </div>
             </div>
 

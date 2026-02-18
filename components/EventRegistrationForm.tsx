@@ -659,15 +659,10 @@ export default function EventRegistrationForm({
 
   return (
     <main
-      className={`relative min-h-screen overflow-hidden text-white bg-subtle-glow ${typographyClass}`}
+      className={`relative min-h-screen overflow-hidden text-white ${typographyClass}`}
       style={rootStyle}
       dir={isArabic ? "rtl" : "ltr"}
     >
-      <div className="fixed inset-0 bg-main-gradient z-0" />
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(1200px_circle_at_20%_10%,rgba(236,1,68,0.2),transparent_60%),radial-gradient(1000px_circle_at_85%_80%,rgba(203,1,182,0.18),transparent_55%)]" />
-      <div className="absolute left-1/2 top-16 z-0 h-40 w-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(203,1,182,0.22),transparent_70%)] blur-3xl" />
-      <div className="absolute -top-28 right-0 z-0 h-64 w-64 rounded-full bg-[radial-gradient(circle_at_top,rgba(203,1,182,0.3),transparent_60%)] blur-3xl animate-float" />
-      <div className="absolute -bottom-32 left-[-40px] z-0 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_bottom,rgba(236,1,68,0.3),transparent_65%)] blur-3xl animate-pulse" />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-28 pb-12 md:pt-32 md:pb-16">
         {isSignedIn ? (

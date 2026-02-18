@@ -41,6 +41,7 @@ const phoneStickerShowcase = [
 ];
 
 const EMPTY_CART: Record<string, number> = {};
+const FORCE_OUT_OF_STOCK = true;
 
 export default function StorePage() {
   const { language } = useTranslation();
@@ -135,6 +136,14 @@ export default function StorePage() {
     },
     [stockLevels]
   );
+  const isItemOutOfStock = useCallback(
+    (itemId: string) => {
+      if (FORCE_OUT_OF_STOCK) return true;
+      const remaining = getRemainingStock(itemId);
+      return typeof remaining === 'number' ? remaining <= 0 : false;
+    },
+    [getRemainingStock]
+  );
 
   const visibleStoreItems = useMemo(
     () => STORE_ITEMS.filter((item) => itemVisibility[item.id] !== false),
@@ -166,6 +175,7 @@ export default function StorePage() {
     selectedItem?.id === 'phone-stickers'
       ? phoneStickerShowcase.find((option) => option.id === selectedPhoneSticker) ?? null
       : null;
+  const selectedOutOfStock = selectedItem ? isItemOutOfStock(selectedItem.id) : false;
 
   useEffect(() => {
     if (selectedItem?.id === 'phone-stickers') {
@@ -518,6 +528,10 @@ export default function StorePage() {
   }, [toastMessage]);
 
   const addToCart = (item: StoreItem, quantity = 1) => {
+    if (isItemOutOfStock(item.id)) {
+      setToastMessage(copy.outOfStock);
+      return;
+    }
     setCart((prev) => {
       const currentQty = prev[item.id] ?? 0;
       return {
@@ -603,23 +617,18 @@ export default function StorePage() {
 
   return (
     <div
-      className={`min-h-screen relative text-white bg-subtle-glow overflow-hidden ${fontFamily}`}
+      className={`min-h-screen relative text-white overflow-hidden ${fontFamily}`}
       dir={isArabic ? 'rtl' : 'ltr'}
     >
-      <div className="fixed inset-0 bg-main-gradient z-0" />
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_15%_0%,rgba(236,1,68,0.2),transparent_60%),radial-gradient(800px_circle_at_90%_15%,rgba(203,1,182,0.18),transparent_60%),radial-gradient(700px_circle_at_50%_110%,rgba(245,199,106,0.12),transparent_70%)]" />
-        <div className="absolute inset-0 opacity-[0.08] bg-[linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:120px_100%]" />
-      </div>
-
       <div className="relative z-10 w-full">
         <Header />
 
         <main className="w-full pt-24 pb-20">
           <section className="mx-auto w-full max-w-6xl px-4">
-            <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[linear-gradient(120deg,rgba(20,18,30,0.96),rgba(10,8,14,0.98))] p-8 sm:p-12 shadow-[0_35px_90px_-55px_rgba(0,0,0,0.85)]">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_25%,rgba(203,1,182,0.16),transparent_55%)]" />
+            <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#2b1322]/96 via-[#180b15]/98 to-[#0f070d]/98 p-8 sm:p-12 shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/60 to-transparent" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(236,1,68,0.22),transparent_55%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_25%,rgba(203,1,182,0.18),transparent_55%)]" />
               <div
                 className={`relative z-10 flex flex-col gap-6 sm:items-center sm:justify-between ${
                   isArabic ? 'sm:flex-row-reverse sm:text-right' : 'sm:flex-row sm:text-left'
@@ -627,7 +636,7 @@ export default function StorePage() {
               >
                 <div className={isArabic ? 'text-right' : 'text-left'}>
                   <h1
-                    className="mt-4 text-3xl sm:text-5xl font-black tracking-[0.2em]"
+                    className={`mt-4 text-3xl sm:text-5xl font-black ${isArabic ? '' : 'tracking-[0.2em]'}`}
                     style={
                       isArabic
                         ? undefined
@@ -646,17 +655,17 @@ export default function StorePage() {
                   }`}
                 >
                   <div
-                    className={`relative flex items-center gap-4 rounded-2xl border border-white/15 bg-[linear-gradient(135deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04))] px-5 py-3 shadow-[0_18px_45px_-28px_rgba(236,1,68,0.65)] backdrop-blur-sm ${
+                    className={`relative flex items-center gap-4 rounded-2xl border border-white/12 bg-gradient-to-br from-[#24101d]/95 via-[#160b14]/98 to-[#0f070d]/98 px-5 py-3 shadow-[0_20px_60px_-32px_rgba(236,1,68,0.45)] backdrop-blur-sm ${
                       isArabic ? 'flex-row-reverse' : 'flex-row'
                     }`}
                   >
-                    <div className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_20%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
+                    <div className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_20%_20%,rgba(236,1,68,0.2),transparent_55%)]" />
                     <div
-                      className={`relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] uppercase text-white/80 ${
+                      className={`relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] uppercase text-white/80 ${
                         isArabic ? 'tracking-[0.16em]' : 'tracking-[0.28em]'
                       }`}
                     >
-                      <span className="h-2 w-2 rounded-full bg-[#ec0144] shadow-[0_0_12px_rgba(236,1,68,0.9)]" />
+                      <span className="h-2 w-2 rounded-full bg-[#ec0144] shadow-[0_0_10px_rgba(236,1,68,0.9)]" />
                       {copy.pointsLabel}
                     </div>
                   <div className="relative flex items-baseline gap-2">
@@ -707,6 +716,7 @@ export default function StorePage() {
             <div className="mt-10 grid gap-8 lg:grid-cols-[2.2fr_1fr]">
               <div className="grid gap-4 sm:gap-5 grid-cols-2 sm:grid-cols-2">
                 {visibleStoreItems.map((item) => {
+                  const isOutOfStock = isItemOutOfStock(item.id);
                   return (
                     <div
                       key={item.id}
@@ -723,17 +733,22 @@ export default function StorePage() {
                         isArabic ? 'text-right' : 'text-left'
                       }`}
                     >
-                      <div
-                        className="pointer-events-none absolute right-4 top-3 z-20 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)] backdrop-blur"
-                      >
+                      <div className="pointer-events-none absolute right-4 top-3 z-20 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)] backdrop-blur">
                         {pointsFormatter.format(item.points)} {copy.pointsWord}
                       </div>
+                      {isOutOfStock && (
+                        <div className="pointer-events-none absolute left-4 top-3 z-20 rounded-full border border-rose-300/30 bg-rose-500/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-100 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)] backdrop-blur">
+                          {copy.outOfStock}
+                        </div>
+                      )}
                       <div
-                        className={`absolute -inset-px rounded-[28px] bg-gradient-to-br ${item.accent} opacity-70 blur-2xl transition-opacity duration-300 group-hover:opacity-100`}
+                        className={`absolute -inset-px rounded-[28px] bg-gradient-to-br ${item.accent} opacity-55 blur-2xl transition-opacity duration-300 group-hover:opacity-90`}
                         aria-hidden="true"
                       />
-                      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_20px_55px_-35px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-1">
-                        <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.12),transparent_35%,transparent_60%,rgba(255,255,255,0.06))] opacity-60" />
+                      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#2b1322]/95 via-[#180b15]/98 to-[#0f070d]/98 p-5 shadow-[0_25px_70px_-45px_rgba(236,1,68,0.35)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-1">
+                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/60 to-transparent" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(203,1,182,0.16),transparent_55%)]" />
                         <div className="relative z-10 mt-5 flex-1 rounded-2xl p-4">
                           {item.image ? (
                             <div className="relative h-40 w-full">
@@ -782,9 +797,10 @@ export default function StorePage() {
                               }
                               addToCart(item);
                             }}
+                            disabled={isOutOfStock}
                             className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs uppercase tracking-[0.2em] text-white/80 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            {copy.add}
+                            {isOutOfStock ? copy.outOfStock : copy.add}
                           </button>
                         </div>
                       </div>
@@ -794,10 +810,14 @@ export default function StorePage() {
               </div>
 
               <div
-                className={`h-fit rounded-[28px] border border-white/10 bg-white/5 p-6 shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] backdrop-blur-sm lg:sticky lg:top-28 ${
+                className={`relative h-fit overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#2b1322]/95 via-[#180b15]/98 to-[#0f070d]/98 p-6 shadow-[0_25px_70px_-45px_rgba(236,1,68,0.35)] backdrop-blur-sm lg:sticky lg:top-28 ${
                   isArabic ? 'text-right' : 'text-left'
                 }`}
               >
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ec0144]/60 to-transparent" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(236,1,68,0.18),transparent_55%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(203,1,182,0.16),transparent_55%)]" />
+                <div className="relative z-10">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">{copy.cart}</h2>
                   <span
@@ -867,7 +887,7 @@ export default function StorePage() {
                   </div>
                 )}
 
-                <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div className="mt-6 rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-4 shadow-[0_16px_45px_-30px_rgba(0,0,0,0.6)]">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-white/60">{copy.total}</span>
                     <span className="font-semibold">
@@ -892,6 +912,7 @@ export default function StorePage() {
                 >
                   {copy.checkout}
                 </button>
+                </div>
               </div>
             </div>
           </section>
@@ -1035,10 +1056,13 @@ export default function StorePage() {
                 <button
                   type="button"
                   onClick={handleAddSelectedItem}
-                  disabled={selectedItem.id === 'phone-stickers' && !selectedPhoneSticker}
+                  disabled={
+                    selectedOutOfStock ||
+                    (selectedItem.id === 'phone-stickers' && !selectedPhoneSticker)
+                  }
                   className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#ec0144] via-[#ff1a6b] to-[#cb01b6] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-[0_20px_50px_-25px_rgba(236,1,68,0.7)] transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {copy.addToCart}
+                  {selectedOutOfStock ? copy.outOfStock : copy.addToCart}
                 </button>
               </div>
             </div>

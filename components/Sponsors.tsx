@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useLanguage, useTranslation } from "../hooks/useLanguage";
 
 /* Types */
@@ -20,6 +21,7 @@ interface Sponsor {
 
 interface SponsorCardProps {
   sponsor: Sponsor;
+  index: number;
 }
 
 interface SponsorModalProps {
@@ -27,31 +29,84 @@ interface SponsorModalProps {
   onClose: () => void;
 }
 
+interface SponsorCategory {
+  title: string;
+  color: string;
+  sponsors: Sponsor[];
+}
+
 /* Sponsor card */
 
-const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => (
-  <div className="group flex w-40 flex-col items-center gap-3 px-2 py-4 text-center transition duration-300 hover:-translate-y-1 sm:w-44 md:w-56 lg:w-64 animate-scale-in">
-    <div className="relative flex h-24 w-36 items-center justify-center sm:h-28 sm:w-40 md:h-32 md:w-48 lg:h-36 lg:w-52">
-      <div className="absolute inset-0 rounded-full bg-white/10 blur-2xl opacity-0 transition duration-300 group-hover:opacity-100" />
-      {sponsor.logo ? (
-        <Image
-          src={sponsor.logo}
-          alt={sponsor.nameEn || sponsor.nameAr || sponsor.name || "Sponsor"}
-          width={220}
-          height={220}
-          className={`relative h-full w-full object-contain opacity-90 transition duration-300 group-hover:opacity-100 group-hover:scale-[1.03] ${sponsor.logoClassName ?? ""}`}
-        />
-      ) : (
-        <div className="text-center px-2 text-xs text-white/85 leading-snug">
-          {sponsor.nameEn || sponsor.nameAr || sponsor.name}
-        </div>
-      )}
+let sharedObserver: IntersectionObserver | null = null;
+
+const getScrollObserver = () => {
+  if (sharedObserver || typeof window === "undefined") return sharedObserver;
+  sharedObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target as HTMLElement;
+        const animation = target.dataset.animate ?? "fade-up";
+        target.classList.add(`animate-${animation}`);
+        sharedObserver?.unobserve(target);
+      });
+    },
+    { threshold: 0.05, rootMargin: "0px 0px -5% 0px" }
+  );
+  return sharedObserver;
+};
+
+const useScrollReveal = <T extends HTMLElement>() => {
+  const ref = useRef<T | null>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof window === "undefined") return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (prefersReduced.matches) {
+      node.classList.remove("section-hidden");
+      return;
+    }
+    const observer = getScrollObserver();
+    observer?.observe(node);
+    return () => observer?.unobserve(node);
+  }, []);
+
+  return ref;
+};
+
+const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor, index }) => {
+  const cardRef = useScrollReveal<HTMLDivElement>();
+
+  return (
+    <div
+      ref={cardRef}
+      className="group flex w-40 flex-col items-center gap-3 px-2 py-4 text-center transition duration-300 hover:-translate-y-1 sm:w-44 md:w-56 lg:w-64 section-hidden"
+      data-animate="scale-in"
+      style={{ animationDelay: `${index * 80}ms` }}
+    >
+      <div className="relative flex h-24 w-36 items-center justify-center sm:h-28 sm:w-40 md:h-32 md:w-48 lg:h-36 lg:w-52">
+        <div className="absolute inset-0 rounded-full bg-white/10 blur-2xl opacity-0 transition duration-300 group-hover:opacity-100" />
+        {sponsor.logo ? (
+          <Image
+            src={sponsor.logo}
+            alt={sponsor.nameEn || sponsor.nameAr || sponsor.name || "Sponsor"}
+            width={220}
+            height={220}
+            className={`relative h-full w-full object-contain opacity-90 transition duration-300 group-hover:opacity-100 group-hover:scale-[1.03] ${sponsor.logoClassName ?? ""}`}
+          />
+        ) : (
+          <div className="text-center px-2 text-xs text-white/85 leading-snug">
+            {sponsor.nameEn || sponsor.nameAr || sponsor.name}
+          </div>
+        )}
+      </div>
+      <div className="min-h-[2.25rem] text-xs text-white/70 leading-snug flex items-center text-center transition duration-300 group-hover:text-white sm:text-sm">
+        {sponsor.nameEn || sponsor.nameAr || sponsor.name}
+      </div>
     </div>
-    <div className="min-h-[2.25rem] text-xs text-white/70 leading-snug flex items-center text-center transition duration-300 group-hover:text-white sm:text-sm">
-      {sponsor.nameEn || sponsor.nameAr || sponsor.name}
-    </div>
-  </div>
-);
+  );
+};
 
 /* popup */
 
@@ -123,6 +178,43 @@ const SponsorModal: React.FC<SponsorModalProps> = ({ sponsor, onClose }) => (
   </div>
 );
 
+const SponsorSection = ({
+  section,
+  isArabic,
+}: {
+  section: SponsorCategory;
+  isArabic: boolean;
+}) => {
+  const sectionRef = useScrollReveal<HTMLDivElement>();
+
+  return (
+    <div ref={sectionRef} className="mb-14 section-hidden" data-animate="fade-up">
+      <div className="flex items-center gap-6">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#ec0144]/70" />
+        <span
+          className={`text-center text-base font-semibold text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)] md:text-lg lg:text-xl ${isArabic ? "" : "uppercase tracking-[0.22em]"}`}
+        >
+          {section.title}
+        </span>
+        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#ec0144]/70" />
+      </div>
+      <div className="mt-8 py-5 sm:py-7">
+        <div className="px-2 sm:px-4">
+          <div className="flex flex-wrap items-stretch justify-center gap-6 sm:gap-8 lg:gap-10">
+            {section.sponsors.map((s, i) => {
+              const displayName = isArabic
+                ? s.nameAr || s.nameEn || s.name || ""
+                : s.nameEn || s.nameAr || s.name || "";
+              const withDisplayName = { ...s, name: displayName };
+              return <SponsorCard key={i} sponsor={withDisplayName} index={i} />;
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /*main*/
 
 export default function Sponsors() {
@@ -139,7 +231,7 @@ export default function Sponsors() {
   const platinumGradient =
     "bg-gradient-to-r from-slate-200 via-gray-300 to-slate-200 bg-clip-text text-transparent drop-shadow-[0_0_6px_rgba(200,200,200,0.5)]";
 
-  const categories: { title: string; color: string; sponsors: Sponsor[] }[] = [
+  const categories: SponsorCategory[] = [
     {
       title: t("sponsors.main"),
       color: "text-white",
@@ -251,6 +343,8 @@ export default function Sponsors() {
     );
   }
 
+  const headerRef = useScrollReveal<HTMLDivElement>();
+
   return (
     <section id="sponsors" className="py-24 relative overflow-x-hidden overflow-y-visible">
       <div className="pointer-events-none absolute inset-x-0 -top-32 bottom-0">
@@ -258,7 +352,11 @@ export default function Sponsors() {
         <div className="absolute inset-0 bg-[url('/plus%20bg.png')] bg-[length:360px_360px] opacity-5 mix-blend-soft-light" />
       </div>
       <div className="relative w-full px-4 sm:px-6 lg:px-16">
-        <div className="mx-auto mb-16 max-w-3xl text-center">
+        <div
+          ref={headerRef}
+          className="mx-auto mb-16 max-w-3xl text-center section-hidden"
+          data-animate="fade-up"
+        >
           <h2 className="mt-5 text-3xl md:text-4xl lg:text-5xl font-bold text-white">
             {t("sponsors.title")}
           </h2>
@@ -267,39 +365,9 @@ export default function Sponsors() {
           </p>
         </div>
 
-        {categories.map((section, idx) => {
-          return (
-            <div key={idx} className="mb-14">
-            <div className="flex items-center gap-6">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#ec0144]/70" />
-              <span
-                className={`text-center text-base font-semibold text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.55)] md:text-lg lg:text-xl ${isArabic ? "" : "uppercase tracking-[0.22em]"}`}
-              >
-                {section.title}
-              </span>
-              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#ec0144]/70" />
-            </div>
-            <div className="mt-8 py-5 sm:py-7">
-              <div className="px-2 sm:px-4">
-                <div className="flex flex-wrap items-stretch justify-center gap-6 sm:gap-8 lg:gap-10">
-                  {section.sponsors.map((s, i) => {
-                    const displayName = isArabic
-                      ? s.nameAr || s.nameEn || s.name || ""
-                      : s.nameEn || s.nameAr || s.name || "";
-                    const withDisplayName = { ...s, name: displayName };
-                    return (
-                      <SponsorCard
-                        key={i}
-                        sponsor={withDisplayName}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-            </div>
-          );
-        })}
+        {categories.map((section, idx) => (
+          <SponsorSection key={idx} section={section} isArabic={isArabic} />
+        ))}
       </div>
     </section>
   );

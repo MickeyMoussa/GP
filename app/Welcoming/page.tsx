@@ -203,7 +203,7 @@ function TemplatePageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-main-gradient bg-subtle-glow relative">
+    <div className="min-h-screen relative">
       {/* Use MinimalNavBar instead of full Header */}
       <MinimalNavBar />
       

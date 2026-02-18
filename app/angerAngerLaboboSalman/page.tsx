@@ -192,8 +192,7 @@ export default function AngerAngerLaboboSalmanPage() {
   };
 
   return (
-    <main className="min-h-screen bg-subtle-glow text-white">
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <main className="min-h-screen text-white">
       <div className="fixed inset-0 z-0 bg-[radial-gradient(circle_at_20%_20%,rgba(236,1,68,0.22),transparent_45%),radial-gradient(circle_at_80%_10%,rgba(203,1,182,0.2),transparent_50%),radial-gradient(circle_at_60%_80%,rgba(236,1,68,0.18),transparent_55%)]" />
       <MinimalNavBar />
 

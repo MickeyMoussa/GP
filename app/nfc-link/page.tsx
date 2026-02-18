@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
-import { infoBackgroundStyle } from '@/components/InfoContent';
 import { useTranslation } from '@/hooks/useLanguage';
 import { supabase } from '@/lib/supabase';
 
@@ -397,14 +396,8 @@ export default function NfcLinkPage() {
   return (
     <div
       className={`relative min-h-screen overflow-hidden text-white ${fontFamily}`}
-      style={infoBackgroundStyle}
       dir={isArabic ? 'rtl' : 'ltr'}
     >
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#05060b_0%,#0b0b16_45%,#0a0a13_100%)] opacity-60" />
-        <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_0%,rgba(236,1,68,0.2),transparent_60%),radial-gradient(800px_circle_at_80%_15%,rgba(203,1,182,0.18),transparent_60%),radial-gradient(700px_circle_at_50%_100%,rgba(245,199,106,0.12),transparent_70%)]" />
-        <div className="absolute inset-0 opacity-[0.08] bg-[linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:120px_100%]" />
-      </div>
 
       <div className="relative z-10">
         <Header />

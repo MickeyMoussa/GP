@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 
 type Speaker = {
@@ -934,6 +934,49 @@ type SpeakerPosterProps = {
   isArabic: boolean;
 };
 
+type SessionGroup = {
+  date: { ar: string; en: string; labelAr: string; labelEn: string };
+  sessions: SessionEntry[];
+};
+
+let sharedObserver: IntersectionObserver | null = null;
+
+const getScrollObserver = () => {
+  if (sharedObserver || typeof window === 'undefined') return sharedObserver;
+  sharedObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target as HTMLElement;
+        const animation = target.dataset.animate ?? 'fade-up';
+        target.classList.add(`animate-${animation}`);
+        sharedObserver?.unobserve(target);
+      });
+    },
+    { threshold: 0.05, rootMargin: '0px 0px -5% 0px' }
+  );
+  return sharedObserver;
+};
+
+const useScrollReveal = <T extends HTMLElement>() => {
+  const ref = useRef<T | null>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof window === 'undefined') return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (prefersReduced.matches) {
+      node.classList.remove('section-hidden');
+      return;
+    }
+    const observer = getScrollObserver();
+    observer?.observe(node);
+    return () => observer?.unobserve(node);
+  }, []);
+
+  return ref;
+};
+
 const SpeakerPoster = ({ speaker, index, isArabic }: SpeakerPosterProps) => {
   const name = isArabic ? speaker.name.ar : speaker.name.en;
   const bio = isArabic ? speaker.bio.ar : speaker.bio.en;
@@ -956,13 +999,16 @@ const SpeakerPoster = ({ speaker, index, isArabic }: SpeakerPosterProps) => {
       : [speaker.session]
     : [];
 
+  const revealRef = useScrollReveal<HTMLDivElement>();
+
   return (
     <div
-      className="relative py-10 sm:py-12 animate-fade-up"
-      style={{ animationDelay: `${index * 0.08}s` }}
+      ref={revealRef}
+      className="relative py-10 sm:py-12 section-hidden"
+      data-animate={isReversed ? 'slide-left' : 'slide-right'}
+      style={{ animationDelay: `${index * 80}ms` }}
       dir="ltr"
     >
-
       <div
         className={`relative z-10 flex flex-col gap-8 lg:flex-row lg:items-start ${
           isReversed ? 'lg:flex-row-reverse' : ''
@@ -1074,6 +1120,35 @@ const SpeakerPoster = ({ speaker, index, isArabic }: SpeakerPosterProps) => {
   );
 };
 
+const SessionGroupSection = ({ group, isArabic }: { group: SessionGroup; isArabic: boolean }) => {
+  const groupRef = useScrollReveal<HTMLDivElement>();
+  let dayIndex = 0;
+
+  return (
+    <div ref={groupRef} className="section-hidden" data-animate="fade-up">
+      <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
+        {getDateLabel(group.date, isArabic)}
+      </h3>
+      <div className="mt-6 space-y-10">
+        {group.sessions.flatMap((session) =>
+          session.speakers.map((speaker) => {
+            const currentIndex = dayIndex;
+            dayIndex += 1;
+            return (
+              <SpeakerPoster
+                key={`${speaker.name.en}-${session.date.en}-${session.time}`}
+                speaker={{ ...speaker, session }}
+                index={currentIndex}
+                isArabic={isArabic}
+              />
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+};
+
 export default function Speakers() {
   const { language } = useLanguage();
   const isArabic = language === 'ar';
@@ -1081,6 +1156,8 @@ export default function Speakers() {
   const subtitle = isArabic
     ? 'تعرف على نخبة من المتحدثين في المسارات المختلفة.'
     : 'Meet the featured speakers across the tracks.';
+  const headerRef = useScrollReveal<HTMLDivElement>();
+  const additionalRef = useScrollReveal<HTMLDivElement>();
 
   const { sessionsByDate, speakersWithoutSession } = useMemo(() => {
     const speakers = [
@@ -1162,7 +1239,11 @@ export default function Speakers() {
       </div>
 
       <div className="relative z-10 container mx-auto px-4">
-        <div className="mx-auto mb-14 max-w-3xl text-center">
+        <div
+          ref={headerRef}
+          className="mx-auto mb-14 max-w-3xl text-center section-hidden"
+          data-animate="fade-up"
+        >
           <h2 className={`text-4xl md:text-5xl font-bold text-white ${isArabic ? 'font-mokhtar' : 'font-sinter'}`}>
             {title}
           </h2>
@@ -1172,35 +1253,16 @@ export default function Speakers() {
         </div>
 
         <div className="space-y-12">
-          {sessionsByDate.map((group) => {
-            let dayIndex = 0;
-            return (
-              <div key={group.date.en}>
-              <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
-                {getDateLabel(group.date, isArabic)}
-              </h3>
-              <div className="mt-6 space-y-10">
-                {group.sessions.flatMap((session) =>
-                  session.speakers.map((speaker) => {
-                    const currentIndex = dayIndex;
-                    dayIndex += 1;
-                    return (
-                      <SpeakerPoster
-                        key={`${speaker.name.en}-${session.date.en}-${session.time}`}
-                        speaker={{ ...speaker, session }}
-                        index={currentIndex}
-                        isArabic={isArabic}
-                      />
-                    );
-                  })
-                )}
-              </div>
-            </div>
-            );
-          })}
+          {sessionsByDate.map((group) => (
+            <SessionGroupSection key={group.date.en} group={group} isArabic={isArabic} />
+          ))}
 
           {speakersWithoutSession.length > 0 ? (
-            <div className="pt-6">
+            <div
+              ref={additionalRef}
+              className="pt-6 section-hidden"
+              data-animate="fade-up"
+            >
               <h3 className={`text-2xl md:text-3xl font-bold text-white ${isArabic ? 'font-mokhtar text-right' : 'font-sinter text-left'}`}>
                 {isArabic ? 'متحدثون إضافيون' : 'Additional speakers'}
               </h3>

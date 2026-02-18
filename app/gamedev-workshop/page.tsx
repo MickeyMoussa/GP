@@ -434,10 +434,9 @@ export default function GameDevWorkshopPage() {
   if (isRegistrationClosed) {
     return (
       <main
-        className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`}
+        className={`relative min-h-screen text-white overflow-x-hidden ${typographyClass}`}
         dir={isArabic ? "rtl" : "ltr"}
       >
-        <div className="fixed inset-0 bg-main-gradient z-0" />
         <MinimalNavBar />
         <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
           <div className="mx-auto max-w-3xl rounded-[32px] border border-white/10 bg-[#160b15]/90 p-8 sm:p-12 text-center shadow-[0_38px_90px_-50px_rgba(236,1,68,0.35)]">
@@ -467,8 +466,7 @@ export default function GameDevWorkshopPage() {
   // Success screen
   if (submitted) {
     return (
-      <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? "rtl" : "ltr"}>
-        <div className="fixed inset-0 bg-main-gradient z-0" />
+      <main className={`relative min-h-screen text-white overflow-x-hidden ${typographyClass}`} dir={isArabic ? "rtl" : "ltr"}>
         <MinimalNavBar />
         <div className="relative z-10 flex items-center justify-center px-4 py-24 sm:py-36">
           <SuccessMessage onReset={handleReset} isArabic={isArabic} t={t} />
@@ -478,8 +476,7 @@ export default function GameDevWorkshopPage() {
   }
 
   return (
-    <main className={`relative min-h-screen text-white bg-subtle-glow overflow-x-hidden ${typographyClass}`} dir={isArabic ? "rtl" : "ltr"}>
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <main className={`relative min-h-screen text-white overflow-x-hidden ${typographyClass}`} dir={isArabic ? "rtl" : "ltr"}>
       <MinimalNavBar />
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">

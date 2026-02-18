@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
 import RegistrationOptions from './RegistrationOptions';
 
-export default function Footer() {
+export default function Footer({ showRegisterLink = true }: { showRegisterLink?: boolean }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const router = useRouter();
@@ -120,20 +120,22 @@ export default function Footer() {
                   <span>{t('nav.home')}</span>
                 </Link>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setShowRegistrationModal(true)}
-                  className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex w-full items-center gap-2 group ${
-                    isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
-                  } ${
-                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  }`}
-                >
-                  <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
-                  <span>{t('nav.register')}</span>
-                </button>
-              </li>
+              {showRegisterLink && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setShowRegistrationModal(true)}
+                    className={`text-gray-300 hover:text-primary-pink transition-colors duration-300 flex w-full items-center gap-2 group ${
+                      isRTL ? 'flex-row-reverse justify-center md:justify-end' : 'justify-center md:justify-start'
+                    } ${
+                      language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                    }`}
+                  >
+                    <span className="inline-flex w-0 h-0.5 bg-gradient-to-r from-[#cb01b6] to-[#ec0144] group-hover:w-5 transition-all duration-300 rounded-full"></span>
+                    <span>{t('nav.register')}</span>
+                  </button>
+                </li>
+              )}
               <li>
                 <Link 
                   href="/speakers" 
@@ -259,7 +261,7 @@ export default function Footer() {
         </div>
       </div>
 
-      {showRegistrationModal && (
+      {showRegisterLink && showRegistrationModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
           <div className="absolute inset-0" onClick={() => setShowRegistrationModal(false)} />
 

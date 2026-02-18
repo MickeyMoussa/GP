@@ -32,14 +32,7 @@ export default function MembersPage() {
   );
 
   return (
-    <div
-      className={`min-h-screen text-white flex flex-col ${
-        isClose
-          ? 'relative bg-subtle-glow overflow-hidden'
-          : 'bg-dark-bg'
-      }`}
-    >
-      {isClose && <div className="fixed inset-0 z-0 bg-main-gradient" />}
+    <div className="min-h-screen text-white flex flex-col relative overflow-hidden">
       <Header />
 
       <style>{`

@@ -67,7 +67,7 @@ export default function WorkshopPage() {
   };
 
   return (
-    <main className="min-h-screen bg-black text-white px-4 py-8 flex justify-center">
+    <main className="min-h-screen text-white px-4 py-8 flex justify-center">
       <form
         dir="ltr"
         onSubmit={onSubmit}

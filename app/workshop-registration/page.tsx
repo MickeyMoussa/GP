@@ -4,7 +4,6 @@ import { useCallback, useMemo, useState } from "react";
 import clsx from "clsx";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { infoBackgroundStyle } from "@/components/InfoContent";
 import TextInput from "@/components/fields/TextInput";
 import SubmitButton from "@/components/fields/SubmitButton";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -196,10 +195,8 @@ export default function WorkshopRegistrationPage() {
   return (
     <div
       className={`min-h-screen relative text-white overflow-x-hidden ${typographyClass}`}
-      style={infoBackgroundStyle}
       dir={isArabic ? "rtl" : "ltr"}
     >
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/60 via-[#140a12]/85 to-[#09060b]/95" />
       <Header />
       <main className="relative z-10">
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16 space-y-10">

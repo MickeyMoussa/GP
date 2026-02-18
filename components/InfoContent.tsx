@@ -3,7 +3,7 @@
 import { useTranslation } from "@/hooks/useLanguage";
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt } from "react-icons/fa";
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { pageBackgroundStyle } from "@/lib/pageBackground";
 
 const cardShell =
   "relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#25101b]/96 via-[#170b13]/98 to-[#0d070c]/98 shadow-[0_30px_90px_-50px_rgba(236,1,68,0.28)]";
@@ -192,30 +192,7 @@ const whyKfupmItems = [
   { titleKey: "about.regionalLeadershipTitle", descriptionKey: "about.regionalLeadershipDescription" },
 ];
 
-const patternSvg = encodeURIComponent(`
-  <svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'>
-    <rect width='80' height='80' fill='none'/>
-    <g fill='rgba(236,1,68,0.12)'>
-      <rect x='36' y='12' width='8' height='56' rx='2'/>
-      <rect x='12' y='36' width='56' height='8' rx='2'/>
-    </g>
-  </svg>
-`);
-
-export const infoBackgroundStyle: CSSProperties = {
-  backgroundColor: "#0b060a",
-  backgroundImage: `
-      url("data:image/svg+xml,${patternSvg}"),
-      radial-gradient(circle at 12% 18%, rgba(236,1,68,0.18), transparent 35%),
-      radial-gradient(circle at 82% 12%, rgba(203,1,182,0.16), transparent 35%),
-      radial-gradient(circle at 20% 80%, rgba(255,36,145,0.14), transparent 32%),
-      radial-gradient(circle at 85% 75%, rgba(236,1,68,0.12), transparent 30%),
-      linear-gradient(140deg, rgba(10,6,10,0.96), rgba(18,9,16,0.98))
-    `,
-  backgroundSize: "72px 72px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%",
-  backgroundRepeat: "repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat",
-  backgroundBlendMode: "soft-light, screen, screen, screen, screen, normal",
-};
+export const infoBackgroundStyle = pageBackgroundStyle;
 
 type InfoContentProps = {
   className?: string;

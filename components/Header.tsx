@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FaBars, FaMars, FaVenus } from 'react-icons/fa';
 import { useState, useEffect, useRef, useCallback, useDeferredValue, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { motion, AnimatePresence } from './CssMotion';
@@ -12,7 +11,6 @@ import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation, useLanguage } from '../hooks/useLanguage';
 import type { Member } from '@/lib/supabase';
-import RegistrationOptions from './RegistrationOptions'; 
 
 const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
 const SHOW_QUESTS = false;
@@ -3499,14 +3497,12 @@ const MobileMenu = ({
   activeSection,
   onClose,
   pathname,
-  onRegisterClick,
 }: { 
   isOpen: boolean, 
   links: { title: string, href: string, id: string }[],
   activeSection: string,
   onClose: () => void,
   pathname: string,
-  onRegisterClick?: () => void,
 }) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -3618,19 +3614,22 @@ const MobileMenu = ({
                     transition={{ type: "spring", stiffness: 400, damping: 40 }}
                     className="relative"
                   >
-                    <motion.a 
-                      href={resolvedHref}
-                      onClick={() => closeOnLinkClick(resolvedHref)}
-                      className={`group relative block overflow-hidden rounded-2xl border px-5 py-4 text-lg transition-all duration-300 backdrop-blur ${
-                        language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                      } ${
-                        isActive 
-                          ? 'border-primary-pink/50 bg-gradient-to-r from-[#2b0b1b]/85 via-[#1b0e1a]/90 to-[#121019]/95 text-white shadow-lg shadow-primary-pink/20' 
-                          : 'border-white/15 bg-gradient-to-r from-[#15131a]/85 via-[#12141c]/90 to-[#0f1116]/95 text-white hover:border-white/25'
-                      }`}
+                    <motion.div
                       whileHover={{ x: 5, transition: { type: "spring", stiffness: 400 } }}
                       whileTap={{ scale: 0.98 }}
                     >
+                      <Link
+                        href={resolvedHref}
+                        onClick={() => closeOnLinkClick(resolvedHref)}
+                        prefetch={!resolvedHref.startsWith('#')}
+                        className={`group relative block overflow-hidden rounded-2xl border px-5 py-4 text-lg transition-all duration-300 backdrop-blur ${
+                          language === 'ar' ? 'font-mokhtar' : 'font-sinter'
+                        } ${
+                          isActive 
+                            ? 'border-primary-pink/50 bg-gradient-to-r from-[#2b0b1b]/85 via-[#1b0e1a]/90 to-[#121019]/95 text-white shadow-lg shadow-primary-pink/20' 
+                            : 'border-white/15 bg-gradient-to-r from-[#15131a]/85 via-[#12141c]/90 to-[#0f1116]/95 text-white hover:border-white/25'
+                        }`}
+                      >
                       <span
                         className={`absolute inset-0 rounded-2xl transition-opacity duration-300 ${
                           isActive
@@ -3678,38 +3677,11 @@ const MobileMenu = ({
                           style={{ boxShadow: "0 0 15px rgba(236, 1, 68, 0.8)" }}
                         />
                       )}
-                    </motion.a>
+                      </Link>
+                    </motion.div>
                   </motion.div>
                 );
               })}
-            </motion.div>
-
-            {/* Register Button for Mobile */}
-            <motion.div
-              className="w-full max-w-md mx-auto mt-6"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onRegisterClick?.();
-                  }}
-                  className={`w-full inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white transition-all ${
-                    language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                  } shadow-[0_12px_26px_rgba(236,1,68,0.35)]`}
-                  style={{
-                    background: 'linear-gradient(135deg, #CB01B6 0%, #EC0144 100%)',
-                    border: '1px solid rgba(255,255,255,0.22)',
-                    boxShadow: '0 12px 24px rgba(0,0,0,0.3)',
-                  }}
-                >
-                  {language === 'ar' ? 'سجل الآن' : 'Register now'}
-                </button>
-              </motion.div>
             </motion.div>
 
             {/* Mobile Language Switcher */}
@@ -3797,12 +3769,10 @@ const resolveNavLink = (href: string, pathname: string): string => {
 };
 
 // Main Header component with NEW colors and Arabic font support
-export default function Header({ onRegisterClick }: { onRegisterClick?: () => void }) {
+export default function Header() {
   const { navLinks, activeSection, isMenuOpen, toggleMenu } = useNavigation();
   const { language } = useLanguage();
   const pathname = usePathname();
-  const router = useRouter();
-  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const handleCheckInClick = useCallback(() => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new Event('gamingplus-account-checkin'));
@@ -3886,24 +3856,6 @@ export default function Header({ onRegisterClick }: { onRegisterClick?: () => vo
               />
             </motion.button>
             <AccountMenu />
-            {/* Register Button */}
-            <motion.div
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <button
-                type="button"
-                onClick={() => (onRegisterClick ? onRegisterClick() : setShowRegistrationModal(true))}
-                className={`px-4 py-3 rounded-full text-sm font-semibold text-white shadow-lg shadow-primary-pink/30 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-pink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
-                  language === 'ar' ? 'font-mokhtar' : 'font-sinter'
-                }`}
-                style={{
-                  background: 'linear-gradient(135deg, #cb01b6 0%, #ec0144 100%)'
-                }}
-              >
-                {language === 'ar' ? 'تسجيل' : 'Register'}
-              </button>
-            </motion.div>
             <LanguageSwitcher />
           </div>
         </div>
@@ -3965,39 +3917,7 @@ export default function Header({ onRegisterClick }: { onRegisterClick?: () => vo
         activeSection={activeSection} 
         onClose={() => toggleMenu(false)}
         pathname={pathname}
-        onRegisterClick={onRegisterClick ?? (() => setShowRegistrationModal(true))}
       />
-
-      {showRegistrationModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
-          <div className="absolute inset-0" onClick={() => setShowRegistrationModal(false)} />
-
-          <div className="relative z-10 w-full max-w-5xl my-auto overflow-y-auto max-h-[90vh] rounded-[28px] border border-white/12 bg-gradient-to-br from-[#13060c]/98 via-[#0c0509]/98 to-black/98 p-6 sm:p-10 shadow-[0_38px_110px_-48px_rgba(236,1,68,0.65)]">
-            <div className="absolute inset-0 opacity-70" aria-hidden style={{
-              background:
-                'radial-gradient(circle at 20% 18%, rgba(236,1,68,0.18), transparent 40%), radial-gradient(circle at 82% 10%, rgba(203,1,182,0.16), transparent 38%), radial-gradient(circle at 50% 88%, rgba(236,1,68,0.12), transparent 36%)'
-            }} />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" aria-hidden />
-
-            <button
-              onClick={() => setShowRegistrationModal(false)}
-              className="absolute top-4 right-4 rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
-              aria-label="Close modal"
-            >
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M6 18L18 6" />
-              </svg>
-            </button>
-
-            <div className="relative text-center space-y-3 mb-10">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white">{language === 'ar' ? 'اختر وجهتك التالية' : 'Choose your next step'}</h2>
-              <p className="text-sm sm:text-base text-white/70">{language === 'ar' ? 'اختر المسار الذي يناسبك للمتابعة' : 'Pick the experience you want to join.'}</p>
-            </div>
-
-            <RegistrationOptions language={language} router={router as any} closeModal={() => setShowRegistrationModal(false)} />
-          </div>
-        </div>
-      )}
     </>
   );
 }

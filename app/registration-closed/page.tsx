@@ -8,7 +8,7 @@ function RegistrationClosedContent() {
   const { language } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-main-gradient bg-subtle-glow relative">
+    <div className="min-h-screen relative">
       <MinimalNavBar />
       
       <div className="container mx-auto px-4 py-16 pt-24 relative z-10">

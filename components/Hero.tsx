@@ -13,15 +13,8 @@ export default function Hero() {
     <section
       ref={sectionRef}
       id="hero"
-      className="min-h-screen flex flex-col justify-center bg-dark-bg relative overflow-hidden py-8 sm:py-0"
+      className="min-h-screen flex flex-col justify-center relative overflow-hidden py-8 sm:py-0"
     >
-      {/* Simplified background elements */}
-      <div className="absolute top-0 left-0 w-full h-full opacity-5 z-0">
-        <div className="absolute top-[15%] left-[10%] w-32 h-32 sm:w-48 md:w-64 sm:h-48 md:h-64 rounded-full bg-primary-pink blur-[60px] sm:blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[15%] w-48 h-48 sm:w-72 md:w-96 sm:h-72 md:h-96 rounded-full bg-accent-cyan blur-[80px] sm:blur-[140px]" />
-        <div className="absolute top-[60%] left-[70%] w-40 h-40 sm:w-60 md:w-80 sm:h-60 md:h-80 rounded-full bg-secondary-purple blur-[70px] sm:blur-[130px]" />
-      </div>
-      
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center animate-fade-in">
           {/* Text content */}

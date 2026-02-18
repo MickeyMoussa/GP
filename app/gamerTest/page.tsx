@@ -962,7 +962,7 @@ function GamerTestContent() {
   };
 
   return (
-    <div className="min-h-screen bg-main-gradient bg-subtle-glow relative overflow-hidden text-white">
+    <div className="min-h-screen relative overflow-hidden text-white">
       <MinimalNavBar />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 relative z-10">

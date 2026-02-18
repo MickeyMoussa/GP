@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "./providers";
+import GlobalBackground from "@/components/GlobalBackground";
 
 export const metadata: Metadata = {
   title: "Gaming+",
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="antialiased font-sinter"
         style={{ fontFamily: '"Sinter", "KOSans", "Mokhtar", system-ui, sans-serif' }}
       >
+        <GlobalBackground />
         <Providers>{children}</Providers>
         <Analytics />
       </body>

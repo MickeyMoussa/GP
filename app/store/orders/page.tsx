@@ -90,8 +90,7 @@ export default function StoreOrdersPage() {
   }, [visitorId]);
 
   return (
-    <div className="min-h-screen relative text-white bg-subtle-glow overflow-hidden">
-      <div className="fixed inset-0 bg-main-gradient z-0" />
+    <div className="min-h-screen relative text-white overflow-hidden">
 
       <div className="relative z-10 w-full">
         <Header />
