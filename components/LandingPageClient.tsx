@@ -1,12 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-
-import Header from './Header';
 import Hero from './Hero';
 import DeferredRender from './DeferredRender';
 import { useTranslation } from '../hooks/useLanguage';
 
+const Header = dynamic(() => import('./Header'), {
+  ssr: false,
+  loading: () => <div className="h-24 w-full" aria-hidden="true" />,
+});
 const LandingInfo = dynamic(() => import('./LandingInfo'), {
   loading: () => <div className="min-h-[160px]" aria-hidden="true" />,
 });
